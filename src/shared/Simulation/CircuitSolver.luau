@@ -345,7 +345,7 @@ local function addDiodeDevice(c, P, persist, aPin, kPin, vf, rs, isLed, zener)
 		if isLed and not persist.failed and i > 0 then
 			level = math.clamp(i / 0.015, 0, 1.4)
 		end
-		dev.state = { v = v, i = i, p = v * i, on = d.on or d.zon, level = level, failed = persist.failed,
+		dev.state = { v = v, i = i, p = v * i, on = (d.on or d.zon) == true, level = level, failed = persist.failed,
 			reverse = isLed and v < -0.5 }
 	end
 	return dev

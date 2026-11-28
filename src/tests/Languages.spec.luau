@@ -1,7 +1,7 @@
-local RS = game:GetService("ReplicatedStorage")
-local CParser = require(RS.Ohmworks.Languages.CLiteParser)
-local PyParser = require(RS.Ohmworks.Languages.PyLiteParser)
-local Runtime = require(RS.Ohmworks.Languages.Runtime)
+return function(OW)
+local CParser = require(OW.Languages.CLiteParser)
+local PyParser = require(OW.Languages.PyLiteParser)
+local Runtime = require(OW.Languages.Runtime)
 
 -- Run a program for `seconds` of virtual time and capture Serial/print output.
 local function runC(src, seconds, extra)
@@ -162,3 +162,4 @@ print(1 < 2 < 3, "a" in "cat")
 		t.ok(rt == nil and err ~= nil, "indent error")
 	end,
 }
+end

@@ -1,8 +1,8 @@
-local RS = game:GetService("ReplicatedStorage")
-local Graph = require(RS.Ohmworks.Simulation.LogicGraph)
-local VL = require(RS.Ohmworks.Languages.VeriLite)
-local Lib = require(RS.Ohmworks.Languages.HdlLibrary)
-local Asm = require(RS.Ohmworks.Languages.Ohm8Assembler)
+return function(OW)
+local Graph = require(OW.Simulation.LogicGraph)
+local VL = require(OW.Languages.VeriLite)
+local Lib = require(OW.Languages.HdlLibrary)
+local Asm = require(OW.Languages.Ohm8Assembler)
 
 return {
 	["half adder truth table from gates"] = function(t)
@@ -84,3 +84,4 @@ one:    .byte 1
 		t.eq(table.concat(outs, ","), "0,5,4,3,2,1,0", "outputs")
 	end,
 }
+end

@@ -1,6 +1,6 @@
-local RS = game:GetService("ReplicatedStorage")
-local Model = require(RS.Ohmworks.Simulation.CircuitModel)
-local Solver = require(RS.Ohmworks.Simulation.CircuitSolver)
+return function(OW)
+local Model = require(OW.Simulation.CircuitModel)
+local Solver = require(OW.Simulation.CircuitSolver)
 
 local function bench(v)
 	local c = Model.New()
@@ -160,3 +160,4 @@ return {
 		t.ok(transitions >= 4, "555 output toggled " .. transitions .. " times")
 	end,
 }
+end

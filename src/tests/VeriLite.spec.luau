@@ -1,5 +1,5 @@
-local RS = game:GetService("ReplicatedStorage")
-local VL = require(RS.Ohmworks.Languages.VeriLite)
+return function(OW)
+local VL = require(OW.Languages.VeriLite)
 
 return {
 	["4-bit counter counts and wraps"] = function(t)
@@ -119,3 +119,4 @@ endmodule
 		t.eq(rep.memoryBits, 128, "memory bits")
 	end,
 }
+end
