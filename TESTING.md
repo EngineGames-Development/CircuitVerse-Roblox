@@ -2,7 +2,7 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()` → **37 passed, 0 failed** (2026-11-28).
+`require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()` → **47 passed, 0 failed** (2026-11-28).
 
 | Suite | Covers |
 |---|---|
@@ -10,6 +10,7 @@
 | Languages.spec | CLite arithmetic/int division, loops/arrays/recursion/switch, delay timing, runtime error line, parse error, infinite-loop throttling, structs; PyLite basics (f-strings, dicts, try/except, //, **, chained compare), indentation errors |
 | VeriLite.spec | counter + wrap, carry via concat, hierarchy/parameters/case, testbench with delays + $display, static errors, combinational loop detection, memory + synthesis estimate |
 | Digital.spec | half-adder truth table from gates, graph counter via library, width-mismatch rejection, OHM-8 CPU running an assembled program |
+| Missions.spec | reference solutions for t0 (light, Ohm's law, button), t1 soldering + cold-joint rejection, t3 blink (+ wrong-rate rejection), t5 half adder, OHM-8 countdown + Fibonacci, t6 LED/counter/divider/FSM/7-seg, t7 PCB route + DRC + fab, t8 datapath |
 | BenchRunner.spec | Uno blink drives an LED, analogRead through a pot, Pi PyLite GPIO, ultrasonic via pulseIn, I²C LCD, FPGA counter on LEDs, Pi shell |
 
 The runner clones the source tree per run because Studio caches `require` in the command bar.

@@ -82,7 +82,7 @@ Rebuild the 3D kit: `blender --background --python tools/blender/build_assets.py
 ## Status
 
 Working end to end in Studio playtests: boot, profiles (DataStore), bench claim, validated edit ops, local
-simulation, server mission verification, rewards and achievements, 3D bench rendering. 37 automated engine tests
+simulation, server mission verification, rewards and achievements, 3D bench rendering. 47 automated tests
 pass. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TESTING.md](TESTING.md) for what is and isn't verified yet.
 There are no screenshots in this README yet because Studio's capture returned blank frames; see TESTING.md.
 

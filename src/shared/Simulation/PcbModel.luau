@@ -269,7 +269,13 @@ function Pcb.Analyze(d)
 			x, y = tonumber(x), tonumber(y)
 			for _, off in ipairs({ { 1, 0 }, { 0, 1 } }) do
 				local other = layer[(x + off[1]) .. "," .. (y + off[2])]
-				if other then
+				local function hasPad(list)
+					for _, o in ipairs(list) do if string.sub(o, 1, 4) == "pad:" then return true end end
+					return false
+				end
+				-- pad-to-pad spacing is fixed by the footprint (0.1" pitch is legal, and a trace ending in a pad
+				-- is part of that pad); only copper drawn between pads is clearance-checked
+				if other and not (hasPad(objs) and hasPad(other)) then
 					local a, b = find(objs[1]), find(other[1])
 					if a ~= b then
 						local na, nb = islandNet(objs[1]), islandNet(other[1])

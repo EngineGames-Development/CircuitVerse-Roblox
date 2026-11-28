@@ -27,7 +27,7 @@ screen_capture (returns blank here). Blender MCP add-on not connected, so Blende
 `blender --background --python`. Rojo 7.7.1 syncs src/ → Studio.
 
 ## Testing
-37/37 engine tests pass; single-player end-to-end loop verified (see TESTING.md).
+47/47 tests pass; single-player end-to-end loop verified (see TESTING.md).
 
 ## Technical debt
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).
