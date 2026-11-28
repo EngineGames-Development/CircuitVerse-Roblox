@@ -1,0 +1,150 @@
+-- OHMWORKS Interact: connects world objects to the UI. ProximityPrompts on benches and terminals,
+-- tier doors that open locally once the player's tier allows it (the server still validates
+-- every action inside), and the mentor NPC's dialogue.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local Config = require(OW.Shared.Config)
+local State = require(script.Parent.State)
+local BenchClient = require(script.Parent.BenchClient)
+local HUD = require(script.Parent.HUD)
+local Menus = require(script.Parent.Parent.UI.Menus)
+local Workstation = require(script.Parent.Parent.UI.Workstation)
+local Kit = require(script.Parent.Parent.UI.Kit)
+local T = Kit.Theme
+
+local Interact = {}
+local screen
+local openWindow
+
+local function openBench(model: Instance)
+	local id = model:GetAttribute("BenchId")
+	if not id then return end
+	if openWindow then openWindow.close() end
+	local s = BenchClient.Open(id)
+	if not s then return end
+	HUD.SetVisible(false)
+	s.sound = Interact.Sound
+	openWindow = Workstation.Open(screen, s, function()
+		openWindow = nil
+		BenchClient.Close()
+		HUD.SetVisible(true)
+	end)
+end
+Interact.OpenBench = openBench
+
+local function hookPrompt(prompt: ProximityPrompt, fn)
+	prompt.Triggered:Connect(function(plr)
+		if plr == Players.LocalPlayer then fn() end
+	end)
+end
+
+local function setupBench(model: Instance)
+	local prompt = model:FindFirstChild("OpenPrompt", true)
+	if prompt and prompt:IsA("ProximityPrompt") then
+		hookPrompt(prompt, function() openBench(model) end)
+	end
+	-- owner plate follows the server attribute
+	local plate = model:FindFirstChild("OwnerPlate", true)
+	local label = plate and plate:FindFirstChildWhichIsA("TextLabel", true)
+	local function upd()
+		if label then
+			local owner = model:GetAttribute("Owner")
+			label.Text = (owner and owner ~= "") and ("In use · " .. owner) or "Free"
+		end
+	end
+	model:GetAttributeChangedSignal("Owner"):Connect(upd)
+	upd()
+end
+
+local function setupDoor(door: BasePart)
+	local function apply()
+		local p = State.Profile
+		local need = door:GetAttribute("RequiredTier") or 0
+		local open = p and p.tier >= need
+		door.CanCollide = not open
+		TweenService:Create(door, TweenInfo.new(0.4), { Transparency = open and 0.92 or 0.55 }):Play()
+	end
+	State.Changed:Connect(apply)
+	apply()
+	door.Touched:Connect(function(hit)
+		if door.CanCollide and hit.Parent == Players.LocalPlayer.Character and not door:GetAttribute("_toastCd") then
+			door:SetAttribute("_toastCd", true)
+			local need = door:GetAttribute("RequiredTier")
+			local tier = Config.Tiers[need + 1]
+			State.Toast("info", (door:GetAttribute("LabTitle") or "Lab") .. " · Tier " .. need,
+				"Reach the rank of " .. Config.Ranks[tier.rank].name .. " to enter. Sandbox benches in the Workshop and Collaboration Hall have every part already.")
+			task.delay(4, function() door:SetAttribute("_toastCd", nil) end)
+		end
+	end)
+end
+
+-- Mentor NPC dialogue: short, optional explanations of each lab.
+local MENTOR_LINES = {
+	"Welcome to OHMWORKS! I'm Professor Iris Kade. Everything here is simulated for real: wire it wrong and the LED really won't light.",
+	"Start in the Main Workshop: the first missions teach Ohm's law with a breadboard, a resistor and an LED.",
+	"Your rank grows with every mission and contract. New ranks open the next lab: soldering, analog, embedded, computers, digital logic, FPGA, PCB and research.",
+	"Stuck? Hover a hole on the breadboard to see everything connected to it, and read the Diagnostics panel: it tells you what's burning.",
+	"Prefer to experiment? Purple sandbox benches give you every component free, at any rank.",
+}
+local function mentorDialog()
+	local i = 1
+	local w = Kit.Window(screen, "Professor Iris Kade · Lab Mentor", UDim2.fromOffset(520, 240))
+	local text = Kit.Label({ Text = MENTOR_LINES[1], Wrap = true, Size = UDim2.new(1, 0, 0, 110), AlignY = Enum.TextYAlignment.Top, Parent = w.body, ZIndex = 13 })
+	Kit.Button({ Text = "Next ▶", Size = UDim2.fromOffset(110, 34), Position = UDim2.new(1, -110, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
+		i = i % #MENTOR_LINES + 1
+		text.Text = MENTOR_LINES[i]
+	end })
+	Kit.Button({ Text = "Learning paths", Style = "cyan", Size = UDim2.fromOffset(140, 34), Position = UDim2.new(1, -260, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
+		w.close()
+		Menus.Open("learn")
+	end })
+end
+
+function Interact.Init(gui: ScreenGui)
+	screen = gui
+	for _, m in ipairs(CollectionService:GetTagged("OhmBench")) do task.spawn(setupBench, m) end
+	CollectionService:GetInstanceAddedSignal("OhmBench"):Connect(setupBench)
+	for _, d in ipairs(CollectionService:GetTagged("OhmTierDoor")) do setupDoor(d) end
+	CollectionService:GetInstanceAddedSignal("OhmTierDoor"):Connect(setupDoor)
+	local terminals = { OhmMissionBoard = "missions", OhmShop = "shop", OhmProjects = "projects", OhmTools = "shop", OhmCareer = "career", OhmTutorial = "learn" }
+	for tag, menu in pairs(terminals) do
+		local function hook(part)
+			local prompt = part:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then hookPrompt(prompt, function() Menus.Open(menu) end) end
+		end
+		for _, p in ipairs(CollectionService:GetTagged(tag)) do hook(p) end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(hook)
+	end
+	local function hookMentor(npc)
+		local prompt = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
+		if prompt then hookPrompt(prompt, mentorDialog) end
+	end
+	for _, n in ipairs(CollectionService:GetTagged("OhmMentor")) do hookMentor(n) end
+	CollectionService:GetInstanceAddedSignal("OhmMentor"):Connect(hookMentor)
+	-- leaderboard wall
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			local board = State.Leaderboard
+			if board then
+				for _, wall in ipairs(CollectionService:GetTagged("OhmLeaderboard")) do
+					local label = wall:FindFirstChildWhichIsA("TextLabel", true)
+					local lines = { "TOP ENGINEERS" }
+					for i, e in ipairs(board.xp or {}) do
+						if i > 6 then break end
+						table.insert(lines, i .. ". " .. e.name .. " · " .. e.rank)
+					end
+					if label then label.Text = table.concat(lines, "\n") end
+				end
+			end
+		end
+	end)
+end
+
+function Interact.Sound(kind: string)
+	if Interact.PlaySound then Interact.PlaySound(kind) end
+end
+
+return Interact

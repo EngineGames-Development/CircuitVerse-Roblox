@@ -467,7 +467,16 @@ function Model.Deserialize(data: any): (Circuit, { string })
 							if typeof(k) == "string" then Model.SetProp(circuit, comp, k, v) end
 						end
 					end
-					if typeof(entry[1]) == "string" then idMap[entry[1]] = comp.id end
+					-- keep the original id when it is well-formed and free, so server and clients agree on ids
+					local orig = entry[1]
+					local num = typeof(orig) == "string" and tonumber(string.match(orig, "^c(%d+)$"))
+					if num and num < 1e6 and not circuit.comps[orig] then
+						circuit.comps[comp.id] = nil
+						comp.id = orig
+						circuit.comps[orig] = comp
+						circuit.nextId = math.max(circuit.nextId, num + 1)
+					end
+					if typeof(orig) == "string" then idMap[orig] = comp.id end
 				else
 					table.insert(problems, "Skipped component: " .. tostring(err))
 				end
@@ -490,7 +499,17 @@ function Model.Deserialize(data: any): (Circuit, { string })
 				local a, b = remap(entry[2]), remap(entry[3])
 				if a and b then
 					local w, err = Model.AddWire(circuit, a, b, entry[4])
-					if not w then table.insert(problems, "Skipped wire: " .. tostring(err)) end
+					if not w then
+						table.insert(problems, "Skipped wire: " .. tostring(err))
+					else
+						local num = typeof(entry[1]) == "string" and tonumber(string.match(entry[1], "^w(%d+)$"))
+						if num and num < 1e6 and not circuit.wires[entry[1]] then
+							circuit.wires[w.id] = nil
+							w.id = entry[1]
+							circuit.wires[w.id] = w
+							circuit.nextId = math.max(circuit.nextId, num + 1)
+						end
+					end
 				end
 			end
 		end
