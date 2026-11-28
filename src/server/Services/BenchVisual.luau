@@ -1,11 +1,12 @@
 -- CircuitVerse BenchVisual: renders a bench's circuit onto its physical 3D breadboard so every player
--- in the server sees the build. Components are small procedural models (or meshes from
--- ReplicatedStorage.CircuitVerse.Assets.Components when present); wires are curved Beams between
+-- in the server sees the build. Components use Blender kit meshes when the kit is installed
+-- (ReplicatedStorage.CircuitVerseAssets, see AssetKit) and procedural parts otherwise; wires are curved Beams between
 -- hole attachments. Clients add live effects (LED glow, motor spin) on top: see BenchFX.
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)
+local AssetKit = require(OW.Shared.AssetKit)
 
 local Visual = {}
 
@@ -53,20 +54,48 @@ local function buildBody(def, comp, pins, board: BasePart, folder: Instance)
 	local mid = (pa + pb) / 2
 	local span = (pb - pa).Magnitude
 	local cfBase = surfaceCF(board, mid)
+	-- full column extent of the pins (DIP pin 1 and the last pin share a column, so a/b alone isn't enough)
+	local minX, maxX = math.huge, -math.huge
+	for _, pin in ipairs(pins) do
+		local o = Visual.HoleOffset(pin.x, pin.y)
+		minX, maxX = math.min(minX, o.X), math.max(maxX, o.X)
+	end
 	local dir = span > 0.01 and (pb - pa).Unit or Vector3.xAxis
 	local look = CFrame.lookAt(Vector3.zero, Vector3.new(dir.X, 0, dir.Z)) -- local frame along the part
 	local cf = cfBase * look
 	local h = 0.18
 	local body
 	local sim = def.sim
-	local template = OW:FindFirstChild("Assets") and OW.Assets:FindFirstChild("Components") and OW.Assets.Components:FindFirstChild(def.id)
+	local template = AssetKit.Template(AssetKit.ComponentName(def))
 	if template then
-		body = template:Clone()
-		if body:IsA("Model") then
-			body:PivotTo(cf * CFrame.new(0, h, 0))
-			for _, d in ipairs(body:GetDescendants()) do if d:IsA("BasePart") then d.Anchored = true d.CanCollide = false end end
+		local centre = surfaceCF(board, Vector3.new((minX + maxX) / 2, 0, def.straddle and 0 or mid.Z))
+		if def.straddle and def.category == "ic" then
+			-- DIP body spans the pin columns, sitting across the centre channel
+			body = AssetKit.Fit(template, centre, math.max((maxX - minX) + 0.25, 0.5), 0.02)
+			local bsize = AssetKit.Size(body)
+			local label = part({ Size = Vector3.new(bsize.X * 0.8, 0.01, 0.3), Transparency = 1, Name = "Label" })
+			label.CFrame = centre * CFrame.new(0, bsize.Y + 0.03, 0)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Top
+			gui.CanvasSize = Vector2.new(200, 60)
+			gui.LightInfluence = 0
+			local t = Instance.new("TextLabel")
+			t.Size = UDim2.fromScale(1, 1)
+			t.BackgroundTransparency = 1
+			t.TextColor3 = Color3.fromRGB(200, 200, 205)
+			t.Font = Enum.Font.Code
+			t.TextScaled = true
+			t.Text = string.match(def.name, "^(%S+)") or def.name
+			t.Parent = gui
+			gui.Parent = label
+			label.Parent = body
+		elseif sim == "led" then
+			body = AssetKit.Fit(template, cfBase, 0.26)
+			AssetKit.Tint(body, def.color)
+		elseif sim == "button" then
+			body = AssetKit.Fit(template, centre, 0.5)
 		else
-			body.CFrame = cf * CFrame.new(0, h, 0)
+			body = AssetKit.Fit(template, cfBase, 0.32)
 		end
 	elseif sim == "led" or sim == "rgbled" then
 		body = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.32, 0.22, 0.22), Color = def.color, Material = Enum.Material.Glass, Transparency = 0.25 })
@@ -97,9 +126,9 @@ local function buildBody(def, comp, pins, board: BasePart, folder: Instance)
 		body = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(elec and 0.45 or 0.12, elec and 0.3 or 0.22, elec and 0.3 or 0.22), Color = def.color, Material = Enum.Material.SmoothPlastic })
 		body.CFrame = cfBase * CFrame.new(0, elec and 0.32 or 0.2, 0) * CFrame.Angles(0, 0, elec and math.pi / 2 or 0)
 	elseif def.straddle and (def.category == "ic") then
-		local w = (math.abs(pb.X - pa.X) + 0.25)
+		local w = ((maxX - minX) + 0.25)
 		body = part({ Size = Vector3.new(math.max(w, 0.5), 0.14, 0.55), Color = def.color, Material = Enum.Material.SmoothPlastic })
-		local c0 = surfaceCF(board, Vector3.new((pa.X + pb.X) / 2, 0, 0))
+		local c0 = surfaceCF(board, Vector3.new((minX + maxX) / 2, 0, 0))
 		body.CFrame = c0 * CFrame.new(0, 0.12, 0)
 		local notch = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.02, 0.1, 0.1), Color = Color3.fromRGB(60, 60, 66) })
 		notch.CFrame = body.CFrame * CFrame.new(-body.Size.X / 2 + 0.08, 0.07, 0) * CFrame.Angles(0, 0, math.pi / 2)
@@ -119,7 +148,7 @@ local function buildBody(def, comp, pins, board: BasePart, folder: Instance)
 		label.Parent = body
 	elseif sim == "button" then
 		body = part({ Size = Vector3.new(0.5, 0.18, 0.5), Color = Color3.fromRGB(40, 40, 44) })
-		body.CFrame = surfaceCF(board, Vector3.new((pa.X + pb.X) / 2, 0, 0)) * CFrame.new(0, 0.1, 0)
+		body.CFrame = surfaceCF(board, Vector3.new((minX + maxX) / 2, 0, 0)) * CFrame.new(0, 0.1, 0)
 		local cap = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, 0.25, 0.25), Color = Color3.fromRGB(220, 60, 60), Name = "Cap" })
 		cap.CFrame = body.CFrame * CFrame.new(0, 0.14, 0) * CFrame.Angles(0, 0, math.pi / 2)
 		cap.Parent = body

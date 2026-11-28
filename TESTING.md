@@ -2,7 +2,7 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **47 passed, 0 failed** (2026-11-28).
+`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **51 passed, 0 failed** (2026-11-28).
 
 | Suite | Covers |
 |---|---|
@@ -11,6 +11,7 @@
 | VeriLite.spec | counter + wrap, carry via concat, hierarchy/parameters/case, testbench with delays + $display, static errors, combinational loop detection, memory + synthesis estimate |
 | Digital.spec | half-adder truth table from gates, graph counter via library, width-mismatch rejection, OHM-8 CPU running an assembled program |
 | Missions.spec | reference solutions for t0 (light, Ohm's law, button), t1 soldering + cold-joint rejection, t3 blink (+ wrong-rate rejection), t5 half adder, OHM-8 countdown + Fibonacci, t6 LED/counter/divider/FSM/7-seg, t7 PCB route + DRC + fab, t8 datapath |
+| AssetKit.spec | kit mapping (LED/IC/cap/button, resistor stays procedural), fit length, uniform scale, base on surface, Z-long templates turned onto the pin axis, model templates with lift |
 | BenchRunner.spec | Uno blink drives an LED, analogRead through a pot, Pi PyLite GPIO, ultrasonic via pulseIn, I²C LCD, FPGA counter on LEDs, Pi shell |
 
 The runner clones the source tree per run because Studio caches `require` in the command bar.
@@ -28,6 +29,14 @@ The runner clones the source tree per run because Studio caches `require` in the
 | Achievement "First Circuit" (+25 coins) | ✅ |
 | 3D bench rendering of components and Beam wires | ✅ (6 objects) |
 | Workstation window construction (opened programmatically) | ✅ no errors |
+
+## Asset kit pipeline (Edit mode, stand-in kit): verified 2026-11-28
+Stand-in parts with odd axes and sizes installed through `KitInstaller.Install` (8 found, 8 reported missing);
+`BenchVisual.Render` on a cloned bench used the kit LED (tinted, base on the board), kit DIP model with label,
+procedural resistor; `DressBenches` dressed 44 benches, the solder bench got 3 kit props with the primitive iron
+hidden; `Undress` restored it. The **real Blender meshes have not been imported**, so their look is unverified.
+Found and fixed on the way: DIP bodies were sized from pin 1 to the last pin, which share a column, so every chip
+was 0.5 studs long; they now span all pin columns (1.75 studs for a DIP-14), procedural and kit.
 
 ## Not yet verified / known issues
 
