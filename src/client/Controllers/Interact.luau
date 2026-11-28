@@ -88,13 +88,32 @@ local MENTOR_LINES = {
 	"Stuck? Hover a hole on the breadboard to see everything connected to it, and read the Diagnostics panel: it tells you what's burning.",
 	"Prefer to experiment? Purple sandbox benches give you every component free, at any rank.",
 }
-local function mentorDialog()
+local SPECIALIST_LINES = {
+	["Embedded Specialist"] = {
+		"I'm Dev. This lab is all about making hardware obey code. setup() runs once, loop() runs forever.",
+		"Never drive a motor straight from a GPIO pin: 40 mA is the limit. Use a MOSFET and a flyback diode.",
+		"Serial.println is your best debugger. Print values, then compare them with the multimeter.",
+	},
+	["Soldering Technician"] = {
+		"Mira here. Heat the pad AND the lead, then feed the solder into the joint, not onto the iron.",
+		"A good joint is shiny and shaped like a little volcano. Dull and grainy means cold: wick it and redo it.",
+		"Clean your tip on the sponge every few joints. An oxidised tip transfers heat badly.",
+	},
+	["FPGA Engineer"] = {
+		"Theo, FPGA lab. In hardware everything happens at once: an always @(posedge clk) block is a bank of flip-flops.",
+		"Use <= inside clocked blocks and = inside combinational ones. Mixing them is the classic bug.",
+		"Simulate first! The Waveform tab shows exactly what your design does on every clock edge.",
+	},
+}
+local function mentorDialog(npc)
 	local i = 1
-	local w = Kit.Window(screen, "Professor Iris Kade · Lab Mentor", UDim2.fromOffset(520, 240))
-	local text = Kit.Label({ Text = MENTOR_LINES[1], Wrap = true, Size = UDim2.new(1, 0, 0, 110), AlignY = Enum.TextYAlignment.Top, Parent = w.body, ZIndex = 13 })
+	local title = npc and npc:GetAttribute("Title") or "Lab Mentor"
+	local lines = SPECIALIST_LINES[title] or MENTOR_LINES
+	local w = Kit.Window(screen, (npc and npc.Name or "Professor Iris Kade") .. " · " .. title, UDim2.fromOffset(520, 240))
+	local text = Kit.Label({ Text = lines[1], Wrap = true, Size = UDim2.new(1, 0, 0, 110), AlignY = Enum.TextYAlignment.Top, Parent = w.body, ZIndex = 13 })
 	Kit.Button({ Text = "Next ▶", Size = UDim2.fromOffset(110, 34), Position = UDim2.new(1, -110, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
-		i = i % #MENTOR_LINES + 1
-		text.Text = MENTOR_LINES[i]
+		i = i % #lines + 1
+		text.Text = lines[i]
 	end })
 	Kit.Button({ Text = "Learning paths", Style = "cyan", Size = UDim2.fromOffset(140, 34), Position = UDim2.new(1, -260, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
 		w.close()
@@ -119,10 +138,12 @@ function Interact.Init(gui: ScreenGui)
 	end
 	local function hookMentor(npc)
 		local prompt = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
-		if prompt then hookPrompt(prompt, mentorDialog) end
+		if prompt then hookPrompt(prompt, function() mentorDialog(npc) end) end
 	end
-	for _, n in ipairs(CollectionService:GetTagged("OhmMentor")) do hookMentor(n) end
-	CollectionService:GetInstanceAddedSignal("OhmMentor"):Connect(hookMentor)
+	for _, tag in ipairs({ "OhmMentor", "OhmSpecialist" }) do
+		for _, n in ipairs(CollectionService:GetTagged(tag)) do hookMentor(n) end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(hookMentor)
+	end
 	-- leaderboard wall
 	task.spawn(function()
 		while true do
