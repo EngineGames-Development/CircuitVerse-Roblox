@@ -45,7 +45,7 @@ void loop() { digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(5
 	["analogRead follows a potentiometer divider"] = function(t)
 		local c = Model.New()
 		local board = Model.AddComponent(c, "board_uno", 0, 0, 0)
-		local pot = Model.AddComponent(c, "potentiometer", 10, 3, 0, { position = 0.25 }) -- A=10 W=11 B=12
+		Model.AddComponent(c, "potentiometer", 10, 3, 0, { position = 0.25 }) -- A=10 W=11 B=12
 		Model.AddWire(c, board.id .. ":5V", "12,2", 1)
 		Model.AddWire(c, board.id .. ":GND", "10,2", 2)
 		Model.AddWire(c, board.id .. ":A0", "11,2", 3)

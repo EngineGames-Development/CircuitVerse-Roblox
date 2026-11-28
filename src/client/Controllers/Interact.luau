@@ -12,7 +12,6 @@ local HUD = require(script.Parent.HUD)
 local Menus = require(script.Parent.Parent.UI.Menus)
 local Workstation = require(script.Parent.Parent.UI.Workstation)
 local Kit = require(script.Parent.Parent.UI.Kit)
-local T = Kit.Theme
 
 local Interact = {}
 local screen

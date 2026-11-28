@@ -1,7 +1,6 @@
 -- CircuitVerse Workstation window: one window per open bench, with tabs appropriate to the bench kind
 -- and a mission strip to submit work for server-side verification.
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
-local Registry = require(OW.Shared.ComponentRegistry)
 local Missions = require(OW.Content.Missions)
 local Templates = require(OW.Content.CodeTemplates)
 local Net = require(OW.Net.Net)
@@ -11,7 +10,6 @@ local Asm = require(OW.Languages.Ohm8Assembler)
 local CParser = require(OW.Languages.CLiteParser)
 local PyParser = require(OW.Languages.PyLiteParser)
 local Shell = require(OW.Simulation.PiShell)
-local FS = require(OW.Simulation.VirtualFS)
 local Kit = require(script.Parent.Kit)
 local CircuitEditor = require(script.Parent.CircuitEditor)
 local IDE = require(script.Parent.CodeIDE)

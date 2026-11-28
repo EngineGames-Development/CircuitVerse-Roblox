@@ -11,6 +11,11 @@ templates + achievements + shop + monetization config · Net layer · 8 server s
 44 workstations) · client UI (HUD, breadboard editor + instruments, IDE, Pi terminal, FPGA tabs, CPU console,
 logic editor, PCB editor, soldering station, menus) · Blender asset kit (15 assets) · docs.
 
+## Repository
+GitHub: `EngineGames-Development/CircuitVerse-Roblox` (private), branch `main`. Labels, milestones v0.5 / v0.6 / v1.0
+and issues #1–#12 track the open work below. CI runs JSON validation, a docs check, `rojo build` and Selene
+(fails on lint errors; warnings are reported). CI does not and cannot test gameplay in Roblox.
+
 ## Active
 Visual QA and asset import (both blocked on user actions, see Blockers).
 
@@ -22,7 +27,7 @@ Visual QA and asset import (both blocked on user actions, see Blockers).
 ## MCP capabilities found
 Roblox Studio MCP: execute_luau (Edit/Server/Client), multi_edit, playtest control, console, keyboard/mouse
 input, open_cloud_invoke (assets granted, DataStores granted), insert_asset, generate_animation (unused yet),
-screen_capture (returns blank here). Blender MCP add-on not connected, so Blender is driven via
+screen_capture (returns blank here). The Blender kit is built headless via
 `blender --background --python`. Rojo 7.7.1 syncs src/ → Studio.
 
 ## Testing
@@ -32,7 +37,9 @@ screen_capture (returns blank here). Blender MCP add-on not connected, so Blende
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).
 * PWM averaged in the solver; oscilloscope shows averaged levels.
 * BenchVisual off-board wire anchors use the dev-board header part, not exact pins.
-* No Selene/StyLua run locally yet (CI config added).
+* Selene reports ~270 warnings, almost all unused callback parameters (HAL builtins, bench ops, shell commands);
+  not fatal in CI. StyLua is advisory. Neither is installed locally yet (issue #12).
+* `pulseIn(pin, level)` ignores `level` (always measures the HIGH pulse).
 
 ## Known bugs
 None confirmed beyond TESTING.md's "not verified" list.

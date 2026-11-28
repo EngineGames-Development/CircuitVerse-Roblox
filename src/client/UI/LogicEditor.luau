@@ -1,6 +1,5 @@
 -- CircuitVerse LogicEditor: node-based digital logic designer. The graph compiles to VeriLite and is
 -- simulated by the same engine as the FPGA lab; wires light up with their live logic level.
-local UserInputService = game:GetService("UserInputService")
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Graph = require(OW.Simulation.LogicGraph)
 local Kit = require(script.Parent.Kit)

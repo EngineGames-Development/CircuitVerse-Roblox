@@ -42,6 +42,10 @@ The runner clones the source tree per run because Studio caches `require` in the
 * Leaderboards require live-server OrderedDataStores; untested.
 * Audio: no audio assets exist yet; buses and hooks are in place (silent).
 * Lighting.Technology must be set to Future manually (not scriptable).
+* Playtests log `rbxassetid://203785492 ... Asset type does not match`. That id is not referenced anywhere in the
+  place or source (searched), so it comes from Studio/CorePackages content, not from this game.
+* Rename check (2026-11-28): after the CircuitVerse rebrand, 47/47 tests pass and a playtest boots server
+  (44 benches, `CircuitVerseRemotes`) and client (`CircuitVerseUI`, top bar, dock) with no game errors.
 
 ## Required external configuration
 See MONETIZATION.md (ids), ASSET_CATALOG.md (asset upload, audio), README Setup (Rojo, Lighting).

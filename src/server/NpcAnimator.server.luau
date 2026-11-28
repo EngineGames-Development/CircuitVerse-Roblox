@@ -21,7 +21,11 @@ end
 local function setup(rig: Model)
 	local hum = rig:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
-	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = hum
+	end
 	local root = rig:FindFirstChild("HumanoidRootPart")
 	-- idle from the rig's own Animate set
 	local idleAnim = rig:FindFirstChild("Animate") and rig.Animate:FindFirstChild("idle") and rig.Animate.idle:FindFirstChildOfClass("Animation")

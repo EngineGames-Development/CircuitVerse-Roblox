@@ -3,7 +3,6 @@
 -- been uploaded (see ASSET_CATALOG.md · Audio). Empty ids are skipped silently, so the game is
 -- fully playable without audio; nothing here claims audio exists when it does not.
 local SoundService = game:GetService("SoundService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local State = require(script.Parent.State)
 
 local Audio = {}

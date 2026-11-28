@@ -189,8 +189,8 @@ function Parser:parseProgram()
 				self.pos = save
 				table.insert(prog.globals, self:parseDecl())
 			end
-		elseif self:accept(";") then
-			-- stray semicolon
+		elseif self:isOp(";") then
+			self.pos += 1 -- skip a stray top-level semicolon
 		else
 			local t = self:peek()
 			fail(t.line, "Expected a declaration or function at top level, found '" .. tostring(t.v) .. "'")

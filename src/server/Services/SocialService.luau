@@ -80,7 +80,6 @@ end
 Social.WeeklyChallenge = weeklyChallenge
 
 local function refreshLeaderboards()
-	local store = Data.Store and nil
 	local ok, ods = pcall(function()
 		return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_XP_v1")
 	end)
