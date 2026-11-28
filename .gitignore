@@ -1,0 +1,23 @@
+# Tool binaries (installed locally, see docs/development/SETUP.md)
+tools/bin/
+# Roblox place files and Studio artefacts
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+# Blender autosaves / exports that can be regenerated
+*.blend1
+*.blend@
+assets/blender/export/*.tmp
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Python
+__pycache__/
+*.pyc
+# Secrets must never be committed
+.env
+*.secret

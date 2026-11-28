@@ -1,0 +1,34 @@
+{
+  "name": "Ohmworks",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Ohmworks": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "OhmworksServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "OhmworksClient": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "ServerStorage": {
+      "OhmworksBuilders": {
+        "$path": "src/builders"
+      },
+      "OhmworksTests": {
+        "$path": "src/tests"
+      }
+    }
+  },
+  "globIgnorePaths": [
+    "**/*.spec.md"
+  ]
+}
