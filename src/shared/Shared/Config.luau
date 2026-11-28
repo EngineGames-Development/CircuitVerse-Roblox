@@ -1,9 +1,9 @@
 --!strict
--- OHMWORKS: Electronics Lab: global configuration and design tokens.
+-- CircuitVerse: Electronics Lab: global configuration and design tokens.
 -- Every tunable number used by more than one system lives here.
 local Config = {}
 
-Config.GameName = "OHMWORKS"
+Config.GameName = "CircuitVerse"
 Config.Subtitle = "Electronics Lab"
 Config.Version = "0.4.0"
 Config.DataVersion = 3

@@ -1,6 +1,6 @@
--- OHMWORKS client state store: the latest server profile plus change signals. UI reads from
+-- CircuitVerse client state store: the latest server profile plus change signals. UI reads from
 -- here; nothing in it is authoritative (the server re-validates everything).
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Signal = require(OW.Shared.Signal)
 local Net = require(OW.Net.Net)
 

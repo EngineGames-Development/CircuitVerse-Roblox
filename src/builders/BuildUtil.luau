@@ -1,4 +1,4 @@
--- OHMWORKS builder helpers (Edit-mode world construction; not shipped to clients).
+-- CircuitVerse builder helpers (Edit-mode world construction; not shipped to clients).
 local U = {}
 
 U.Palette = {

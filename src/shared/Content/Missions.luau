@@ -1,4 +1,4 @@
--- OHMWORKS mission catalogue. Each mission names its workstation, rewards and the simulation
+-- CircuitVerse mission catalogue. Each mission names its workstation, rewards and the simulation
 -- checks (Content/MissionChecks) that verify ANY working solution. Missions guide players through
 -- the nine engineering tiers; nothing here restricts what can be built in sandbox mode.
 local Missions = {}
@@ -105,8 +105,8 @@ m({ id = "t3_servo", tier = 3, skill = "embedded", title = "Servo Sweep", statio
 	brief = "Sweep a servo from 0° to 180° and back.",
 	checks = { { type = "servoSweep", range = 160 } } })
 m({ id = "t3_lcd", tier = 3, skill = "embedded", title = "Display Data", station = "embedded", xp = 130,
-	brief = "Show 'OHMWORKS' on the first line of a 16×2 I²C LCD (SDA = A4, SCL = A5).",
-	checks = { { type = "lcdShows", text = "OHMWORKS" } } })
+	brief = "Show 'CircuitVerse' on the first line of a 16×2 I²C LCD (SDA = A4, SCL = A5).",
+	checks = { { type = "lcdShows", text = "CircuitVerse" } } })
 m({ id = "t3_traffic", tier = 3, skill = "embedded", title = "Traffic Light State Machine", station = "embedded", xp = 160, coins = 100,
 	brief = "Drive red, yellow and green LEDs through a traffic-light sequence. Use a state variable and a switch statement.",
 	checks = { { type = "trafficLight", seconds = 12 } } })

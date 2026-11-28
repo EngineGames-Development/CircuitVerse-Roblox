@@ -1,4 +1,4 @@
--- OHMWORKS ComponentRegistry
+-- CircuitVerse ComponentRegistry
 -- Data-driven definitions for every electronic component. The circuit solver, the editor,
 -- the 3D renderer, the shop and the inventory all read from this one table, so adding a
 -- component means adding one entry here (plus a sim model in CircuitSolver if it needs new physics).

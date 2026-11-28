@@ -1,4 +1,4 @@
--- OHMWORKS client bootstrap.
+-- CircuitVerse client bootstrap.
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local player = Players.LocalPlayer
@@ -14,7 +14,7 @@ local Menus = require(UI.Menus)
 local Kit = require(UI.Kit)
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "OhmworksUI"
+gui.Name = "CircuitVerseUI"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling

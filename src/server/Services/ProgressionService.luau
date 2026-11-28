@@ -1,6 +1,6 @@
--- OHMWORKS ProgressionService: coins, XP, skills, ranks, tiers, stats and achievements.
+-- CircuitVerse ProgressionService: coins, XP, skills, ranks, tiers, stats and achievements.
 -- All rewards are granted here, server-side, in response to verified work.
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Achievements = require(OW.Content.Achievements)
 local Missions = require(OW.Content.Missions)
@@ -41,7 +41,7 @@ function P.PublicState(player: Player)
 		missions = d.missions, achievements = d.achievements, inventory = d.inventory,
 		upgrades = d.upgrades, cosmetics = d.cosmetics, equipped = d.equipped, settings = d.settings,
 		projects = d.projects, tutorial = d.tutorial, stats = d.stats, passes = d.passes,
-		persistent = player:GetAttribute("OhmPersistent") == true,
+		persistent = player:GetAttribute("CVPersistent") == true,
 	}
 end
 
@@ -90,14 +90,14 @@ function P.Award(player: Player, reward, reason: string)
 	local afterRank, rank = Config.RankFromXp(d.xp)
 	if afterRank > beforeRank then
 		P.Notify(player, "rank", "Promoted: " .. rank.name, "New equipment and labs are available.")
-		player:SetAttribute("OhmRank", rank.name)
+		player:SetAttribute("CVRank", rank.name)
 	end
 	local afterTier = P.TierOf(d)
 	if afterTier > beforeTier then
 		local t = Config.Tiers[afterTier + 1]
 		P.Notify(player, "tier", "Tier " .. afterTier .. " unlocked", t.name .. ": the " .. t.lab .. " is open to you.")
 	end
-	player:SetAttribute("OhmTier", afterTier)
+	player:SetAttribute("CVTier", afterTier)
 	checkAchievements(player, d)
 	log:Debug("%s +%d coins +%d xp (%s)", player.Name, reward.coins or 0, reward.xp or 0, reason)
 	P.Sync(player)
@@ -119,8 +119,8 @@ end
 function P.Start()
 	Data.ProfileLoaded:Connect(function(player, d)
 		local _, rank = Config.RankFromXp(d.xp)
-		player:SetAttribute("OhmRank", rank.name)
-		player:SetAttribute("OhmTier", P.TierOf(d))
+		player:SetAttribute("CVRank", rank.name)
+		player:SetAttribute("CVTier", P.TierOf(d))
 		local ls = Instance.new("Folder")
 		ls.Name = "leaderstats"
 		local r = Instance.new("StringValue")
@@ -134,9 +134,9 @@ function P.Start()
 		m.Value = n
 		m.Parent = ls
 		ls.Parent = player
-		player:GetAttributeChangedSignal("OhmRank"):Connect(function() r.Value = player:GetAttribute("OhmRank") end)
+		player:GetAttributeChangedSignal("CVRank"):Connect(function() r.Value = player:GetAttribute("CVRank") end)
 		P.Sync(player)
-		if not player:GetAttribute("OhmPersistent") then
+		if not player:GetAttribute("CVPersistent") then
 			P.Notify(player, "warn", "Progress is not being saved", "DataStores are unavailable on this server (Studio without API access?).")
 		end
 	end)

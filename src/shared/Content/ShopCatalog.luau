@@ -1,4 +1,4 @@
--- OHMWORKS coin shop. Coins are earned only through engineering work. Nothing here is required to
+-- CircuitVerse coin shop. Coins are earned only through engineering work. Nothing here is required to
 -- learn or build: sandbox benches give every component for free. Career benches draw parts from
 -- the player's inventory, which is what component purchases fill.
 local Registry = require(script.Parent.Parent.Shared.ComponentRegistry)

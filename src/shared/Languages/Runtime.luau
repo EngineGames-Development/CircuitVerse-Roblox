@@ -1,4 +1,4 @@
--- OHMWORKS Runtime: the sandboxed tree-walking interpreter shared by CLite and PyLite.
+-- CircuitVerse Runtime: the sandboxed tree-walking interpreter shared by CLite and PyLite.
 --
 -- Security model: user programs are parsed into an AST and evaluated here. They never become Luau
 -- code (no loadstring), and they can only reach the outside world through the `natives` and

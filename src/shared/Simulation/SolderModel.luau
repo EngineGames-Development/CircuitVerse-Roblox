@@ -1,4 +1,4 @@
--- OHMWORKS SolderModel: through-hole assembly and soldering simulation.
+-- CircuitVerse SolderModel: through-hole assembly and soldering simulation.
 -- Joint quality depends on heat time (scaled by tip temperature), solder fed, tip cleanliness and
 -- neighbouring joints (bridges). The SERVER owns the clock: clients only report start/stop/feed
 -- events, so timing cannot be faked. Joint states: unfinished, completed, acceptable,

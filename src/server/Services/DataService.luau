@@ -1,4 +1,4 @@
--- OHMWORKS DataService: persistent player profiles.
+-- CircuitVerse DataService: persistent player profiles.
 --  * UpdateAsync with a session lock (jobId + timestamp) so two servers never write one profile.
 --  * Exponential-backoff retries, schema versioning + migration, sanitisation of loaded data.
 --  * Autosave every 120 s, save on leave, save-all on BindToClose.
@@ -9,7 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Log = require(OW.Shared.Log)
 local Signal = require(OW.Shared.Signal)
@@ -18,8 +18,8 @@ local log = Log.new("Data")
 local DataService = {}
 DataService.ProfileLoaded = Signal.new()
 
-local STORE_NAME = "Ohmworks_Profiles_v1"
-local PROJECT_STORE = "Ohmworks_Projects_v1"
+local STORE_NAME = "CircuitVerse_Profiles_v1"
+local PROJECT_STORE = "CircuitVerse_Projects_v1"
 local LOCK_TIMEOUT = 300 -- seconds after which a stale lock may be taken over
 local AUTOSAVE = 120
 
@@ -322,7 +322,7 @@ function DataService.Start()
 		if not player.Parent then return end
 		data.lastJoin = os.time()
 		profiles[player] = { data = data, dirty = false, persistent = persistent, joined = os.clock() }
-		player:SetAttribute("OhmPersistent", persistent)
+		player:SetAttribute("CVPersistent", persistent)
 		DataService.ProfileLoaded:Fire(player, data)
 	end
 	Players.PlayerAdded:Connect(onJoin)

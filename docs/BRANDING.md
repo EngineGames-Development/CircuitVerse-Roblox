@@ -1,20 +1,24 @@
 # Branding
 
-**Name:** OHMWORKS · Electronics Lab. Short form OHMWORKS. "OHM" (unit of resistance) + "WORKS" (a workshop,
-and "it works!").
+**Name:** CircuitVerse: Electronics Lab. Short form CircuitVerse. Always use the subtitle "Electronics Lab" on
+store pages, thumbnails and the loading screen.
+
+**Distinctness.** circuitverse.org is an unrelated open-source digital-logic simulator. This game must not copy its
+logo, colours, UI or wording. Our identity is the purple/cyan lab palette below, the "Circuit" + cyan "Verse"
+wordmark, and the lightning-bar mark. The subtitle "Electronics Lab" keeps the two distinct in search results.
 **Palette:** background #0E0F16, panel #161822, purple #8B5CF6 (primary), cyan #22D3EE (secondary), good #34D399,
 warn #FBBF24, bad #F87171. **Type:** Gotham Bold for headings, Gotham for body, Code for numbers and code.
-**Logo:** "OHM" white + "WORKS" cyan with a cyan lightning bar; 3D version in the Blender kit (`OhmworksLogo`).
+**Logo:** "Circuit" white + "Verse" cyan (#22D3EE) beside a cyan lightning bar; 3D version in the Blender kit (`CircuitVerseLogo`).
 
 ## Roblox title
-`OHMWORKS: Electronics Lab ⚡ Build · Code · Solder`
+`CircuitVerse: Electronics Lab ⚡ Build · Code · Solder`
 
 ## Short description
 Build real circuits on breadboards, solder boards, program microcontrollers, design CPUs, FPGAs and PCBs. Every
 circuit is simulated.
 
 ## Full description
-Welcome to OHMWORKS, an electronics lab where things either work, or teach you something.
+Welcome to CircuitVerse, an electronics lab where things either work, or teach you something.
 
 🔌 BUILD: Place resistors, LEDs, transistors, chips and sensors on a breadboard, wire them up and watch a real
 circuit simulator decide what happens. Forget the resistor and the LED burns out.
@@ -35,12 +39,12 @@ truth tables · OHM-8 CPU · VeriLite FPGA with waveforms · PCB layout with DRC
 multiplayer benches · project sharing.
 
 ## Update announcement template
-> **OHMWORKS v{version}: {headline}**
+> **CircuitVerse v{version}: {headline}**
 > New: {features} · Improved: {improvements} · Fixed: {fixes}
 > Try it: {mission or lab}. Share your builds with project codes!
 
 ## Social / promo
-"Your LED just burned out. Good. Now you know why it needs a resistor. ⚡ OHMWORKS: build, code, solder and
+"Your LED just burned out. Good. Now you know why it needs a resistor. ⚡ CircuitVerse: build, code, solder and
 synthesize in Roblox."
 
 ## Icon & thumbnails (to produce from real in-game captures)

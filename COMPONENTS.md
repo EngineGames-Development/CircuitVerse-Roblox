@@ -20,5 +20,5 @@ MUX2, DEMUX2, HALF/FULL_ADDER, ADDER4, DFF, TFF, REG4, COUNTER4, RAM16x4, DECODE
 ## Adding a component
 1. Add an `add({...})` entry in the registry (pins, sim, props, tier, price, desc).
 2. If it needs new physics, add `Builders.<sim>` in CircuitSolver (stamp / check / commit).
-3. Optional: a mesh named after the id in `ReplicatedStorage.OhmworksAssets.Components`.
+3. Optional: a mesh named after the id in `ReplicatedStorage.CircuitVerseAssets.Components`.
 4. Add a solver test.

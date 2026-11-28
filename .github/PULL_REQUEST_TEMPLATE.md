@@ -1,7 +1,7 @@
 ## What changed
 
 ## How it was tested
-- [ ] Studio unit tests: `require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()`
+- [ ] Studio unit tests: `require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()`
 - [ ] Playtest steps:
 
 ## Docs updated

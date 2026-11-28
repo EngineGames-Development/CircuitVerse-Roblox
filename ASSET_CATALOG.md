@@ -2,8 +2,8 @@
 
 ## Blender kit (original, built procedurally by `tools/blender/build_assets.py`)
 
-Editable source: `assets/blender/ohmworks_assets.blend` (one collection per asset).
-Export: `assets/blender/export/ohmworks_kit.glb` · stats: `asset_stats.json`. 1 stud = 0.28 m, origin at bottom centre.
+Editable source: `assets/blender/circuitverse_kit.blend` (one collection per asset).
+Export: `assets/blender/export/circuitverse_kit.glb` · stats: `asset_stats.json`. 1 stud = 0.28 m, origin at bottom centre.
 
 | Asset | Triangles | Use |
 |---|---|---|
@@ -17,12 +17,12 @@ Export: `assets/blender/export/ohmworks_kit.glb` · stats: `asset_stats.json`. 1
 | SolderingIron / SolderStation | 184 / 236 | soldering bench |
 | Multimeter / Oscilloscope / PowerSupply | 280 / 468 / 296 | bench instruments |
 | LabStool | 288 | furniture |
-| OhmworksLogo | 640 | 3D logo for reception / thumbnails |
+| CircuitVerseLogo | 640 | 3D logo for reception / thumbnails |
 
 Rebuild: `blender --background --python tools/blender/build_assets.py`.
 
 **Import status:** not yet in Roblox. Upload is blocked until `assets/blender/export` is an approved MCP upload
-directory. After upload, meshes go to `ReplicatedStorage.OhmworksAssets` (outside the Rojo-managed tree);
+directory. After upload, meshes go to `ReplicatedStorage.CircuitVerseAssets` (outside the Rojo-managed tree);
 `BenchVisual` uses `Components/<componentId>` when present and falls back to procedural parts.
 
 ## Procedural (Luau builders)

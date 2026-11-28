@@ -1,7 +1,7 @@
--- OHMWORKS SolderStation UI: place parts, hold the iron on a joint (the SERVER times the hold),
+-- CircuitVerse SolderStation UI: place parts, hold the iron on a joint (the SERVER times the hold),
 -- feed solder with F / Space, inspect with the magnifier, rework with wick, then test the board.
 local UserInputService = game:GetService("UserInputService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Solder = require(OW.Simulation.SolderModel)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.Controllers.State)

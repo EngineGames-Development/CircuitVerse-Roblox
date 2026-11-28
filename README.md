@@ -1,6 +1,6 @@
 <div align="center">
 
-# OHM**WORKS** · Electronics Lab
+# Circuit**Verse** · Electronics Lab
 
 **A Roblox electronics-engineering sandbox where the circuits are really simulated.**
 Breadboards · soldering · Arduino-style programming · a Pi-style computer · digital logic · a CPU you can program · FPGA HDL · PCB design.
@@ -9,13 +9,13 @@ Breadboards · soldering · Arduino-style programming · a Pi-style computer · 
 
 </div>
 
-> **Name note.** The working title was *CircuitVerse*. That name already belongs to a well-known open-source
-> logic simulator ([circuitverse.org](https://circuitverse.org)), so the game ships as **OHMWORKS** to avoid
-> confusion. The name lives in one place (`src/shared/Shared/Config.luau → Config.GameName`) plus branding docs.
+> **Name note.** *CircuitVerse: Electronics Lab* is an original Roblox game and is not affiliated with the
+> open-source logic simulator at circuitverse.org. We always ship with the "Electronics Lab" subtitle and our own
+> look (see [docs/BRANDING.md](docs/BRANDING.md)). The name lives in `src/shared/Shared/Config.luau → Config.GameName`.
 
 ## What it is
 
-OHMWORKS is a multiplayer engineering lab. You walk a facility of ten rooms, sit at real workstations and build
+CircuitVerse is a multiplayer engineering lab. You walk a facility of ten rooms, sit at real workstations and build
 things that behave like electronics, because underneath each bench is a working simulator:
 
 | Station | What you do | Engine underneath |
@@ -57,11 +57,11 @@ See [CONTROLS.md](CONTROLS.md). In short: **E** opens a workstation, **R** rotat
 
 ```
 default.project.json   Rojo project (source of truth → Studio)
-src/shared/            ReplicatedStorage.Ohmworks  (engines, content, net, config)
-src/server/            ServerScriptService.OhmworksServer  (services)
-src/client/            StarterPlayerScripts.OhmworksClient (controllers, UI)
-src/builders/          ServerStorage.OhmworksBuilders  (Edit-mode world generator)
-src/tests/             ServerStorage.OhmworksTests  (Studio unit tests)
+src/shared/            ReplicatedStorage.CircuitVerse  (engines, content, net, config)
+src/server/            ServerScriptService.CircuitVerseServer  (services)
+src/client/            StarterPlayerScripts.CircuitVerseClient (controllers, UI)
+src/builders/          ServerStorage.CircuitVerseBuilders  (Edit-mode world generator)
+src/tests/             ServerStorage.CircuitVerseTests  (Studio unit tests)
 tools/blender/         Blender asset build script (reproducible 3D kit)
 assets/                Blender source + exports, textures, icons, thumbnails
 docs/                  design and system docs
@@ -72,9 +72,9 @@ docs/                  design and system docs
 1. Install Rojo 7.7 (`tools/bin/rojo.exe` locally, or `aftman`/`rokit`) and the Rojo Studio plugin (`rojo plugin install`).
 2. `rojo serve default.project.json`, then in Studio: **Plugins → Rojo → Connect**.
 3. Build the world once (Studio command bar or Studio MCP):
-   `require(game.ServerStorage.OhmworksBuilders:Clone().World).Build()`
+   `require(game.ServerStorage.CircuitVerseBuilders:Clone().World).Build()`
 4. Set **Lighting.Technology = Future** in Properties (scripts are not allowed to set it).
-5. Run tests: `require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()`
+5. Run tests: `require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()`
 6. Press Play.
 
 Rebuild the 3D kit: `blender --background --python tools/blender/build_assets.py` (see [ASSET_CATALOG.md](ASSET_CATALOG.md)).

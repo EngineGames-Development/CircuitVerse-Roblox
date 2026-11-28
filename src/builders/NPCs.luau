@@ -1,5 +1,5 @@
--- OHMWORKS NPC builder (Edit mode): the lab mentor and lab specialists.
---   require(game.ServerStorage.OhmworksBuilders:Clone().NPCs).Build()
+-- CircuitVerse NPC builder (Edit mode): the lab mentor and lab specialists.
+--   require(game.ServerStorage.CircuitVerseBuilders:Clone().NPCs).Build()
 -- Rigs are standard R15 humanoids built from a HumanoidDescription (no external assets).
 -- Animations are generated separately in Studio and stored under each rig (see ASSET_CATALOG.md).
 local Players = game:GetService("Players")
@@ -8,13 +8,13 @@ local CollectionService = game:GetService("CollectionService")
 local NPCs = {}
 
 local ROSTER = {
-	{ name = "Professor Iris Kade", title = "Lab Mentor", pos = Vector3.new(-20, 0, 104), face = Vector3.new(0, 0, 118), tag = "OhmMentor",
+	{ name = "Professor Iris Kade", title = "Lab Mentor", pos = Vector3.new(-20, 0, 104), face = Vector3.new(0, 0, 118), tag = "CVMentor",
 		skin = Color3.fromRGB(198, 140, 105), shirt = Color3.fromRGB(240, 240, 245), pants = Color3.fromRGB(40, 44, 70) },
-	{ name = "Dev Okafor", title = "Embedded Specialist", pos = Vector3.new(-25, 0, -50), face = Vector3.new(0, 0, -69), tag = "OhmSpecialist",
+	{ name = "Dev Okafor", title = "Embedded Specialist", pos = Vector3.new(-25, 0, -50), face = Vector3.new(0, 0, -69), tag = "CVSpecialist",
 		skin = Color3.fromRGB(120, 80, 55), shirt = Color3.fromRGB(16, 120, 90), pants = Color3.fromRGB(30, 30, 36) },
-	{ name = "Mira Solis", title = "Soldering Technician", pos = Vector3.new(-50, 0, 75), face = Vector3.new(-72, 0, 55), tag = "OhmSpecialist",
+	{ name = "Mira Solis", title = "Soldering Technician", pos = Vector3.new(-50, 0, 75), face = Vector3.new(-72, 0, 55), tag = "CVSpecialist",
 		skin = Color3.fromRGB(230, 190, 160), shirt = Color3.fromRGB(200, 100, 40), pants = Color3.fromRGB(50, 50, 60) },
-	{ name = "Theo Brandt", title = "FPGA Engineer", pos = Vector3.new(50, 0, 10), face = Vector3.new(72, 0, -7), tag = "OhmSpecialist",
+	{ name = "Theo Brandt", title = "FPGA Engineer", pos = Vector3.new(50, 0, 10), face = Vector3.new(72, 0, -7), tag = "CVSpecialist",
 		skin = Color3.fromRGB(240, 200, 175), shirt = Color3.fromRGB(110, 60, 180), pants = Color3.fromRGB(30, 30, 40) },
 }
 

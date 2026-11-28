@@ -1,10 +1,10 @@
--- OHMWORKS ProjectService: save, load, delete and share bench projects. A project is structured,
+-- CircuitVerse ProjectService: save, load, delete and share bench projects. A project is structured,
 -- validated data (circuit, code, logic graph, Pi files, PCB), never serialized Instances.
 -- Shared projects get a 6-character code; names shown to others pass TextService filtering.
 local TextService = game:GetService("TextService")
 local Players = game:GetService("Players")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Model = require(OW.Simulation.CircuitModel)
 local Graph = require(OW.Simulation.LogicGraph)
@@ -17,7 +17,7 @@ local Log = require(OW.Shared.Log)
 local log = Log.new("Projects")
 local PS = {}
 local Data, Bench, Progress
-local SHARE_STORE = "Ohmworks_Shared_v1"
+local SHARE_STORE = "CircuitVerse_Shared_v1"
 local recentShares = {} -- in-server showcase (most recent first)
 local localShares = {} -- fallback when DataStores are unavailable
 

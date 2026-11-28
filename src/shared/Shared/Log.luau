@@ -1,5 +1,5 @@
 --!strict
--- OHMWORKS Log: tagged logging with levels. Debug output is silent unless Log.Verbose is set.
+-- CircuitVerse Log: tagged logging with levels. Debug output is silent unless Log.Verbose is set.
 local Log = {}
 Log.__index = Log
 Log.Verbose = false
@@ -11,16 +11,16 @@ function Log.new(tag: string): Logger
 end
 
 function Log:Info(fmt: string, ...: any)
-	print(string.format("[OHM/%s] " .. fmt, self.tag, ...))
+	print(string.format("[CV/%s] " .. fmt, self.tag, ...))
 end
 
 function Log:Warn(fmt: string, ...: any)
-	warn(string.format("[OHM/%s] " .. fmt, self.tag, ...))
+	warn(string.format("[CV/%s] " .. fmt, self.tag, ...))
 end
 
 function Log:Debug(fmt: string, ...: any)
 	if Log.Verbose then
-		print(string.format("[OHM/%s] " .. fmt, self.tag, ...))
+		print(string.format("[CV/%s] " .. fmt, self.tag, ...))
 	end
 end
 

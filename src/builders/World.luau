@@ -1,5 +1,5 @@
--- OHMWORKS facility builder. Run from Studio (Edit mode):
---   require(game.ServerStorage.OhmworksBuilders.World).Build()
+-- CircuitVerse facility builder. Run from Studio (Edit mode):
+--   require(game.ServerStorage.CircuitVerseBuilders.World).Build()
 -- Rebuilds Workspace.Environment / Labs / Workstations / InteractiveObjects / NPCs from scratch.
 -- Layout (top view, +Z = south/entrance):
 --        [ Research Lab T8 ]
@@ -71,7 +71,7 @@ local function spawnAndReception(env)
 	U.Part(m, { Name = "DeskTop", Size = Vector3.new(16.4, 0.3, 3.4), CF = desk.CFrame * CFrame.new(0, 1.85, 0), Color = P.BenchTop, Material = Enum.Material.Slate })
 	U.Part(m, { Name = "DeskGlow", Size = Vector3.new(16, 0.2, 0.2), CF = desk.CFrame * CFrame.new(0, -1.4, 1.6), Color = P.Accent, Material = Enum.Material.Neon, CanCollide = false })
 	local wall = U.Part(m, { Name = "LogoWall", Size = Vector3.new(44, 14, 1), CF = CFrame.new(0, 7, 86.5), Color = Color3.fromRGB(16, 17, 26) })
-	U.Label(wall, "OHMWORKS", { sub = "ELECTRONICS LAB · BUILD · PROGRAM · SOLDER · SYNTHESIZE", stripe = P.Accent, pps = 20 })
+	U.Label(wall, "CircuitVerse", { sub = "ELECTRONICS LAB · BUILD · PROGRAM · SOLDER · SYNTHESIZE", stripe = P.Accent, pps = 20 })
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "MainSpawn"
 	spawn.Anchored = true
@@ -96,7 +96,7 @@ local function spawnAndReception(env)
 	prompt.ObjectText = "Tutorial Terminal"
 	prompt.MaxActivationDistance = 9
 	prompt.Parent = term
-	game:GetService("CollectionService"):AddTag(term, "OhmTutorial")
+	game:GetService("CollectionService"):AddTag(term, "CVTutorial")
 	return m
 end
 
@@ -120,7 +120,7 @@ local function labRoom(labsFolder, lab)
 			local door = U.Part(m, { Name = "TierDoor", Size = Vector3.new(lab.doors[side] - 0.4, 12, 0.4), CF = doorCF, Color = P.Glass, Material = Enum.Material.Glass, Transparency = 0.55 })
 			door:SetAttribute("RequiredTier", lab.tier)
 			door:SetAttribute("LabTitle", lab.title)
-			game:GetService("CollectionService"):AddTag(door, "OhmTierDoor")
+			game:GetService("CollectionService"):AddTag(door, "CVTierDoor")
 			U.Label(door, "TIER " .. lab.tier, { sub = "Earn your rank to enter", bgT = 1, color = lab.color, pps = 20, light = 0 })
 		end
 	end
@@ -250,14 +250,14 @@ function World.Build()
 	end
 	local board = U.Part(io, { Name = "LeaderboardWall", Size = Vector3.new(16, 9, 0.5), CF = CFrame.new(hall.cx + ROOM_W / 2 - 0.8, 6.5, hall.cz) * CFrame.Angles(0, -math.pi / 2, 0), Color = Color3.fromRGB(14, 15, 22) })
 	U.Label(board, "TOP ENGINEERS", { sub = "Weekly challenge · global XP", stripe = hall.color, pps = 20 })
-	game:GetService("CollectionService"):AddTag(board, "OhmLeaderboard")
+	game:GetService("CollectionService"):AddTag(board, "CVLeaderboard")
 	-- interactive terminals in the main workshop
 	local w = byId.Workshop
-	interactive(io, "MissionBoard", CFrame.new(w.cx - 26, 3.5, w.cz + 22), Vector3.new(6, 7, 1), P.Accent2, "MISSIONS", "Contracts & challenges", "OhmMissionBoard", "Open mission board")
-	interactive(io, "PartsCounter", CFrame.new(w.cx + 26, 3.5, w.cz + 22), Vector3.new(6, 7, 1), Color3.fromRGB(52, 211, 153), "PARTS COUNTER", "Components · tools · upgrades", "OhmShop", "Open shop")
-	interactive(io, "ProjectTerminal", CFrame.new(w.cx - 12, 3.5, w.cz + 26), Vector3.new(4, 7, 1), P.Accent, "PROJECTS", "Save · load · share", "OhmProjects", "Open projects")
-	interactive(io, "ToolCabinet", CFrame.new(w.cx + 12, 3.5, w.cz + 26), Vector3.new(4, 7, 1), Color3.fromRGB(251, 191, 36), "TOOL CABINET", "Equip tool skins", "OhmTools", "Open tool cabinet")
-	interactive(io, "SkillBoard", CFrame.new(hall.cx + 20, 3.5, hall.cz + 26), Vector3.new(5, 7, 1), hall.color, "CAREER", "Ranks · skills · achievements", "OhmCareer", "View career")
+	interactive(io, "MissionBoard", CFrame.new(w.cx - 26, 3.5, w.cz + 22), Vector3.new(6, 7, 1), P.Accent2, "MISSIONS", "Contracts & challenges", "CVMissionBoard", "Open mission board")
+	interactive(io, "PartsCounter", CFrame.new(w.cx + 26, 3.5, w.cz + 22), Vector3.new(6, 7, 1), Color3.fromRGB(52, 211, 153), "PARTS COUNTER", "Components · tools · upgrades", "CVShop", "Open shop")
+	interactive(io, "ProjectTerminal", CFrame.new(w.cx - 12, 3.5, w.cz + 26), Vector3.new(4, 7, 1), P.Accent, "PROJECTS", "Save · load · share", "CVProjects", "Open projects")
+	interactive(io, "ToolCabinet", CFrame.new(w.cx + 12, 3.5, w.cz + 26), Vector3.new(4, 7, 1), Color3.fromRGB(251, 191, 36), "TOOL CABINET", "Equip tool skins", "CVTools", "Open tool cabinet")
+	interactive(io, "SkillBoard", CFrame.new(hall.cx + 20, 3.5, hall.cz + 26), Vector3.new(5, 7, 1), hall.color, "CAREER", "Ranks · skills · achievements", "CVCareer", "View career")
 	return "built"
 end
 

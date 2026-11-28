@@ -1,4 +1,4 @@
--- OHMWORKS PiShell: the simulated, Linux-inspired terminal of the Volta Pi. It is NOT an operating
+-- CircuitVerse PiShell: the simulated, Linux-inspired terminal of the Volta Pi. It is NOT an operating
 -- system: every command is a small Luau function from the extensible registry below, operating
 -- on the VirtualFS and the bench's BenchRunner. Nothing reaches the host machine.
 local Registry = require(script.Parent.Parent.Shared.ComponentRegistry)
@@ -221,7 +221,7 @@ register("status", "Show device status", function(sh, w, res)
 	local up = math.floor((r and r.time or 0) - sh.bootTime)
 	local nprocs = 0
 	for _ in pairs(sh.procs) do nprocs += 1 end
-	table.insert(res.lines, "Volta Pi (simulated) · OHMWORKS VoltaOS 1.0")
+	table.insert(res.lines, "Volta Pi (simulated) · CircuitVerse VoltaOS 1.0")
 	table.insert(res.lines, string.format("uptime   %dm %ds", up // 60, up % 60))
 	table.insert(res.lines, string.format("storage  %d files, %.1f KB / 48 KB", files, bytes / 1024))
 	table.insert(res.lines, "procs    " .. (nprocs + 2))

@@ -1,4 +1,4 @@
--- OHMWORKS PcbModel: schematic nets, footprint placement, two-layer routing on a 0.1" grid,
+-- CircuitVerse PcbModel: schematic nets, footprint placement, two-layer routing on a 0.1" grid,
 -- design-rule checks, connectivity and a simplified manufacturing model.
 --   Grid cells hold copper per layer ("T" top, "B" bottom). Through-hole pads exist on both.
 --   DRC: shorts (two nets touching a cell), clearance (different nets in 4-adjacent cells on a

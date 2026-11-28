@@ -1,9 +1,9 @@
--- OHMWORKS Audio: sound categories, volume buses and the hooks the UI calls.
+-- CircuitVerse Audio: sound categories, volume buses and the hooks the UI calls.
 -- Sound asset ids live in AUDIO_IDS. Every id is empty until real, licensed/original audio has
 -- been uploaded (see ASSET_CATALOG.md · Audio). Empty ids are skipped silently, so the game is
 -- fully playable without audio; nothing here claims audio exists when it does not.
 local SoundService = game:GetService("SoundService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local State = require(script.Parent.State)
 
 local Audio = {}
@@ -20,8 +20,8 @@ local AUDIO_IDS = {
 
 local groups = {}
 local function group(name: string, volume: number)
-	local g = SoundService:FindFirstChild("Ohm" .. name) or Instance.new("SoundGroup")
-	g.Name = "Ohm" .. name
+	local g = SoundService:FindFirstChild("CV" .. name) or Instance.new("SoundGroup")
+	g.Name = "CV" .. name
 	g.Volume = volume
 	g.Parent = SoundService
 	groups[name] = g

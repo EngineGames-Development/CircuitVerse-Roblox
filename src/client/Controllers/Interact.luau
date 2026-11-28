@@ -1,10 +1,10 @@
--- OHMWORKS Interact: connects world objects to the UI. ProximityPrompts on benches and terminals,
+-- CircuitVerse Interact: connects world objects to the UI. ProximityPrompts on benches and terminals,
 -- tier doors that open locally once the player's tier allows it (the server still validates
 -- every action inside), and the mentor NPC's dialogue.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local State = require(script.Parent.State)
 local BenchClient = require(script.Parent.BenchClient)
@@ -82,7 +82,7 @@ end
 
 -- Mentor NPC dialogue: short, optional explanations of each lab.
 local MENTOR_LINES = {
-	"Welcome to OHMWORKS! I'm Professor Iris Kade. Everything here is simulated for real: wire it wrong and the LED really won't light.",
+	"Welcome to CircuitVerse! I'm Professor Iris Kade. Everything here is simulated for real: wire it wrong and the LED really won't light.",
 	"Start in the Main Workshop: the first missions teach Ohm's law with a breadboard, a resistor and an LED.",
 	"Your rank grows with every mission and contract. New ranks open the next lab: soldering, analog, embedded, computers, digital logic, FPGA, PCB and research.",
 	"Stuck? Hover a hole on the breadboard to see everything connected to it, and read the Diagnostics panel: it tells you what's burning.",
@@ -123,11 +123,11 @@ end
 
 function Interact.Init(gui: ScreenGui)
 	screen = gui
-	for _, m in ipairs(CollectionService:GetTagged("OhmBench")) do task.spawn(setupBench, m) end
-	CollectionService:GetInstanceAddedSignal("OhmBench"):Connect(setupBench)
-	for _, d in ipairs(CollectionService:GetTagged("OhmTierDoor")) do setupDoor(d) end
-	CollectionService:GetInstanceAddedSignal("OhmTierDoor"):Connect(setupDoor)
-	local terminals = { OhmMissionBoard = "missions", OhmShop = "shop", OhmProjects = "projects", OhmTools = "shop", OhmCareer = "career", OhmTutorial = "learn" }
+	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do task.spawn(setupBench, m) end
+	CollectionService:GetInstanceAddedSignal("CVBench"):Connect(setupBench)
+	for _, d in ipairs(CollectionService:GetTagged("CVTierDoor")) do setupDoor(d) end
+	CollectionService:GetInstanceAddedSignal("CVTierDoor"):Connect(setupDoor)
+	local terminals = { CVMissionBoard = "missions", CVShop = "shop", CVProjects = "projects", CVTools = "shop", CVCareer = "career", CVTutorial = "learn" }
 	for tag, menu in pairs(terminals) do
 		local function hook(part)
 			local prompt = part:FindFirstChildWhichIsA("ProximityPrompt", true)
@@ -140,7 +140,7 @@ function Interact.Init(gui: ScreenGui)
 		local prompt = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
 		if prompt then hookPrompt(prompt, function() mentorDialog(npc) end) end
 	end
-	for _, tag in ipairs({ "OhmMentor", "OhmSpecialist" }) do
+	for _, tag in ipairs({ "CVMentor", "CVSpecialist" }) do
 		for _, n in ipairs(CollectionService:GetTagged(tag)) do hookMentor(n) end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(hookMentor)
 	end
@@ -150,7 +150,7 @@ function Interact.Init(gui: ScreenGui)
 			task.wait(5)
 			local board = State.Leaderboard
 			if board then
-				for _, wall in ipairs(CollectionService:GetTagged("OhmLeaderboard")) do
+				for _, wall in ipairs(CollectionService:GetTagged("CVLeaderboard")) do
 					local label = wall:FindFirstChildWhichIsA("TextLabel", true)
 					local lines = { "TOP ENGINEERS" }
 					for i, e in ipairs(board.xp or {}) do

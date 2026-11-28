@@ -1,4 +1,4 @@
--- OHMWORKS MissionChecks: verifies a player's work by SIMULATING it. Every check type below runs
+-- CircuitVerse MissionChecks: verifies a player's work by SIMULATING it. Every check type below runs
 -- the shared engines (CircuitSolver / BenchRunner / VeriLite / LogicGraph / OHM-8) against the
 -- submitted bench state and inspects the behaviour. There are no stored "answers": any working
 -- design passes. Runs on the server for rewards and on the client for live pre-checks.

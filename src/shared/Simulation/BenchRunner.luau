@@ -1,4 +1,4 @@
--- OHMWORKS BenchRunner: couples one circuit, its circuit solver, and the program running on the
+-- CircuitVerse BenchRunner: couples one circuit, its circuit solver, and the program running on the
 -- bench's computing board (CLite on Uno/S3, PyLite on the Pi, VeriLite on the FPGA) onto a single
 -- simulation clock. Used by clients for live interaction and by the server for mission
 -- verification (headless, deterministic).

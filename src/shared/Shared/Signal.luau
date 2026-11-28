@@ -1,5 +1,5 @@
 --!strict
--- OHMWORKS Signal: a minimal typed event (used as the in-process event bus between services
+-- CircuitVerse Signal: a minimal typed event (used as the in-process event bus between services
 -- and between client controllers). Handlers run on separate threads so one error cannot break others.
 local Signal = {}
 Signal.__index = Signal

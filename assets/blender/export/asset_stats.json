@@ -12,11 +12,11 @@
       2.12
     ],
     "materials": [
-      "Ohm_ResistorBody",
-      "Ohm_BandRed",
-      "Ohm_BandBrown",
-      "Ohm_BandGold",
-      "Ohm_Metal"
+      "CV_ResistorBody",
+      "CV_BandRed",
+      "CV_BandBrown",
+      "CV_BandGold",
+      "CV_Metal"
     ]
   },
   "LED": {
@@ -32,8 +32,8 @@
       0.6
     ],
     "materials": [
-      "Ohm_LEDGlass",
-      "Ohm_Metal"
+      "CV_LEDGlass",
+      "CV_Metal"
     ]
   },
   "CapacitorElectrolytic": {
@@ -49,9 +49,9 @@
       0.57
     ],
     "materials": [
-      "Ohm_CapCan",
-      "Ohm_Metal",
-      "Ohm_CapStripe"
+      "CV_CapCan",
+      "CV_Metal",
+      "CV_CapStripe"
     ]
   },
   "ChipDIP14": {
@@ -67,9 +67,9 @@
       0.25
     ],
     "materials": [
-      "Ohm_PlasticDark",
-      "Ohm_PlasticMid",
-      "Ohm_Metal"
+      "CV_PlasticDark",
+      "CV_PlasticMid",
+      "CV_Metal"
     ]
   },
   "TactileButton": {
@@ -85,9 +85,9 @@
       0.29
     ],
     "materials": [
-      "Ohm_PlasticDark",
-      "Ohm_Metal",
-      "Ohm_ButtonCap"
+      "CV_PlasticDark",
+      "CV_Metal",
+      "CV_ButtonCap"
     ]
   },
   "Breadboard": {
@@ -103,10 +103,10 @@
       0.36
     ],
     "materials": [
-      "Ohm_Breadboard",
-      "Ohm_BreadboardGroove",
-      "Ohm_RailRed",
-      "Ohm_RailBlue"
+      "CV_Breadboard",
+      "CV_BreadboardGroove",
+      "CV_RailRed",
+      "CV_RailBlue"
     ]
   },
   "VoltaUno": {
@@ -122,11 +122,11 @@
       0.55
     ],
     "materials": [
-      "Ohm_PCB_Uno",
-      "Ohm_PlasticDark",
-      "Ohm_Metal",
-      "Ohm_Gold",
-      "Ohm_SMDLed"
+      "CV_PCB_Uno",
+      "CV_PlasticDark",
+      "CV_Metal",
+      "CV_Gold",
+      "CV_SMDLed"
     ]
   },
   "VoltaPi": {
@@ -142,11 +142,11 @@
       0.55
     ],
     "materials": [
-      "Ohm_PCB_Pi",
-      "Ohm_PlasticDark",
-      "Ohm_Metal",
-      "Ohm_Gold",
-      "Ohm_SMDLed"
+      "CV_PCB_Pi",
+      "CV_PlasticDark",
+      "CV_Metal",
+      "CV_Gold",
+      "CV_SMDLed"
     ]
   },
   "VoltaFPGA": {
@@ -162,12 +162,12 @@
       0.55
     ],
     "materials": [
-      "Ohm_PCB_FPGA",
-      "Ohm_PlasticDark",
-      "Ohm_Metal",
-      "Ohm_Gold",
-      "Ohm_SMDLed",
-      "Ohm_PlasticLight"
+      "CV_PCB_FPGA",
+      "CV_PlasticDark",
+      "CV_Metal",
+      "CV_Gold",
+      "CV_SMDLed",
+      "CV_PlasticLight"
     ]
   },
   "SolderingIron": {
@@ -183,10 +183,10 @@
       2.47
     ],
     "materials": [
-      "Ohm_IronGrip",
-      "Ohm_Metal",
-      "Ohm_IronTip",
-      "Ohm_PlasticDark"
+      "CV_IronGrip",
+      "CV_Metal",
+      "CV_IronTip",
+      "CV_PlasticDark"
     ]
   },
   "SolderStation": {
@@ -202,10 +202,10 @@
       1.2
     ],
     "materials": [
-      "Ohm_StationBody",
-      "Ohm_ScreenOrange",
-      "Ohm_Metal",
-      "Ohm_Sponge"
+      "CV_StationBody",
+      "CV_ScreenOrange",
+      "CV_Metal",
+      "CV_Sponge"
     ]
   },
   "Multimeter": {
@@ -221,11 +221,11 @@
       1.7
     ],
     "materials": [
-      "Ohm_MeterShell",
-      "Ohm_PlasticDark",
-      "Ohm_LCD",
-      "Ohm_PlasticMid",
-      "Ohm_JackRed"
+      "CV_MeterShell",
+      "CV_PlasticDark",
+      "CV_LCD",
+      "CV_PlasticMid",
+      "CV_JackRed"
     ]
   },
   "Oscilloscope": {
@@ -241,11 +241,11 @@
       1.8
     ],
     "materials": [
-      "Ohm_ScopeBody",
-      "Ohm_PlasticDark",
-      "Ohm_ScopeScreen",
-      "Ohm_Metal",
-      "Ohm_Gold"
+      "CV_ScopeBody",
+      "CV_PlasticDark",
+      "CV_ScopeScreen",
+      "CV_Metal",
+      "CV_Gold"
     ]
   },
   "PowerSupply": {
@@ -261,11 +261,11 @@
       1.4
     ],
     "materials": [
-      "Ohm_PSUBody",
-      "Ohm_ScreenGreen",
-      "Ohm_Metal",
-      "Ohm_JackRed",
-      "Ohm_PlasticDark"
+      "CV_PSUBody",
+      "CV_ScreenGreen",
+      "CV_Metal",
+      "CV_JackRed",
+      "CV_PlasticDark"
     ]
   },
   "LabStool": {
@@ -281,25 +281,25 @@
       2.51
     ],
     "materials": [
-      "Ohm_StoolSeat",
-      "Ohm_Metal"
+      "CV_StoolSeat",
+      "CV_Metal"
     ]
   },
-  "OhmworksLogo": {
-    "triangles": 640,
+  "CircuitVerseLogo": {
+    "triangles": 1004,
     "size_m": [
-      5.839,
-      1.5742,
+      5.2672,
+      1.7046,
       0.16
     ],
     "size_studs": [
-      20.85,
-      5.62,
+      18.81,
+      6.09,
       0.57
     ],
     "materials": [
-      "Ohm_LogoPurple",
-      "Ohm_LogoCyan"
+      "CV_LogoPurple",
+      "CV_LogoCyan"
     ]
   }
 }

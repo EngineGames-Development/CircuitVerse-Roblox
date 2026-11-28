@@ -1,4 +1,4 @@
--- OHMWORKS achievements. `stat` counters are incremented server-side by ProgressionService.
+-- CircuitVerse achievements. `stat` counters are incremented server-side by ProgressionService.
 local A = {}
 
 A.List = {

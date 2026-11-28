@@ -2,7 +2,7 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()` → **47 passed, 0 failed** (2026-11-28).
+`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **47 passed, 0 failed** (2026-11-28).
 
 | Suite | Covers |
 |---|---|

@@ -1,7 +1,7 @@
--- OHMWORKS PcbEditor: schematic nets → footprint placement → two-layer routing → DRC →
+-- CircuitVerse PcbEditor: schematic nets → footprint placement → two-layer routing → DRC →
 -- simulated manufacturing. The design is validated and stored by the server (BenchService).
 local UserInputService = game:GetService("UserInputService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Pcb = require(OW.Simulation.PcbModel)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.Controllers.State)

@@ -21,7 +21,7 @@ maps or UI were copied from any of them.
 | QUCS technical docs (qucs.sourceforge.net/tech/node16.html) and eCircuit Center non-linear analysis | Diodes linearised per iteration with companion models; convergence by checking successive solutions | PWL device regions iterated to self-consistency each step |
 | SpiceSharp MNA article (spicesharp.github.io) | Stamp patterns for conductance, current and controlled sources | `Ctx:G / Ctx:I / Ctx:VCCS` helpers |
 | Arduino language reference (docs.arduino.cc/language-reference) | Functions / values / structure split; digital and analog I/O APIs; analogWrite 0–255 | CLite API mirrors names and ranges; Uno ADC modelled as 10-bit (general knowledge; S3 12-bit) |
-| CircuitVerse.org (github.com/CircuitVerse/CircuitVerse wiki) | Established open-source digital logic simulator with that name | **Renamed the game to OHMWORKS** to avoid confusion with an existing educational product |
+| CircuitVerse.org (github.com/CircuitVerse/CircuitVerse wiki) | Established open-source digital logic simulator with that name | Kept the name **CircuitVerse** (owner decision) but always with the subtitle "Electronics Lab" and an original logo, palette and UI, so the two are not confused |
 | Datasheet-level knowledge: 555, 74HC00/02/04/08/32/74/86/161, LM358, LM393, 7805, TMP36-class, HC-SR04-class, 2N3904/3906, 2N7000 | Pinouts, thresholds, typical behaviour | Registry pinouts follow the real packages so skills transfer to real benches |
 
 ## Ideas adapted

@@ -1,8 +1,8 @@
--- OHMWORKS BenchVisual: renders a bench's circuit onto its physical 3D breadboard so every player
+-- CircuitVerse BenchVisual: renders a bench's circuit onto its physical 3D breadboard so every player
 -- in the server sees the build. Components are small procedural models (or meshes from
--- ReplicatedStorage.Ohmworks.Assets.Components when present); wires are curved Beams between
+-- ReplicatedStorage.CircuitVerse.Assets.Components when present); wires are curved Beams between
 -- hole attachments. Clients add live effects (LED glow, motor spin) on top: see BenchFX.
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)

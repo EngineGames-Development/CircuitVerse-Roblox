@@ -1,8 +1,8 @@
--- OHMWORKS ShopService: coin purchases (parts packs, workshop upgrades, cosmetics) and
+-- CircuitVerse ShopService: coin purchases (parts packs, workshop upgrades, cosmetics) and
 -- Robux prompts. All prices and grants are server-side; the client only names an item id.
 local MarketplaceService = game:GetService("MarketplaceService")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Shop = require(OW.Content.ShopCatalog)
 local Monet = require(OW.Content.MonetizationConfig)
 local Net = require(OW.Net.Net)

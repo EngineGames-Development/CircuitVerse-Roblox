@@ -1,6 +1,6 @@
--- OHMWORKS BenchService: server-authoritative state of every workstation in the facility.
+-- CircuitVerse BenchService: server-authoritative state of every workstation in the facility.
 --
--- Benches are Models tagged "OhmBench" with attributes BenchId, Kind (breadboard | embedded | pi |
+-- Benches are Models tagged "CVBench" with attributes BenchId, Kind (breadboard | embedded | pi |
 -- fpga | logic | cpu | pcb | solder), Lab, Tier, Sandbox and optional Fixture (a board type the lab
 -- provides). Ownership rules:
 --   * Opening a free bench claims it. Its owner and invited collaborators may edit it.
@@ -12,7 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)
@@ -372,8 +372,8 @@ function BenchService.Claim(b, player: Player)
 end
 
 function BenchService.Start()
-	for _, m in ipairs(CollectionService:GetTagged("OhmBench")) do newBench(m) end
-	CollectionService:GetInstanceAddedSignal("OhmBench"):Connect(newBench)
+	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do newBench(m) end
+	CollectionService:GetInstanceAddedSignal("CVBench"):Connect(newBench)
 
 	Net.Handle("Bench.Open", { rate = 2, handler = function(player, id)
 		local b = benches[Check.String(id, "bench", 64)]

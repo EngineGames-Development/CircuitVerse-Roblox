@@ -1,10 +1,10 @@
--- OHMWORKS UI Kit: the design system. Dark engineering-IDE look, purple primary, cyan secondary,
+-- CircuitVerse UI Kit: the design system. Dark engineering-IDE look, purple primary, cyan secondary,
 -- grid motifs, technical typography. Every screen is built from these helpers so the whole game
 -- shares one visual language.
 local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local T = Config.Theme
 

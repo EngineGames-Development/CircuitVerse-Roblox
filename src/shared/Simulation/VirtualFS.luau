@@ -1,5 +1,5 @@
 --!strict
--- OHMWORKS VirtualFS: the in-memory filesystem of the simulated Volta Pi. It is game data only:
+-- CircuitVerse VirtualFS: the in-memory filesystem of the simulated Volta Pi. It is game data only:
 -- it never touches real files. Limits keep saves small: 40 files, 4 KB per file, 48 KB total.
 local FS = {}
 FS.__index = FS

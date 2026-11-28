@@ -1,6 +1,6 @@
--- OHMWORKS server bootstrap: initialises services in dependency order, then starts them.
+-- CircuitVerse server bootstrap: initialises services in dependency order, then starts them.
 local Services = script.Parent:WaitForChild("Services")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Net = require(OW.Net.Net)
 local Log = require(OW.Shared.Log)
 local log = Log.new("Boot")
@@ -32,4 +32,4 @@ for _, entry in ipairs(order) do
 		if not ok then log:Warn("%s failed to start: %s", entry[2], tostring(err)) end
 	end
 end
-log:Info("OHMWORKS server ready (v%s)", require(OW.Shared.Config).Version)
+log:Info("CircuitVerse server ready (v%s)", require(OW.Shared.Config).Version)

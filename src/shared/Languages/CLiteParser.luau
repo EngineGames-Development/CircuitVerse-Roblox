@@ -1,4 +1,4 @@
--- OHMWORKS CLite parser: a restricted, C/Arduino-flavoured language. Produces the shared AST
+-- CircuitVerse CLite parser: a restricted, C/Arduino-flavoured language. Produces the shared AST
 -- interpreted by Languages/Runtime. See docs PROGRAMMING_LANGUAGE.md for the grammar.
 -- Supported: #define constants, global/local variables with types, const, 1-D arrays with
 -- initialiser lists, simple structs, functions (with recursion), if/else, while, do-while, for,

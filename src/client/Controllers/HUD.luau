@@ -1,7 +1,7 @@
--- OHMWORKS HUD: loading screen, top bar (rank, XP, coins, tier), navigation dock, toasts.
+-- CircuitVerse HUD: loading screen, top bar (rank, XP, coins, tier), navigation dock, toasts.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local State = require(script.Parent.State)
@@ -16,7 +16,7 @@ local player = Players.LocalPlayer
 local function loadingScreen(gui)
 	local shade = New("Frame", { Name = "Loading", Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Bg, ZIndex = 50, Parent = gui },
 		{ Kit.Gradient(Color3.fromRGB(20, 16, 40), T.Bg, 135) })
-	local logo = Kit.Label({ Text = "OHM<font color='#22D3EE'>WORKS</font>", Rich = true, Font = T.FontBold, TextSize = 64, AlignX = Enum.TextXAlignment.Center,
+	local logo = Kit.Label({ Text = "Circuit<font color='#22D3EE'>Verse</font>", Rich = true, Font = T.FontBold, TextSize = 64, AlignX = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromScale(0, 0.38), Parent = shade, ZIndex = 51 })
 	Kit.Label({ Text = "ELECTRONICS LAB", Font = T.Font, TextSize = 18, Color = T.Subtext, AlignX = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.38):Lerp(UDim2.new(0, 0, 0.38, 84), 1), Parent = shade, ZIndex = 51 })
@@ -34,13 +34,13 @@ end
 function HUD.Init(gui: ScreenGui)
 	local shade, setLoad = loadingScreen(gui)
 	-- top bar
-	local top = Kit.Panel({ Name = "TopBar", Size = UDim2.new(0, 560, 0, 58), Position = UDim2.new(0.5, 0, 0, 10), AnchorPoint = Vector2.new(0.5, 0), Parent = gui, Transparency = 0.12 })
-	Kit.Label({ Text = "OHM<font color='#22D3EE'>WORKS</font>", Rich = true, Font = T.FontBold, TextSize = 20, Size = UDim2.fromOffset(130, 58), Position = UDim2.fromOffset(16, 0), Parent = top })
-	local rank = Kit.Label({ Name = "Rank", Text = "Hobbyist", Font = T.FontBold, TextSize = 14, Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(160, 9), Parent = top })
-	local setXp = Kit.Bar(top, UDim2.fromOffset(200, 6), T.Accent, UDim2.fromOffset(160, 33))
-	local xpText = Kit.Label({ Text = "0 XP", Color = T.Subtext, TextSize = 11, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(160, 40), Parent = top })
+	local top = Kit.Panel({ Name = "TopBar", Size = UDim2.new(0, 590, 0, 58), Position = UDim2.new(0.5, 0, 0, 10), AnchorPoint = Vector2.new(0.5, 0), Parent = gui, Transparency = 0.12 })
+	Kit.Label({ Text = "Circuit<font color='#22D3EE'>Verse</font>", Rich = true, Font = T.FontBold, TextSize = 20, Size = UDim2.fromOffset(150, 58), Position = UDim2.fromOffset(16, 0), Parent = top })
+	local rank = Kit.Label({ Name = "Rank", Text = "Hobbyist", Font = T.FontBold, TextSize = 14, Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(182, 9), Parent = top })
+	local setXp = Kit.Bar(top, UDim2.fromOffset(200, 6), T.Accent, UDim2.fromOffset(182, 33))
+	local xpText = Kit.Label({ Text = "0 XP", Color = T.Subtext, TextSize = 11, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(182, 40), Parent = top })
 	local tier = Kit.Chip(top, "TIER 0", T.Accent)
-	tier.Position = UDim2.fromOffset(376, 18)
+	tier.Position = UDim2.fromOffset(398, 18)
 	local coins = Kit.Label({ Name = "Coins", Text = "◆ 0", Font = T.FontBold, TextSize = 18, Color = Color3.fromRGB(253, 224, 71), Size = UDim2.fromOffset(110, 58),
 		Position = UDim2.new(1, -120, 0, 0), AlignX = Enum.TextXAlignment.Right, Parent = top })
 	local saveWarn = Kit.Label({ Text = "⚠ not saving", Color = T.Warn, TextSize = 11, Size = UDim2.fromOffset(110, 14), Position = UDim2.new(1, -120, 1, -16),

@@ -1,6 +1,6 @@
--- OHMWORKS MissionService: verifies missions and procedurally generated contracts by simulating
+-- CircuitVerse MissionService: verifies missions and procedurally generated contracts by simulating
 -- the submitting player's bench on the server, then grants rewards exactly once.
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Missions = require(OW.Content.Missions)
 local Checks = require(OW.Content.MissionChecks)
 local Net = require(OW.Net.Net)

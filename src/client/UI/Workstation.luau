@@ -1,6 +1,6 @@
--- OHMWORKS Workstation window: one window per open bench, with tabs appropriate to the bench kind
+-- CircuitVerse Workstation window: one window per open bench, with tabs appropriate to the bench kind
 -- and a mission strip to submit work for server-side verification.
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Registry = require(OW.Shared.ComponentRegistry)
 local Missions = require(OW.Content.Missions)
 local Templates = require(OW.Content.CodeTemplates)
@@ -354,7 +354,7 @@ local function fpgaTabs(body, s)
 		design = d
 		report = d:Synthesize()
 		ide:ClearConsole()
-		ide:Print("<font color='#C4B5FD'>OHMWORKS simulated synthesis</font> (estimates, not a real toolchain)")
+		ide:Print("<font color='#C4B5FD'>CircuitVerse simulated synthesis</font> (estimates, not a real toolchain)")
 		ide:Print(string.format("Top: %s   instances: %d   signals: %d", d.top, report.instances, report.signals))
 		ide:Print(string.format("LUTs ≈ %d (%.1f%% of 1280)   FFs: %d   memory bits: %d   muxes: %d", report.luts, report.utilisation, report.flipFlops, report.memoryBits, report.muxes))
 		ide:Print(string.format("logic depth ≈ %d   fmax ≈ %d MHz", report.logicDepth, report.fmaxMHz))
@@ -425,7 +425,7 @@ local function fpgaTabs(body, s)
 	local pcb = Kit.Panel({ Size = UDim2.fromOffset(760, 420), Position = UDim2.fromScale(0.5, 0.48), Parent = boardF, Color = Color3.fromRGB(70, 24, 110) })
 	Kit.Label({ Text = "VOLTA FPGA-1  ·  1280 LUT fabric (simulated)", Font = T.FontBold, TextSize = 14, Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(16, 8), Parent = pcb })
 	New("Frame", { Size = UDim2.fromOffset(120, 120), Position = UDim2.fromOffset(320, 60), BackgroundColor3 = Color3.fromRGB(24, 24, 28), Parent = pcb }, { Kit.Corner(4),
-		Kit.Label({ Text = "OHM-FPGA\nXC-1280", Font = T.Mono, TextSize = 13, AlignX = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Color = Color3.fromRGB(180, 180, 190) }) })
+		Kit.Label({ Text = "CV-FPGA\nXC-1280", Font = T.Mono, TextSize = 13, AlignX = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Color = Color3.fromRGB(180, 180, 190) }) })
 	local leds, switches, buttons, segs = {}, {}, {}, {}
 	for i = 0, 7 do
 		local x = 40 + (7 - i) * 52

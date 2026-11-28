@@ -1,4 +1,4 @@
--- OHMWORKS CircuitSolver
+-- CircuitVerse CircuitSolver
 -- A compact nodal-analysis circuit simulator for Roblox.
 --
 -- * Every element is stamped as a conductance, a current source or a voltage-controlled current

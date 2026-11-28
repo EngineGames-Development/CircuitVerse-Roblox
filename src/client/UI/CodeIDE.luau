@@ -1,6 +1,6 @@
--- OHMWORKS CodeIDE: reusable code editor + console used by the embedded (CLite), Pi (PyLite),
+-- CircuitVerse CodeIDE: reusable code editor + console used by the embedded (CLite), Pi (PyLite),
 -- FPGA (VeriLite) and CPU (OHM-8 assembly) stations.
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local API = require(OW.Simulation.HardwareAPI)
 local Kit = require(script.Parent.Kit)
 local T = Kit.Theme

@@ -18,7 +18,6 @@ Visual QA and asset import (both blocked on user actions, see Blockers).
 * Upload directory approval for `assets/blender/export` (MCP Permissions).
 * Visual verification: Studio capture is blank; desktop screenshots were declined.
 * Product/pass ids for monetization (owner decision).
-* Name decision: Roblox page says "CircuitVerse: Electronics Lab"; the code and docs use OHMWORKS.
 
 ## MCP capabilities found
 Roblox Studio MCP: execute_luau (Edit/Server/Client), multi_edit, playtest control, console, keyboard/mouse

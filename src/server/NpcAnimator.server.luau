@@ -1,8 +1,8 @@
--- OHMWORKS NPC animator: plays an idle loop on every NPC rig and a "talk" gesture when a player
+-- CircuitVerse NPC animator: plays an idle loop on every NPC rig and a "talk" gesture when a player
 -- interacts with them.
 --   * Idle: the rig's stock R15 idle (Roblox-provided default animation shipped with the rig).
 --   * Talk: rig attribute TalkAnimationId (a published animation asset). In Studio playtests the
---     generated clip ServerStorage.OhmworksAnimations.MentorExplain is registered locally instead,
+--     generated clip ServerStorage.CircuitVerseAnimations.MentorExplain is registered locally instead,
 --     so it can be previewed before publishing (see ASSET_CATALOG.md › Animations).
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
@@ -11,7 +11,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local function studioClip(name: string): string?
 	if not RunService:IsStudio() then return nil end
-	local folder = ServerStorage:FindFirstChild("OhmworksAnimations")
+	local folder = ServerStorage:FindFirstChild("CircuitVerseAnimations")
 	local clip = folder and folder:FindFirstChild(name)
 	if not clip then return nil end
 	local ok, id = pcall(KeyframeSequenceProvider.RegisterKeyframeSequence, KeyframeSequenceProvider, clip)
@@ -52,7 +52,7 @@ local function setup(rig: Model)
 	end
 end
 
-for _, tag in ipairs({ "OhmMentor", "OhmSpecialist" }) do
+for _, tag in ipairs({ "CVMentor", "CVSpecialist" }) do
 	for _, rig in ipairs(CollectionService:GetTagged(tag)) do task.spawn(setup, rig) end
 	CollectionService:GetInstanceAddedSignal(tag):Connect(setup)
 end

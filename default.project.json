@@ -1,29 +1,29 @@
 {
-  "name": "Ohmworks",
+  "name": "CircuitVerse",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Ohmworks": {
+      "CircuitVerse": {
         "$path": "src/shared"
       }
     },
     "ServerScriptService": {
-      "OhmworksServer": {
+      "CircuitVerseServer": {
         "$path": "src/server"
       }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "OhmworksClient": {
+        "CircuitVerseClient": {
           "$path": "src/client"
         }
       }
     },
     "ServerStorage": {
-      "OhmworksBuilders": {
+      "CircuitVerseBuilders": {
         "$path": "src/builders"
       },
-      "OhmworksTests": {
+      "CircuitVerseTests": {
         "$path": "src/tests"
       }
     }

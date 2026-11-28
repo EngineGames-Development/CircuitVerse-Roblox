@@ -1,4 +1,4 @@
--- OHMWORKS VeriLite: a restricted, Verilog-inspired HDL with a parser, elaborator and an
+-- CircuitVerse VeriLite: a restricted, Verilog-inspired HDL with a parser, elaborator and an
 -- event-driven simulator. It is the single digital-logic engine of the game: the FPGA lab runs
 -- player HDL on it, and the logic-gate editor and CPU builder compile their graphs to VeriLite.
 --
@@ -828,7 +828,7 @@ function Design:Synthesize()
 		flipFlops = ff, luts = luts, muxes = mux, memoryBits = memBits, logicDepth = depth,
 		fmaxMHz = math.floor(1000 / delayNs), signals = #self.sigOrder, instances = self.instCount,
 		utilisation = math.min(100, math.floor((luts / 1280) * 1000) / 10), -- Volta FPGA-1: 1280 LUTs
-		note = "Estimated by OHMWORKS' simplified synthesis model. Not a real FPGA toolchain.",
+		note = "Estimated by CircuitVerse' simplified synthesis model. Not a real FPGA toolchain.",
 	}
 end
 

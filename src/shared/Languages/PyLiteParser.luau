@@ -1,4 +1,4 @@
--- OHMWORKS PyLite parser: a small, indentation-based, Python-inspired language used by the
+-- CircuitVerse PyLite parser: a small, indentation-based, Python-inspired language used by the
 -- Volta Pi single-board computer. It produces the same AST as CLite, so both languages share
 -- one sandboxed interpreter (Languages/Runtime).
 -- Supported: def (with recursion and default-free params), if/elif/else, while, for x in <iterable>,

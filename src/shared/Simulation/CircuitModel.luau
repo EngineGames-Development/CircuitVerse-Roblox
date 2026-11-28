@@ -1,4 +1,4 @@
--- OHMWORKS CircuitModel
+-- CircuitVerse CircuitModel
 -- The authoritative data model of a breadboard circuit: component placements, wires and the
 -- breadboard's internal strip connectivity. Pure data + pure functions, shared by server and client.
 -- The visual wire system is only a rendering of exactly this graph.

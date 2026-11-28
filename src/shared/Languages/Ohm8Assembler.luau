@@ -1,4 +1,4 @@
--- OHMWORKS OHM-8 assembler. Two-pass, labels, comments, .byte/.org directives.
+-- CircuitVerse OHM-8 assembler. Two-pass, labels, comments, .byte/.org directives.
 --   NOP              00 00        LDA addr  01 aa     LDI #imm  02 ii     STA addr  03 aa
 --   ADD addr         04 aa        SUB addr  05 aa     ADI #imm  06 ii     AND addr  07 aa
 --   OR  addr         08 aa        XOR addr  09 aa     JMP addr  0A aa     JZ  addr  0B aa

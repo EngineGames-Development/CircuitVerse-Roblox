@@ -1,4 +1,4 @@
--- OHMWORKS monetization configuration.
+-- CircuitVerse monetization configuration.
 --
 -- IMPORTANT: every id below is 0 (= not configured). Real ids must be created in the Creator
 -- Dashboard (or with Open Cloud) and pasted here. While an id is 0 the shop shows the item as

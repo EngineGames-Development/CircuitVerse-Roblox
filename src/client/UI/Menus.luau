@@ -1,7 +1,7 @@
--- OHMWORKS menus: missions, career (ranks/skills/achievements), parts inventory, shop, projects,
+-- CircuitVerse menus: missions, career (ranks/skills/achievements), parts inventory, shop, projects,
 -- social (collaboration, showcase, leaderboards), learning paths and settings.
 local Players = game:GetService("Players")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Missions = require(OW.Content.Missions)
@@ -292,7 +292,7 @@ function Menus.Social()
 		if plr ~= Players.LocalPlayer then
 			local c = card(left, 46, 1 + i)
 			Kit.Label({ Text = plr.DisplayName, Font = T.FontBold, TextSize = 13, Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(12, 4), Parent = c, ZIndex = 14 })
-			Kit.Label({ Text = tostring(plr:GetAttribute("OhmRank") or "") .. (plr:GetAttribute("OhmPlot") and ("  ·  Workshop " .. plr:GetAttribute("OhmPlot")) or ""), TextSize = 11, Color = T.Subtext,
+			Kit.Label({ Text = tostring(plr:GetAttribute("CVRank") or "") .. (plr:GetAttribute("CVPlot") and ("  ·  Workshop " .. plr:GetAttribute("CVPlot")) or ""), TextSize = 11, Color = T.Subtext,
 				Size = UDim2.new(1, -120, 0, 16), Position = UDim2.fromOffset(12, 24), Parent = c, ZIndex = 14 })
 			if bench and bench.role == "owner" then
 				Kit.Button({ Text = "Invite", Size = UDim2.fromOffset(90, 30), Position = UDim2.new(1, -100, 0, 8), Parent = c, ZIndex = 14, TextSize = 12, OnClick = function()
@@ -388,7 +388,7 @@ function Menus.Settings()
 		t.Text = s.assist and "ON" or "OFF"
 		Net.Request("Settings.Set", { assist = s.assist })
 	end)
-	Kit.Label({ Text = "OHMWORKS v" .. Config.Version .. " · simulation is simplified for real-time play; see the in-game docs.", TextSize = 11, Color = T.Subtext, Wrap = true, AutoY = true,
+	Kit.Label({ Text = "CircuitVerse v" .. Config.Version .. " · simulation is simplified for real-time play; see the in-game docs.", TextSize = 11, Color = T.Subtext, Wrap = true, AutoY = true,
 		Size = UDim2.new(1, -8, 0, 0), Parent = sc, Order = 10, ZIndex = 13 })
 end
 

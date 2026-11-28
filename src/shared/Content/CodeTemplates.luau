@@ -1,4 +1,4 @@
--- OHMWORKS starter templates shown in the IDE "Templates" menu.
+-- CircuitVerse starter templates shown in the IDE "Templates" menu.
 return {
 	clite = {
 		{ "Blink", "// Blink an LED on pin 13 (add a resistor + LED from D13 to GND)\nvoid setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n" },
@@ -7,7 +7,7 @@ return {
 		{ "Analog monitor", "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  float volts = raw * 5.0 / 1023.0;\n  Serial.print(\"A0 = \");\n  Serial.print(volts);\n  Serial.println(\" V\");\n  delay(250);\n}\n" },
 		{ "Traffic light", "// red = 11, yellow = 10, green = 9\nint state = 0;\n\nvoid setup() {\n  pinMode(9, OUTPUT); pinMode(10, OUTPUT); pinMode(11, OUTPUT);\n}\n\nvoid show(int r, int y, int g) {\n  digitalWrite(11, r); digitalWrite(10, y); digitalWrite(9, g);\n}\n\nvoid loop() {\n  switch (state) {\n    case 0: show(LOW, LOW, HIGH); delay(3000); break;\n    case 1: show(LOW, HIGH, LOW); delay(1000); break;\n    case 2: show(HIGH, LOW, LOW); delay(3000); break;\n  }\n  state = (state + 1) % 3;\n}\n" },
 		{ "Servo sweep", "void setup() {}\n\nvoid loop() {\n  for (int a = 0; a <= 180; a += 10) { servoWrite(6, a); delay(60); }\n  for (int a = 180; a >= 0; a -= 10) { servoWrite(6, a); delay(60); }\n}\n" },
-		{ "LCD hello", "void setup() {\n  lcd.begin();\n  lcd.setCursor(0, 0);\n  lcd.print(\"OHMWORKS\");\n}\n\nvoid loop() {\n  lcd.setCursor(0, 1);\n  lcd.print(millis() / 1000);\n  delay(500);\n}\n" },
+		{ "LCD hello", "void setup() {\n  lcd.begin();\n  lcd.setCursor(0, 0);\n  lcd.print(\"CircuitVerse\");\n}\n\nvoid loop() {\n  lcd.setCursor(0, 1);\n  lcd.print(millis() / 1000);\n  delay(500);\n}\n" },
 		{ "Ultrasonic", "void setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(9, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(9, LOW);\n  long us = pulseIn(10, HIGH);\n  Serial.println(us * 0.0343 / 2);\n  delay(200);\n}\n" },
 	},
 	pylite = {

@@ -1,4 +1,4 @@
--- OHMWORKS HDL standard library (VeriLite source). Used by the logic-gate editor, the CPU builder
+-- CircuitVerse HDL standard library (VeriLite source). Used by the logic-gate editor, the CPU builder
 -- and FPGA projects. Modules are prepended to a design only when referenced.
 local Lib = {}
 

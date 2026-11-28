@@ -1,4 +1,4 @@
--- OHMWORKS LogicGraph: the data model behind the node-based digital logic editor and the CPU
+-- CircuitVerse LogicGraph: the data model behind the node-based digital logic editor and the CPU
 -- builder. A graph compiles to VeriLite source, so gate circuits, HDL designs and the CPU all run
 -- on the same simulator (Languages/VeriLite). Players can also export their graph as HDL text.
 local VL = require(script.Parent.Parent.Languages.VeriLite)

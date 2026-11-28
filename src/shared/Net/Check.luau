@@ -1,5 +1,5 @@
 --!strict
--- OHMWORKS Check: tiny validators for untrusted remote payloads. Each returns the value if valid,
+-- CircuitVerse Check: tiny validators for untrusted remote payloads. Each returns the value if valid,
 -- otherwise raises a user-facing error through the caller's Net.Fail (passed in as `fail`).
 local Check = {}
 

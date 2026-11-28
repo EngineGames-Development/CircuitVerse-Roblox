@@ -1,5 +1,5 @@
 --!strict
--- OHMWORKS Lexer: tokenizer shared by CLite (C/Arduino-style) and PyLite (Python-style).
+-- CircuitVerse Lexer: tokenizer shared by CLite (C/Arduino-style) and PyLite (Python-style).
 -- Produces { t = kind, v = value, line = n, float = bool? } tokens. Kinds:
 --   num, str, id, op, nl (PyLite only), indent, dedent, eof
 -- Errors are raised as { line = n, msg = string } tables so callers can show them in the IDE.

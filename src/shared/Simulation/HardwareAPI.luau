@@ -1,4 +1,4 @@
--- OHMWORKS HardwareAPI: the documented hardware interface exposed to CLite (Arduino-style) and
+-- CircuitVerse HardwareAPI: the documented hardware interface exposed to CLite (Arduino-style) and
 -- PyLite (Pi-style) programs. Every function here goes through the `hal` object supplied by the
 -- BenchRunner, which talks to the circuit simulator. Programs cannot reach anything else.
 local Runtime = require(script.Parent.Parent.Languages.Runtime)

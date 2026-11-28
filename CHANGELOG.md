@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+* Rebrand: the game is **CircuitVerse: Electronics Lab** (was OHMWORKS in early builds). Rojo roots renamed to
+  CircuitVerse / CircuitVerseServer / CircuitVerseClient / CircuitVerseBuilders / CircuitVerseTests; tags use the
+  `CV` prefix; DataStores renamed to `CircuitVerse_*` (pre-release data reset).
+
 ## 0.4.0 (2026-11-28)
 * Game layer: services, persistence, missions/contracts, shop, monetization scaffolding, social systems.
 * World builder: 10 rooms, 44 workstations, tier doors.

@@ -17,23 +17,23 @@
 ## Runtime map
 
 ```
-ReplicatedStorage.Ohmworks (src/shared)
+ReplicatedStorage.CircuitVerse (src/shared)
   Shared/      Config, ComponentRegistry, Log, Signal
   Simulation/  CircuitModel, CircuitSolver, BenchRunner, HardwareAPI, LogicGraph,
                SolderModel, PcbModel, VirtualFS, PiShell
   Languages/   Lexer, CLiteParser, PyLiteParser, Runtime, VeriLite, HdlLibrary, Ohm8Assembler
   Content/     Missions, MissionChecks, Achievements, ShopCatalog, MonetizationConfig, CodeTemplates
   Net/         Net, Check
-ServerScriptService.OhmworksServer (src/server)
+ServerScriptService.CircuitVerseServer (src/server)
   Main (bootstrap) → Services/
     DataService, ProgressionService, BenchService (+BenchVisual), MissionService,
     ProjectService, ShopService, MonetizationService, SocialService
-StarterPlayerScripts.OhmworksClient (src/client)
+StarterPlayerScripts.CircuitVerseClient (src/client)
   Main → Controllers/ State, HUD, BenchClient, Interact, Audio
          UI/ Kit, Workstation, CircuitEditor, CodeIDE, LogicEditor, PcbEditor, SolderStation, Menus
-ServerStorage.OhmworksBuilders (src/builders)  World, Benches, BuildUtil   (Edit-mode only)
-ServerStorage.OhmworksTests    (src/tests)     TestRunner + *.spec
-Workspace  Environment, Labs, Workstations (tagged OhmBench), InteractiveObjects, NPCs
+ServerStorage.CircuitVerseBuilders (src/builders)  World, Benches, BuildUtil   (Edit-mode only)
+ServerStorage.CircuitVerseTests    (src/tests)     TestRunner + *.spec
+Workspace  Environment, Labs, Workstations (tagged CVBench), InteractiveObjects, NPCs
 ```
 
 ## Service lifecycle
@@ -57,10 +57,10 @@ submit ──▶ MissionService ──▶ MissionChecks.Run(server copy of bench
 
 ## Persistence
 
-* `Ohmworks_Profiles_v1/u_<userId>`: profile with session lock `{job, t}`, schema `v`, migrations, sanitisation on
+* `CircuitVerse_Profiles_v1/u_<userId>`: profile with session lock `{job, t}`, schema `v`, migrations, sanitisation on
   load, autosave every 120 s, save on leave, save-all on `BindToClose`.
-* `Ohmworks_Projects_v1/p_<userId>_<slot>`: project blobs (JSON ≤ 60 KB), structured data only.
-* `Ohmworks_Shared_v1/<code>`: shared projects (name filtered with `TextService`).
+* `CircuitVerse_Projects_v1/p_<userId>_<slot>`: project blobs (JSON ≤ 60 KB), structured data only.
+* `CircuitVerse_Shared_v1/<code>`: shared projects (name filtered with `TextService`).
 * Ordered stores for XP and weekly challenge leaderboards.
 * Developer-product receipts: PurchaseIds are stored **inside the profile** in the same `UpdateAsync` that
   saves the grant, so grants are idempotent.

@@ -1,9 +1,9 @@
--- OHMWORKS CircuitEditor: interactive 2D breadboard + bench instruments.
+-- CircuitVerse CircuitEditor: interactive 2D breadboard + bench instruments.
 -- The drawing is a view of the CircuitModel; every edit is sent to the server as an op and the
 -- server's validated circuit comes back. The local BenchRunner simulates continuously so LEDs,
 -- meters and the scope react in real time.
 local UserInputService = game:GetService("UserInputService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)

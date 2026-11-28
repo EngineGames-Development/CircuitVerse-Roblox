@@ -1,4 +1,4 @@
--- OHMWORKS Net: one RemoteFunction ("Request") and one RemoteEvent ("Push") carry every message.
+-- CircuitVerse Net: one RemoteFunction ("Request") and one RemoteEvent ("Push") carry every message.
 -- The server registers named actions with a rate limit and a handler; every payload is treated as
 -- untrusted and validated by the handler (see Net/Check). Clients call Net.Request(action, payload)
 -- and subscribe to server pushes with Net.On(topic, fn).
@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = {}
 
-local FOLDER = "OhmworksRemotes"
+local FOLDER = "CircuitVerseRemotes"
 local IS_SERVER = RunService:IsServer()
 
 local function remotes()

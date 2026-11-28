@@ -1,9 +1,9 @@
--- OHMWORKS BenchClient: owns the client session for the workstation the player has open.
+-- CircuitVerse BenchClient: owns the client session for the workstation the player has open.
 -- Holds the replicated bench state, runs the local simulation (BenchRunner) at a fixed rate,
 -- relays program network messages, and drives 3D effects (LED glow, FPGA LEDs) on the bench model.
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)
@@ -20,7 +20,7 @@ BenchClient.Closed = Signal.new()
 local session = nil
 
 local function findModel(id: string)
-	for _, m in ipairs(CollectionService:GetTagged("OhmBench")) do
+	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
 		if m:GetAttribute("BenchId") == id then return m end
 	end
 	return nil
@@ -83,7 +83,7 @@ function BenchClient.Close()
 	-- reset 3D glow
 	if s.model then
 		for _, d in ipairs(s.model:GetDescendants()) do
-			if d:IsA("PointLight") and d.Name == "OhmGlow" then d:Destroy() end
+			if d:IsA("PointLight") and d.Name == "CVGlow" then d:Destroy() end
 		end
 	end
 	BenchClient.Closed:Fire(s)
@@ -142,7 +142,7 @@ function BenchClient.Init()
 		while acc >= step do
 			acc -= step
 			local ok, err = pcall(s.runner.Tick, s.runner, step)
-			if not ok then warn("[OHM] simulation error: " .. tostring(err)) end
+			if not ok then warn("[CV] simulation error: " .. tostring(err)) end
 			did = true
 			-- forward program network sends to the server (rate-limited there)
 			if #s.runner.netOut > 0 then
@@ -170,8 +170,8 @@ function BenchClient.Init()
 							local lvl = st.failed and 0 or math.clamp(st.level or 0, 0, 1)
 							local color = def.color
 							if def.sim == "rgbled" and st.levels then color = Color3.new(math.min(st.levels.R, 1), math.min(st.levels.G, 1), math.min(st.levels.B, 1)) lvl = math.max(st.levels.R, st.levels.G, st.levels.B) end
-							local light = body:FindFirstChild("OhmGlow") or Instance.new("PointLight")
-							light.Name = "OhmGlow"
+							local light = body:FindFirstChild("CVGlow") or Instance.new("PointLight")
+							light.Name = "CVGlow"
 							light.Range = 4
 							light.Color = color
 							light.Brightness = lvl * 3

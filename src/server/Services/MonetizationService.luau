@@ -1,4 +1,4 @@
--- OHMWORKS MonetizationService: gamepass ownership and developer-product receipts.
+-- CircuitVerse MonetizationService: gamepass ownership and developer-product receipts.
 --
 -- ProcessReceipt is idempotent: the PurchaseId is written into the player's profile in the SAME
 -- DataStore UpdateAsync that saves the grant. If that save fails we return NotProcessedYet and
@@ -7,7 +7,7 @@
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Monet = require(OW.Content.MonetizationConfig)
 local Log = require(OW.Shared.Log)
 

@@ -1,5 +1,5 @@
--- OHMWORKS minimal test runner. Each spec module returns { ["test name"] = function(t) ... end }.
--- Run in Studio: require(game.ServerStorage.OhmworksTests.TestRunner).RunAll()
+-- CircuitVerse minimal test runner. Each spec module returns { ["test name"] = function(t) ... end }.
+-- Run in Studio: require(game.ServerStorage.CircuitVerseTests.TestRunner).RunAll()
 local Runner = {}
 
 local function makeT(failures, name)
@@ -25,7 +25,7 @@ end
 -- Studio caches require() results per session, so every run loads a fresh clone of the
 -- source tree; specs are written as function(OW) return { tests } end.
 local function freshRoot()
-	return game:GetService("ReplicatedStorage").Ohmworks:Clone()
+	return game:GetService("ReplicatedStorage").CircuitVerse:Clone()
 end
 
 function Runner.RunModule(mod: ModuleScript, root)

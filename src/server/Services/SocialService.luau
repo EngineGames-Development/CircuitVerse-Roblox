@@ -1,4 +1,4 @@
--- OHMWORKS SocialService: personal workshop plots, the simulated device network between benches,
+-- CircuitVerse SocialService: personal workshop plots, the simulated device network between benches,
 -- global leaderboards and the weekly engineering challenge.
 --  * Each player gets a personal workshop plot (benches with a PersonalSlot attribute) on join.
 --  * Simulated Wi-Fi messages are rate-limited and filtered before other players can see them.
@@ -6,7 +6,7 @@
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 
-local OW = game:GetService("ReplicatedStorage"):WaitForChild("Ohmworks")
+local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Missions = require(OW.Content.Missions)
 local Net = require(OW.Net.Net)
@@ -26,7 +26,7 @@ end
 
 local function plotBenches(slot)
 	local out = {}
-	for _, m in ipairs(CollectionService:GetTagged("OhmBench")) do
+	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
 		if m:GetAttribute("PersonalSlot") == slot then table.insert(out, m) end
 	end
 	return out
@@ -45,7 +45,7 @@ local function assignPlot(player: Player)
 				local label = sign:FindFirstChildWhichIsA("TextLabel", true)
 				if label then label.Text = player.DisplayName .. "'s Workshop" end
 			end
-			player:SetAttribute("OhmPlot", slot)
+			player:SetAttribute("CVPlot", slot)
 			return slot
 		end
 	end
@@ -82,7 +82,7 @@ Social.WeeklyChallenge = weeklyChallenge
 local function refreshLeaderboards()
 	local store = Data.Store and nil
 	local ok, ods = pcall(function()
-		return game:GetService("DataStoreService"):GetOrderedDataStore("Ohmworks_XP_v1")
+		return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_XP_v1")
 	end)
 	if not ok or not Data.IsPersistent() then return end
 	for _, p in ipairs(Players:GetPlayers()) do
@@ -103,7 +103,7 @@ local function refreshLeaderboards()
 	end
 	local week = weeklyChallenge()
 	local okC, cds = pcall(function()
-		return game:GetService("DataStoreService"):GetOrderedDataStore("Ohmworks_Challenge_" .. week)
+		return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_Challenge_" .. week)
 	end)
 	if okC then
 		local okP, cp = pcall(cds.GetSortedAsync, cds, true, 10)
@@ -154,12 +154,12 @@ function Social.Start()
 		return { boards = leaderboard, challenge = { week = week, title = c.title, brief = c.brief, station = c.station } }
 	end })
 	Net.Handle("Challenge.Start", { rate = 0.2, handler = function(player)
-		player:SetAttribute("OhmChallengeStart", os.clock())
+		player:SetAttribute("CVChallengeStart", os.clock())
 		local _, c = weeklyChallenge()
 		return { id = c.id, title = c.title, brief = c.brief, station = c.station }
 	end })
 	Net.Handle("Challenge.Submit", { rate = 0.3, handler = function(player, benchId)
-		local started = player:GetAttribute("OhmChallengeStart")
+		local started = player:GetAttribute("CVChallengeStart")
 		if not started then Net.Fail("Start the challenge first") end
 		local b = Bench.ForPlayer(player, Check.String(benchId, "bench", 64), true)
 		local _, c = weeklyChallenge()
@@ -167,9 +167,9 @@ function Social.Start()
 		local passed, results = Checks.Run(c, Bench.MissionState(b))
 		if not passed then return { passed = false, results = results } end
 		local seconds = math.floor((os.clock() - started) * 10)
-		player:SetAttribute("OhmChallengeStart", nil)
+		player:SetAttribute("CVChallengeStart", nil)
 		local week = weeklyChallenge()
-		local ok, cds = pcall(function() return game:GetService("DataStoreService"):GetOrderedDataStore("Ohmworks_Challenge_" .. week) end)
+		local ok, cds = pcall(function() return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_Challenge_" .. week) end)
 		if ok and Data.IsPersistent() then
 			pcall(cds.UpdateAsync, cds, "u_" .. player.UserId, function(old)
 				if old and old <= seconds then return nil end

@@ -1,4 +1,4 @@
--- OHMWORKS workstation prefabs. Every bench is a Model tagged "OhmBench" with attributes the
+-- CircuitVerse workstation prefabs. Every bench is a Model tagged "CVBench" with attributes the
 -- BenchService reads (BenchId, Kind, Lab, Tier, Sandbox, Fixture, PersonalSlot).
 local CollectionService = game:GetService("CollectionService")
 local U = require(script.Parent.BuildUtil)
@@ -134,7 +134,7 @@ function Benches.Build(parent: Instance, id: string, kind: string, cf: CFrame, a
 	m:SetAttribute("BenchId", id)
 	m:SetAttribute("Kind", kind)
 	for k, v in pairs(attrs) do m:SetAttribute(k, v) end
-	CollectionService:AddTag(m, "OhmBench")
+	CollectionService:AddTag(m, "CVBench")
 	return m
 end
 
