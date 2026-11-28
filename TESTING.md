@@ -2,7 +2,7 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **51 passed, 0 failed** (2026-11-28).
+`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **53 passed, 0 failed** (2026-11-29).
 
 | Suite | Covers |
 |---|---|
@@ -37,6 +37,16 @@ procedural resistor; `DressBenches` dressed 44 benches, the solder bench got 3 k
 hidden; `Undress` restored it. The **real Blender meshes have not been imported**, so their look is unverified.
 Found and fixed on the way: DIP bodies were sized from pin 1 to the last pin, which share a column, so every chip
 was 0.5 studs long; they now span all pin columns (1.75 studs for a DIP-14), procedural and kit.
+
+## Real Blender kit in the place (Edit mode): verified 2026-11-29
+`circuitverse_kit.glb` imported with File → Import 3D (Studio names the result `Scene`; kept as
+`ServerStorage.CircuitVerseKitImport`). `Install` found all 16 assets (63 MeshParts, all upright, glb metres = studs).
+The importer dropped every glTF base colour (all parts grey); `KitColors` restores them: 63/63 painted, 0 grey left.
+`DressBenches` dressed 44 benches with no overlaps: stool seat at floor, multimeter replaces the decorative meter box in
+its slot (offset ≤ 0.02, screen faces the operator), PSU and solder station on the surface, kit iron keeps the
+original 35° tilt with its tip where the old tip was. `BenchVisual.Render` with real meshes: DIP-14 1.73 × 0.71 across
+the channel with label, LED 0.60 tall, electrolytic 0.49 tall, resistor procedural, all bases on the board.
+Checked numerically only: the look has not been seen on screen (capture is blank here).
 
 ## Not yet verified / known issues
 

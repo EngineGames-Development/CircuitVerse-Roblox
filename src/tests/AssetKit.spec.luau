@@ -36,6 +36,29 @@ return {
 		t.near(math.abs(long:Dot(frame.XVector)), 1, 1e-4, "aligned with frame X")
 		t.near(fitted.Size.Z, 2.5, 1e-4, "length")
 	end,
+	["kit colour table covers every asset"] = function(t)
+		local KitColors = require(OW.Shared.KitColors)
+		for _, name in ipairs(AssetKit.Names) do
+			local entries = KitColors[name]
+			t.ok(entries ~= nil and #entries > 0, name .. " has colours")
+			for _, e in ipairs(entries or {}) do
+				t.ok((Enum.Material :: any)[e[4]] ~= nil, name .. " material " .. tostring(e[4]))
+			end
+		end
+	end,
+	["tint leaves metal parts alone"] = function(t)
+		local m = Instance.new("Model")
+		local glass = block(Vector3.one)
+		glass.Material = Enum.Material.SmoothPlastic
+		glass.Parent = m
+		local leg = block(Vector3.one)
+		leg.Material = Enum.Material.Metal
+		leg.Color = Color3.fromRGB(128, 128, 128)
+		leg.Parent = m
+		AssetKit.Tint(m, Color3.new(1, 0, 0))
+		t.eq(glass.Color, Color3.new(1, 0, 0), "glass tinted")
+		t.eq(leg.Color, Color3.fromRGB(128, 128, 128), "leg untouched")
+	end,
 	["fit works on models and lifts them"] = function(t)
 		local m = Instance.new("Model")
 		local a = block(Vector3.new(2, 1, 1), CFrame.new(10, 5, 0))

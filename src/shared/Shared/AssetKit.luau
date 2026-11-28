@@ -114,14 +114,15 @@ function AssetKit.Size(inst: Instance): Vector3
 	return size
 end
 
--- Tint every part of an instance (LED glass follows the component colour).
+-- Tint the non-metal parts of an instance (LED glass follows the component colour; legs stay metal).
 function AssetKit.Tint(inst: Instance, color: Color3)
 	local parts = inst:IsA("BasePart") and { inst } or {}
 	for _, d in ipairs(inst:GetDescendants()) do
 		if d:IsA("BasePart") then table.insert(parts, d) end
 	end
 	for _, p in ipairs(parts) do
-		(p :: BasePart).Color = color
+		local part = p :: BasePart
+		if part.Material ~= Enum.Material.Metal then part.Color = color end
 	end
 end
 

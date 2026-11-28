@@ -17,11 +17,11 @@ and issues #1–#12 track the open work below. CI runs JSON validation, a docs c
 (fails on lint errors; warnings are reported). CI does not and cannot test gameplay in Roblox.
 
 ## Active
-Visual QA and asset import (both blocked on user actions, see Blockers).
+Visual QA (blocked on user action, see Blockers). The Blender kit is imported and installed (2026-11-29).
 
 ## Blockers
-* Upload directory approval for `assets/blender/export` (MCP Permissions), or a manual File → Import 3D of
-  `circuitverse_kit.glb`. The install code (AssetKit + KitInstaller) is done; see ASSET_CATALOG.md.
+* Asset uploads through the MCP are still refused for `assets/blender/export` even after approval; the kit went in
+  via File → Import 3D instead, so it reaches Roblox when the place is published.
 * Visual verification: Studio capture is blank; desktop screenshots were declined.
 * Product/pass ids for monetization (owner decision).
 
@@ -32,7 +32,7 @@ screen_capture (returns blank here). The Blender kit is built headless via
 `blender --background --python`. Rojo 7.7.1 syncs src/ → Studio.
 
 ## Testing
-51/51 tests pass; single-player end-to-end loop verified (see TESTING.md).
+53/53 tests pass; single-player end-to-end loop verified (see TESTING.md).
 
 ## Technical debt
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).

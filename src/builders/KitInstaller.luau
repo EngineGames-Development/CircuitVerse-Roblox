@@ -5,12 +5,13 @@
 --      * File → Import 3D → circuitverse_kit.glb (Studio's importer, no upload needed for editing).
 -- 2. Run, pointing at whatever the import produced:
 --      local K = require(game.ServerStorage.CircuitVerseBuilders:Clone().KitInstaller)
---      K.Install(workspace.circuitverse_kit)   -- files meshes into ReplicatedStorage.CircuitVerseAssets.Kit
+--      K.Install(workspace.Scene)   -- Studio names the import "Scene"; files and paints the meshes
 --      K.DressBenches()                         -- adds stools, instruments and the soldering iron mesh
 -- Both steps are idempotent. Undo with K.Undress().
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 local AssetKit = require(ReplicatedStorage:WaitForChild("CircuitVerse").Shared.AssetKit)
+local KitColors = require(ReplicatedStorage.CircuitVerse.Shared.KitColors)
 
 local Installer = {}
 
@@ -30,8 +31,27 @@ local function findAsset(source: Instance, name: string): Instance?
 	return best
 end
 
+-- The importer drops the glb's plain base colours, so restore them from KitColors (generated from the
+-- glb). Mesh parts are named <Asset>_mesh, <Asset>_mesh2, ... in primitive order.
+local function paint(name: string, parts: { BasePart }): number
+	local colors = KitColors[name]
+	if not colors then return 0 end
+	local painted = 0
+	for _, p in ipairs(parts) do
+		local suffix = p.Name:match("_mesh(%d*)$")
+		local entry = suffix and colors[suffix == "" and 1 or tonumber(suffix) :: number]
+		if entry then
+			p.Color = Color3.fromRGB(entry[1], entry[2], entry[3])
+			p.Material = (Enum.Material :: any)[entry[4]]
+			painted += 1
+		end
+	end
+	return painted
+end
+Installer.Paint = paint
+
 -- Copies every kit asset found under `source` into ReplicatedStorage.CircuitVerseAssets.Kit.
--- Returns the installed names and the missing ones.
+-- Returns the installed names, the missing ones and how many parts were coloured.
 function Installer.Install(source: Instance)
 	assert(source, "Install(source): pass the imported kit model")
 	local root = ReplicatedStorage:FindFirstChild(AssetKit.FolderName) or Instance.new("Folder")
@@ -40,7 +60,7 @@ function Installer.Install(source: Instance)
 	local kit = root:FindFirstChild("Kit") or Instance.new("Folder")
 	kit.Name = "Kit"
 	kit.Parent = root
-	local installed, missing = {}, {}
+	local installed, missing, painted = {}, {}, 0
 	for _, name in ipairs(AssetKit.Names) do
 		local found = findAsset(source, name)
 		if found then
@@ -57,6 +77,7 @@ function Installer.Install(source: Instance)
 				p.CanCollide = false
 				p.CastShadow = true
 			end
+			painted += paint(name, parts)
 			if copy:IsA("Model") and not copy.PrimaryPart then
 				copy.PrimaryPart = copy:FindFirstChildWhichIsA("BasePart", true)
 			end
@@ -67,7 +88,7 @@ function Installer.Install(source: Instance)
 		end
 	end
 	root:SetAttribute("InstalledAt", os.time())
-	return { installed = installed, missing = missing }
+	return { installed = installed, missing = missing, painted = painted }
 end
 
 local function dressFolder(bench: Instance): Folder
@@ -87,16 +108,18 @@ local function place(name: string, frame: CFrame, length: number, parent: Instan
 	return inst
 end
 
+local function hidePart(p: BasePart)
+	p.Transparency = 1
+	p:SetAttribute("HiddenByKit", true)
+	for _, g in ipairs(p:GetDescendants()) do
+		if g:IsA("SurfaceGui") then g.Enabled = false end
+	end
+end
+
 local function hide(model: Instance, names: { string })
 	for _, n in ipairs(names) do
 		local p = model:FindFirstChild(n, true)
-		if p and p:IsA("BasePart") then
-			p.Transparency = 1
-			p:SetAttribute("HiddenByKit", true)
-			for _, g in ipairs(p:GetDescendants()) do
-				if g:IsA("SurfaceGui") then g.Enabled = false end
-			end
-		end
+		if p and p:IsA("BasePart") then hidePart(p) end
 	end
 end
 
@@ -115,7 +138,17 @@ function Installer.DressBenches()
 			place("LabStool", floor * CFrame.new(0, 0, 3.8), 1.6, f)
 			local kind = bench:GetAttribute("Kind")
 			if kind == "breadboard" then
-				place("Multimeter", surface * CFrame.new(4.25, 0, 1.3), 0.9, f)
+				-- replace the decorative meter box (1 x 1.6, leaning back 60°) in the same slot: base at the
+				-- box's bottom, same lean; the kit meter's display faces -Z, the box's face +Z, hence the turn
+				local meter = bench:FindFirstChild("Multimeter")
+				local face = bench:FindFirstChild("MeterFace")
+				if meter and meter:IsA("BasePart") then
+					local frame = meter.CFrame * CFrame.new(0, -meter.Size.Y / 2, 0) * CFrame.Angles(0, math.pi, 0)
+					if place("Multimeter", frame, meter.Size.X * 0.92, f) then
+						hidePart(meter)
+						if face and face:IsA("BasePart") then hidePart(face) end
+					end
+				end
 				place("PowerSupply", surface * CFrame.new(4.25, 0, -0.6), 1.4, f)
 			elseif kind == "solder" then
 				local station = bench:FindFirstChild("IronStation", true)

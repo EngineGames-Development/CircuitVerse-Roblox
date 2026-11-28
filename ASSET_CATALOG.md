@@ -21,9 +21,13 @@ Export: `assets/blender/export/circuitverse_kit.glb` · stats: `asset_stats.json
 
 Rebuild: `blender --background --python tools/blender/build_assets.py`.
 
-**Import status:** the code path is ready and tested with a stand-in kit; the real meshes are **not in Roblox yet**.
-Upload via the Studio MCP is blocked until `assets/blender/export` is an approved upload directory
-(Assistant Settings → MCP Permissions).
+**Import status (2026-11-29):** imported with File → Import 3D and installed; all 16 assets in
+`ReplicatedStorage.CircuitVerseAssets.Kit`, the raw import kept as `ServerStorage.CircuitVerseKitImport`. Uploading
+through the Studio MCP was refused (directory not approved), so the meshes reach Roblox when the place is published.
+
+**Colours:** Studio's importer drops plain glTF base colours (the kit has no textures), so every part comes in grey.
+`python tools/blender/kit_colors.py` regenerates `src/shared/Shared/KitColors.luau` from the glb, and `Install`
+paints each `<Asset>_meshN` part from it. Re-run it whenever `build_assets.py` changes materials.
 
 How to install (either route):
 1. Get the kit into the place: upload `circuitverse_kit.glb` as a Model asset under the group and insert it, **or**
@@ -32,8 +36,8 @@ How to install (either route):
 2. In the command bar:
    ```lua
    local K = require(game.ServerStorage.CircuitVerseBuilders:Clone().KitInstaller)
-   print(K.Install(workspace.circuitverse_kit))  -- { installed = {...}, missing = {...} }
-   K.DressBenches()                               -- stools, multimeter, PSU, soldering station and iron
+   print(K.Install(workspace.Scene))  -- Studio names the import "Scene"; { installed, missing, painted }
+   K.DressBenches()                   -- stools, multimeter, PSU, soldering station and iron
    ```
    Meshes land in `ReplicatedStorage.CircuitVerseAssets.Kit` (outside the Rojo tree, which would delete them).
    `K.Undress()` reverts the dressing.
