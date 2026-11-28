@@ -1,0 +1,46 @@
+# Testing
+
+## Automated (Studio, Edit mode)
+
+`require(game.ServerStorage.OhmworksTests:Clone().TestRunner).RunAll()` → **37 passed, 0 failed** (2026-11-28).
+
+| Suite | Covers |
+|---|---|
+| CircuitSolver.spec | divider, LED current, LED burn-out, reversed LED, RC τ, NPN switch, PSU current limit, 74HC08, ohmmeter, 555 astable |
+| Languages.spec | CLite arithmetic/int division, loops/arrays/recursion/switch, delay timing, runtime error line, parse error, infinite-loop throttling, structs; PyLite basics (f-strings, dicts, try/except, //, **, chained compare), indentation errors |
+| VeriLite.spec | counter + wrap, carry via concat, hierarchy/parameters/case, testbench with delays + $display, static errors, combinational loop detection, memory + synthesis estimate |
+| Digital.spec | half-adder truth table from gates, graph counter via library, width-mismatch rejection, OHM-8 CPU running an assembled program |
+| BenchRunner.spec | Uno blink drives an LED, analogRead through a pot, Pi PyLite GPIO, ultrasonic via pulseIn, I²C LCD, FPGA counter on LEDs, Pi shell |
+
+The runner clones the source tree per run because Studio caches `require` in the command bar.
+
+## Playtest (Studio Play, single player): verified
+
+| Feature | Result |
+|---|---|
+| Server boot, 44 benches registered, all services start | ✅ no errors |
+| Client boot, loading screen → HUD, profile sync | ✅ |
+| DataStore profile load (persistent = true) | ✅ |
+| Bench claim, ops (clear, wire ×4, place ×2) through `Bench.Op` | ✅ all accepted |
+| Career inventory consumption (resistor 20 → 19) | ✅ |
+| Server-side mission verification (`t0_first_light`) | ✅ passed, +50 XP / +30 coins |
+| Achievement "First Circuit" (+25 coins) | ✅ |
+| 3D bench rendering of components and Beam wires | ✅ (6 objects) |
+| Workstation window construction (opened programmatically) | ✅ no errors |
+
+## Not yet verified / known issues
+
+* **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was
+  declined, so layout, colours and the look of the world have **not been visually checked**. Needs a human pass.
+* **ProximityPrompt via synthetic key presses** did not trigger in automated tests (input focus); manual E-press
+  untested. The window opens correctly when invoked directly.
+* Not playtested: logic editor, PCB editor, solder station UI, Pi terminal UI, FPGA tabs, CPU console, menus
+  (all built, compile at load, but untested interactively).
+* Multiplayer (2+ clients): collaboration invites, visiting, network relay: untested (needs a multi-client test).
+* Monetization: no real product/pass ids configured, so prompts are disabled by design; ProcessReceipt untested.
+* Leaderboards require live-server OrderedDataStores; untested.
+* Audio: no audio assets exist yet; buses and hooks are in place (silent).
+* Lighting.Technology must be set to Future manually (not scriptable).
+
+## Required external configuration
+See MONETIZATION.md (ids), ASSET_CATALOG.md (asset upload, audio), README Setup (Rojo, Lighting).

@@ -1,0 +1,28 @@
+# Static validation only. CI cannot run Roblox; gameplay is tested in Studio (see TESTING.md).
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: |
+          for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }; done
+      - name: Check required docs exist
+        run: |
+          for f in README.md ARCHITECTURE.md RESEARCH.md TESTING.md ROADMAP.md PROJECT_STATUS.md ASSET_CATALOG.md \
+                   MONETIZATION.md CONTROLS.md COMPONENTS.md SIMULATION.md PROGRAMMING_LANGUAGE.md FPGA_SYSTEM.md PCB_SYSTEM.md; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+      - name: Install Rokit tools (Rojo, StyLua, Selene)
+        uses: CompeyDev/setup-rokit@v0.1.2
+      - name: Rojo build (project configuration check)
+        run: rojo build default.project.json -o build.rbxl
+      - name: Selene lint
+        run: selene src
+      - name: StyLua format check (advisory)
+        run: stylua --check src || echo "::warning::StyLua formatting differences found"
