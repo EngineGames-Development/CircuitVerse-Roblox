@@ -17,6 +17,7 @@ local LogicEditor = require(script.Parent.LogicEditor)
 local PcbEditor = require(script.Parent.PcbEditor)
 local SolderStation = require(script.Parent.SolderStation)
 local QuickStart = require(script.Parent.QuickStart)
+local PuzzlePanel = require(script.Parent.PuzzlePanel)
 local State = require(script.Parent.Parent.Controllers.State)
 local T = Kit.Theme
 local New = Kit.New
@@ -1133,7 +1134,23 @@ function WS.Open(screen: ScreenGui, s, onClose)
 		end
 	end
 	tabsDef.setActive(tabs[1][1])
-	missionStrip(w.body, s, screen)
+	if s.state.puzzleBench then
+		-- Puzzle Arcade bench: puzzle strip instead of missions; the parts list follows the puzzle's supply
+		PuzzlePanel.Confetti = QuickStart.Confetti
+		local panel = PuzzlePanel.Mount(w.body, s, screen)
+		table.insert(
+			conns,
+			s.Changed:Connect(function(what)
+				if what == "circuit" or what == "full" then
+					panel.refresh()
+					if editor and editor.rebuildCatalog then editor.rebuildCatalog() end
+				end
+			end)
+		)
+		table.insert(conns, { Disconnect = panel.destroy })
+	else
+		missionStrip(w.body, s, screen)
+	end
 	return w
 end
 

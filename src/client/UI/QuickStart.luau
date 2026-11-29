@@ -35,7 +35,7 @@ local STEPS = {
 
 function QuickStart.ShouldRun(s): boolean
 	local p = State.Profile
-	if not p or s.kind ~= "breadboard" or s.role == "viewer" then return false end
+	if not p or s.kind ~= "breadboard" or s.role == "viewer" or s.state.puzzleBench then return false end
 	if QuickStart.Force then return true end
 	if p.tutorial and p.tutorial.done then return false end
 	if p.missions and p.missions[QuickStart.MissionId] then return false end
@@ -361,5 +361,7 @@ function QuickStart.Attach(editor, s, screen: ScreenGui, closeWindow: (() -> ())
 	self.card = card
 	return self
 end
+
+QuickStart.Confetti = confetti
 
 return QuickStart

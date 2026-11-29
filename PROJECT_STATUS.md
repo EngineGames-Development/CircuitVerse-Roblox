@@ -17,7 +17,7 @@ and issues #1–#12 track the open work below. CI runs JSON validation, a docs c
 (fails on lint errors; warnings are reported). CI does not and cannot test gameplay in Roblox.
 
 ## Active
-Casual first-session layer (ROADMAP.md › Casual layer): Quick Start done; plot devices (lamp, fan, gate) done; puzzle rooms next.
+Casual first-session layer (ROADMAP.md › Casual layer): Quick Start done; plot devices (lamp, fan, gate) done; Puzzle Arcade (6 puzzles) done; gate rewards, not access next.
 Visual QA (blocked on user action, see Blockers). The Blender kit is imported and installed (2026-11-29).
 
 ## Blockers

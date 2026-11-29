@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+* **Puzzle Arcade** on the entrance plaza: 4 benches and 6 short puzzles (Spark, Too Bright!, Doorbell, Series
+  Pair, Two Lights, Pick a Colour). Each has a bolted-down preset, a small part supply and one goal; the server
+  checks it with the mission checks and gives 1–3 stars for the pieces used (best kept; XP for each new star,
+  coins on the first clear). Parts list shows only the puzzle's parts and how many are left; Hint, Reset, Next.
 * **Plot devices**: every personal bench has a lamp post, a fan and a gate on its plot. New parts in the
   "Your Plot" palette group (Lamp Post, Big Fan, Gate Opener, tier 0) drive them; the server simulates plot circuits
   itself, so everyone on the server sees the same result. New missions *Light Up Your Plot* and *Doorbell Gate*.

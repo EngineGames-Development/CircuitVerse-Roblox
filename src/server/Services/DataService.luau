@@ -49,6 +49,7 @@ local function template()
 		cosmetics = {},
 		equipped = {},
 		missions = {},
+		puzzles = {}, -- puzzle id -> best stars (1..3)
 		contracts = { seed = 0, done = {} },
 		achievements = {},
 		projects = {}, -- slot -> { name, kind, t, size }
@@ -106,6 +107,11 @@ local function sanitize(raw)
 			for k, x in pairs(raw[key]) do
 				if typeof(k) == "string" and #k <= 60 and (x == true or typeof(x) == "number") then d[key][k] = x end
 			end
+		end
+	end
+	if typeof(raw.puzzles) == "table" then
+		for k, x in pairs(raw.puzzles) do
+			if typeof(k) == "string" and #k <= 40 and typeof(x) == "number" then d.puzzles[k] = math.clamp(math.floor(x), 0, 3) end
 		end
 	end
 	if typeof(raw.equipped) == "table" then

@@ -1,5 +1,5 @@
 -- CircuitVerse workstation prefabs. Every bench is a Model tagged "CVBench" with attributes the
--- BenchService reads (BenchId, Kind, Lab, Tier, Sandbox, Fixture, PersonalSlot).
+-- BenchService reads (BenchId, Kind, Lab, Tier, Sandbox, Fixture, PersonalSlot, Puzzle).
 local CollectionService = game:GetService("CollectionService")
 local U = require(script.Parent.BuildUtil)
 local P = U.Palette
@@ -40,11 +40,13 @@ function Benches.Build(parent: Instance, id: string, kind: string, cf: CFrame, a
 	box(m, "LampBar", Vector3.new(9.4, 0.25, 0.8), cf * CFrame.new(0, 7.2, -1.9), Color3.fromRGB(240, 244, 255), Enum.Material.Neon).CanCollide = false
 	-- monitor with station title
 	local screen = box(m, "Screen", Vector3.new(3.4, 2.1, 0.15), cf * CFrame.new(3, 5.1, -2.05), Color3.fromRGB(10, 12, 18))
-	U.Label(
-		screen,
-		info.title,
-		{ sub = attrs.Sandbox and "SANDBOX · free parts" or ("Tier " .. (attrs.Tier or 0) .. " · " .. (attrs.Lab or "")), stripe = info.color, pps = 60 }
-	)
+	U.Label(screen, info.title, {
+		sub = attrs.Puzzle and "PUZZLES · 3 stars"
+			or attrs.Sandbox and "SANDBOX · free parts"
+			or ("Tier " .. (attrs.Tier or 0) .. " · " .. (attrs.Lab or "")),
+		stripe = info.color,
+		pps = 60,
+	})
 	local owner = box(m, "OwnerPlate", Vector3.new(3.4, 0.5, 0.12), cf * CFrame.new(3, 3.8, -2.12), Color3.fromRGB(18, 19, 28))
 	U.Label(owner, "Free", { font = Enum.Font.Gotham, color = Color3.fromRGB(150, 156, 184), pps = 60 })
 	-- kind-specific equipment
@@ -165,7 +167,7 @@ function Benches.Build(parent: Instance, id: string, kind: string, cf: CFrame, a
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "OpenPrompt"
 	prompt.ActionText = "Open " .. info.title
-	prompt.ObjectText = attrs.Sandbox and "Sandbox bench" or (attrs.Lab or "Workstation")
+	prompt.ObjectText = attrs.Puzzle and "Puzzle bench" or attrs.Sandbox and "Sandbox bench" or (attrs.Lab or "Workstation")
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 9

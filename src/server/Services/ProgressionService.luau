@@ -44,6 +44,7 @@ function P.PublicState(player: Player)
 		tier = P.TierOf(d),
 		skills = skills,
 		missions = d.missions,
+		puzzles = d.puzzles,
 		achievements = d.achievements,
 		inventory = d.inventory,
 		upgrades = d.upgrades,

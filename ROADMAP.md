@@ -22,7 +22,8 @@ rank-gated, the UI assumed a mouse, and wins only showed on a screen. Plan, in o
 2. ✅ (first cut, 2026-11-29) **Circuits that do things in the world**: Lamp Post, Big Fan and Gate Opener parts
    drive a lamp, fan and gate on the player's plot, simulated by the server so visitors see it. Still to come:
    robots, and the plot visibly growing with what they built.
-3. **Short puzzle rooms**: a few parts, one goal, 3-star rating, next to the open-ended missions.
+3. ✅ (first cut, 2026-11-29) **Short puzzle rooms**: Puzzle Arcade with 6 tier-0 puzzles, 3-star rating. Still to
+   come: more puzzles, puzzles for the other labs (feeds item 4).
 4. **Gate rewards, not access**: taster puzzles in every lab from the start.
 5. **Mobile pass**: tap-to-place, bigger targets everywhere (Quick Start's enlarged targets are the pattern), code
    optional early with blocks first.

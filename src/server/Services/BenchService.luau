@@ -46,6 +46,8 @@ local function newBench(model: Model)
 		sandbox = model:GetAttribute("Sandbox") == true,
 		fixture = model:GetAttribute("Fixture"),
 		personalSlot = model:GetAttribute("PersonalSlot"),
+		puzzleBench = model:GetAttribute("Puzzle") == true,
+		puzzle = nil, -- PuzzleService: { id, parts = { type = n }, locked = { [comp/wire id] = true } }
 		owner = nil,
 		collaborators = {},
 		viewers = {},
@@ -115,6 +117,9 @@ function BenchService.State(b)
 		tier = b.tier,
 		sandbox = b.sandbox,
 		fixture = b.fixture,
+		personalSlot = b.personalSlot,
+		puzzleBench = b.puzzleBench,
+		puzzle = b.puzzle and BenchService.PuzzleView(b.puzzle) or nil,
 		owner = b.owner,
 		ownerName = ownerName,
 		collaborators = collabs,
@@ -196,6 +201,63 @@ local function userError(msg: string): never
 	error({ userError = true, msg = msg }, 0)
 end
 
+----------------------------------------------------------------- puzzle rules
+-- A puzzle bench with a puzzle loaded only allows the puzzle's parts (in its quantities) and never lets the
+-- preset's bolted-down pieces be moved, removed or rewired. Interactive inputs on them can still be used.
+local PUZZLE_OPS = { place = true, move = true, remove = true, wire = true, unwire = true, prop = true, clear = true }
+local PUZZLE_PROPS = { pressed = true, position = true }
+
+function BenchService.PuzzleView(pz)
+	local locked = {}
+	for id in pairs(pz.locked) do
+		table.insert(locked, id)
+	end
+	table.sort(locked)
+	return { id = pz.id, parts = pz.parts, locked = locked }
+end
+
+local function puzzleGuard(b, kind: string, op)
+	local pz = b.puzzle
+	if not pz then return end
+	if not PUZZLE_OPS[kind] then userError("That isn't available during a puzzle") end
+	if kind == "place" then
+		local typeId = tostring(op.type)
+		local limit = pz.parts[typeId]
+		if not limit then userError("This puzzle doesn't use that part") end
+		local used = 0
+		for id, c in pairs(b.circuit.comps) do
+			if c.type == typeId and not pz.locked[id] then
+				used += 1
+			end
+		end
+		if used >= limit then userError("You've used every one of those this puzzle gives you") end
+	elseif kind == "move" or kind == "remove" or kind == "unwire" then
+		if pz.locked[tostring(op.id)] then userError("That piece is bolted down for this puzzle") end
+	elseif kind == "prop" then
+		if pz.locked[tostring(op.id)] and not PUZZLE_PROPS[tostring(op.key)] then userError("That piece is bolted down for this puzzle") end
+	end
+end
+
+-- pieces the player added (parts + wires), for the star rating
+function BenchService.PuzzlePieces(b): number
+	local pz = b.puzzle
+	if not pz then return 0 end
+	local n = 0
+	for id in pairs(b.circuit.comps) do
+		if not pz.locked[id] then
+			n += 1
+		end
+	end
+	for id in pairs(b.circuit.wires) do
+		if not pz.locked[id] then
+			n += 1
+		end
+	end
+	return n
+end
+
+BenchService.PuzzleGuard = puzzleGuard -- exposed for tests
+
 ----------------------------------------------------------------- op handlers
 local Ops = {}
 
@@ -256,6 +318,16 @@ Ops.bench = function(_player, b, op)
 	return "circuit"
 end
 Ops.clear = function(player, b)
+	if b.puzzle then
+		-- back to the puzzle's start: keep the bolted-down preset
+		for id in pairs(b.circuit.comps) do
+			if not b.puzzle.locked[id] then Model.RemoveComponent(b.circuit, id) end
+		end
+		for id in pairs(b.circuit.wires) do
+			if not b.puzzle.locked[id] then b.circuit.wires[id] = nil end
+		end
+		return "circuit"
+	end
 	for id, c in pairs(b.circuit.comps) do
 		if not (b.fixture and c.type == b.fixture) then
 			Model.RemoveComponent(b.circuit, id)
@@ -503,6 +575,7 @@ function BenchService.Start()
 			local kind = Check.String(op.k, "op", 20)
 			local fn = Ops[kind]
 			if not fn then Net.Fail("Unknown operation") end
+			puzzleGuard(b, kind, op)
 			b.lastActive = os.clock()
 			local field, extra = fn(player, b, op)
 			if role(b, player) == "collab" then Progress.Stat(player, "collabEdits") end

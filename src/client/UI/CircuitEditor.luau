@@ -81,11 +81,28 @@ function Editor:BuildCatalog()
 		local q = string.lower(search.Text)
 		local profile = self.session.profile()
 		local order = 0
+		-- a loaded puzzle limits the list to its parts, showing how many are left
+		local puzzle = self.session.state.puzzle
+		local left = {}
+		if puzzle then
+			local locked = {}
+			for _, id in ipairs(puzzle.locked or {}) do
+				locked[id] = true
+			end
+			for typeId, n in pairs(puzzle.parts) do
+				left[typeId] = n
+			end
+			for id, c in pairs(self.session.circuit.comps) do
+				if not locked[id] and left[c.type] then
+					left[c.type] -= 1
+				end
+			end
+		end
 		for _, cat in ipairs(Registry.Categories) do
 			local defs = Registry.ByCategory(cat.id)
 			local shown = {}
 			for _, def in ipairs(defs) do
-				if q == "" or string.find(string.lower(def.name), q, 1, true) then table.insert(shown, def) end
+				if (q == "" or string.find(string.lower(def.name), q, 1, true)) and (not puzzle or left[def.id]) then table.insert(shown, def) end
 			end
 			if #shown > 0 then
 				order += 1
@@ -124,7 +141,9 @@ function Editor:BuildCatalog()
 						Color = locked and T.Subtext or T.Text,
 					})
 					Kit.Label({
-						Text = locked and ("T" .. def.tier) or (sandbox and "∞" or (isFixture and "lab" or ("×" .. count))),
+						Text = puzzle and ("×" .. math.max(0, left[def.id]))
+							or locked and ("T" .. def.tier)
+							or (sandbox and "∞" or (isFixture and "lab" or ("×" .. count))),
 						TextSize = 11,
 						Color = locked and T.Warn or T.Subtext,
 						Size = UDim2.fromOffset(40, 30),

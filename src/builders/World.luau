@@ -309,6 +309,59 @@ local function interactive(io, name, cf, size, color, label, sub, tag, action)
 	return p
 end
 
+-- Puzzle Arcade on the entrance plaza: four sandbox breadboard benches for the short puzzles (Content/Puzzles).
+-- Safe to run on its own on a built world: World.BuildPuzzleArcade() replaces only the arcade.
+local ARCADE = { cx = 40, cz = 114, color = Color3.fromRGB(250, 204, 21) }
+function World.BuildPuzzleArcade()
+	local env = workspace:FindFirstChild("Environment") or U.Folder(workspace, "Environment")
+	local stations = workspace:FindFirstChild("Workstations") or U.Folder(workspace, "Workstations")
+	local old = env:FindFirstChild("PuzzleArcade")
+	if old then old:Destroy() end
+	for i = 1, 4 do
+		local b = stations:FindFirstChild("Bench_Puzzle" .. i)
+		if b then b:Destroy() end
+	end
+	local m = U.Model(env, "PuzzleArcade")
+	local cx, cz = ARCADE.cx, ARCADE.cz
+	U.Part(m, {
+		Name = "ArcadeFloor",
+		Size = Vector3.new(34, 0.1, 34),
+		CF = CFrame.new(cx, 0.02, cz),
+		Color = Color3.fromRGB(40, 38, 56),
+		Material = Enum.Material.Fabric,
+		CanCollide = false,
+	})
+	for _, e in ipairs({ { 0, -17, 34, 0.4 }, { 0, 17, 34, 0.4 }, { -17, 0, 0.4, 34 }, { 17, 0, 0.4, 34 } }) do
+		U.Part(m, {
+			Name = "ArcadeEdge",
+			Size = Vector3.new(e[3], 0.12, e[4]),
+			CF = CFrame.new(cx + e[1], 0.04, cz + e[2]),
+			Color = ARCADE.color,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
+	for _, sx in ipairs({ -15, 15 }) do
+		U.Part(m, { Name = "ArchPost", Size = Vector3.new(1, 12, 1), CF = CFrame.new(cx + sx, 6, cz - 15), Color = Color3.fromRGB(30, 32, 42) })
+	end
+	local sign = U.Part(m, { Name = "ArcadeSign", Size = Vector3.new(31, 3.2, 0.6), CF = CFrame.new(cx, 11, cz - 15), Color = Color3.fromRGB(16, 17, 26) })
+	U.Label(sign, "PUZZLE ARCADE", { sub = "Quick circuit puzzles · earn 3 stars", stripe = ARCADE.color, pps = 24 })
+	local n = 0
+	for _, row in ipairs({ -6, 10 }) do
+		for _, col in ipairs({ -7, 7 }) do
+			n += 1
+			Benches.Build(
+				stations,
+				"Puzzle" .. n,
+				"breadboard",
+				CFrame.new(cx + col, 0, cz + row),
+				{ Sandbox = true, Puzzle = true, Lab = "Puzzle Arcade", Tier = 0 }
+			)
+		end
+	end
+	return m
+end
+
 function World.Build()
 	lighting()
 	local env = U.Folder(workspace, "Environment")
@@ -395,6 +448,7 @@ function World.Build()
 			CanCollide = false,
 		})
 	end
+	World.BuildPuzzleArcade()
 	-- showcase pedestals + leaderboard wall
 	for i = 1, 4 do
 		local ped = U.Part(env, {

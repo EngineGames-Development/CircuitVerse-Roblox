@@ -108,6 +108,16 @@ the rotor turns on the client; Gate Opener behind a push button → closed, pres
 releasing closes it. Seen from the client, so it is replicated state; a second client was not tested. The look
 (placement, sizes) has not been checked visually. Ops were sent by script, not by palette clicks.
 
+## Puzzle Arcade (Studio Play): verified 2026-11-29
+67/67 tests (new `Puzzles.spec`: every preset loads and starts unsolved, a reference solution earns 3 stars for
+each of the 6 puzzles, star thresholds, Doorbell rejects a plain jumper, the bench rules). Playtest: walked to
+Puzzle1, E opened it and the picker popped up; clicked *Too Bright!* → parts list showed only "Resistor ×1",
+strip "Pieces 1"; clicked Check → "Not yet: LED burnt out (213 mA)". Through the real `Bench.Op` requests the server
+refused removing the bolted LED, a part outside the puzzle, changing the supply and a second resistor; removing the
+loose jumper and placing the resistor worked. Check → ★★★, 1 piece, +55 XP / ◆15 (on the tester's real profile).
+Next puzzle → Doorbell loaded (button ×1, 3D bench rebuilt). Reset → back to the preset, 0 pieces. Board edits
+were sent by script, not by clicking holes; the look of the arcade was not checked visually.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was
