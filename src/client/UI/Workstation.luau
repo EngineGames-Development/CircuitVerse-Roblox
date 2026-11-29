@@ -16,6 +16,7 @@ local IDE = require(script.Parent.CodeIDE)
 local LogicEditor = require(script.Parent.LogicEditor)
 local PcbEditor = require(script.Parent.PcbEditor)
 local SolderStation = require(script.Parent.SolderStation)
+local QuickStart = require(script.Parent.QuickStart)
 local State = require(script.Parent.Parent.Controllers.State)
 local T = Kit.Theme
 local New = Kit.New
@@ -1045,6 +1046,17 @@ function WS.Open(screen: ScreenGui, s, onClose)
 				if tick % 2 == 0 and cf.Visible then editor:Live() end
 			end)
 		)
+		-- first-time players get the guided Quick Start on their first breadboard
+		if QuickStart.ShouldRun(s) then
+			local coach = QuickStart.Attach(editor, s, screen, function()
+				if w then w.close() end
+			end)
+			table.insert(conns, {
+				Disconnect = function()
+					coach:Destroy()
+				end,
+			})
+		end
 	end
 	if kind == "embedded" or kind == "breadboard" then
 		local cf = New("Frame", { Name = "Code", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = body })

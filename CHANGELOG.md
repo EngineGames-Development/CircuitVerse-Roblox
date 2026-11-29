@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+* **Quick Start**: new players get a beacon to their own bench and a guided first circuit (pulsing, enlarged
+  targets; tool and part picked for them), a celebration, the first mission verified by the server, a lamp in the
+  world and a hand-off to the mission board. Skippable.
+* Fix: an LED with an unconnected cathode counted as lit (and passed First Light); LEDs need ≥ 0.1 mA now.
+* Fix: 3D LED glow with kit meshes (the effects loop died on a Model body); effects ticks are isolated.
 * Audio: licensed Roblox / Pro Sound Effects / APM sounds for UI, circuit edits, soldering, Verify/Run, mission
   verdicts, ambience and music; per-sound volumes; the solder sizzle stops when the joint finishes; dock buttons click.
 * Prompts: one `PromptTriggered` listener instead of per-prompt hooks (StreamingEnabled-safe); no double opens.

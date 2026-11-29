@@ -37,6 +37,14 @@ return function(OW)
 			local ok, msg = run("t0_first_light", { circuit = Model.Serialize(ledCircuit(220)) })
 			t.ok(ok, msg)
 		end,
+		["t0_first_light rejects an open loop"] = function(t)
+			local c = ledCircuit(220)
+			for id, w in pairs(c.wires) do
+				if w.a == "9,2" or w.b == "9,2" then c.wires[id] = nil end
+			end
+			local ok = run("t0_first_light", { circuit = Model.Serialize(c) })
+			t.ok(not ok, "an LED with nothing on its cathode must not pass")
+		end,
 		["t0_ohms_law current window"] = function(t)
 			local ok, msg = run("t0_ohms_law", { circuit = Model.Serialize(ledCircuit(330)) })
 			t.ok(ok, msg)

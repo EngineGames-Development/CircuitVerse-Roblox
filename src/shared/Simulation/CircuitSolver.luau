@@ -23,6 +23,7 @@ local Solver = {}
 Solver.__index = Solver
 
 local GMIN = Config.Simulation.Gmin
+local LED_VISIBLE = Config.Simulation.LedVisibleCurrent
 local OFF_G = 1e-9
 local MAX_ITER = Config.Simulation.MaxNonlinearIterations
 
@@ -364,8 +365,11 @@ local function addDiodeDevice(c, P, persist, aPin, kPin, vf, rs, isLed, zener)
 			persist.over = 0
 		end
 		local level = 0
-		if isLed and not persist.failed and i > 0 then level = math.clamp(i / 0.015, 0, 1.4) end
-		dev.state = { v = v, i = i, p = v * i, on = (d.on or d.zon) == true, level = level, failed = persist.failed, reverse = isLed and v < -0.5 }
+		local lit = isLed and not persist.failed and i >= LED_VISIBLE
+		if lit then level = math.clamp(i / 0.015, 0, 1.4) end
+		-- plain diodes report conduction; LEDs report light, which needs a real current
+		local on = if isLed then lit else (d.on or d.zon) == true
+		dev.state = { v = v, i = i, p = v * i, on = on, level = level, failed = persist.failed, reverse = isLed and v < -0.5 }
 	end
 	return dev
 end

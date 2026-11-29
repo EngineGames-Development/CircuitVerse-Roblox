@@ -134,6 +134,9 @@ Config.Simulation = {
 	TickRate = 20, -- solver ticks per second (client)
 	Substeps = 10, -- transient substeps per tick => dt = 5 ms
 	Gmin = 1e-9,
+	-- an LED only counts as lit (glow, mission checks) above this forward current. Without it an LED whose
+	-- cathode goes nowhere "conducts" a few nA through gmin and reads as on.
+	LedVisibleCurrent = 1e-4,
 	MaxNonlinearIterations = 40,
 	LogicHigh = 2.5,
 }

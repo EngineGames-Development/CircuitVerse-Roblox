@@ -10,6 +10,7 @@ local HUD = require(Controllers.HUD)
 local BenchClient = require(Controllers.BenchClient)
 local Interact = require(Controllers.Interact)
 local Audio = require(Controllers.Audio)
+local Onboarding = require(Controllers.Onboarding)
 local Menus = require(UI.Menus)
 local Kit = require(UI.Kit)
 
@@ -37,7 +38,16 @@ State.Init()
 Audio.Init()
 HUD.Init(gui)
 Menus.Init(gui)
+-- opening the mission menu (dock, terminal or Quick Start) retires the "next mission" beacon
+local openMenu = Menus.Open
+Menus.Open = function(name, ...)
+	if name == "missions" then Onboarding.ClearBoardBeacon() end
+	return openMenu(name, ...)
+end
 HUD.OpenMenu = Menus.Open
 BenchClient.Init()
 Interact.Init(gui)
 Interact.PlaySound = Audio.Play
+Onboarding.Init(function()
+	Menus.Open("missions")
+end)

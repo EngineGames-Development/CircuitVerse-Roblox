@@ -17,6 +17,7 @@ and issues #1–#12 track the open work below. CI runs JSON validation, a docs c
 (fails on lint errors; warnings are reported). CI does not and cannot test gameplay in Roblox.
 
 ## Active
+Casual first-session layer (ROADMAP.md › Casual layer): Quick Start done; world-reactive circuits next.
 Visual QA (blocked on user action, see Blockers). The Blender kit is imported and installed (2026-11-29).
 
 ## Blockers
@@ -32,7 +33,7 @@ screen_capture (returns blank here). The Blender kit is built headless via
 `blender --background --python`. Rojo 7.7.1 syncs src/ → Studio.
 
 ## Testing
-55/55 tests pass; single-player end-to-end loop verified; every station UI exercised with real mouse/keyboard input (see TESTING.md).
+58/58 tests pass; single-player end-to-end loop verified; every station UI exercised with real mouse/keyboard input (see TESTING.md).
 
 ## Technical debt
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).

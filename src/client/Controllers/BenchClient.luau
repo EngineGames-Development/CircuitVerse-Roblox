@@ -33,6 +33,21 @@ function BenchClient.Current()
 	return session
 end
 
+-- parts of an LED body that should light up: the part itself, or every non-metal part of a kit model
+local function glowParts(body: Instance): { BasePart }
+	if body:IsA("BasePart") then
+		local out = { body }
+		local dome = body:FindFirstChild("Dome")
+		if dome and dome:IsA("BasePart") then table.insert(out, dome) end
+		return out
+	end
+	local out = {}
+	for _, d in ipairs(body:GetDescendants()) do
+		if d:IsA("BasePart") and d.Material ~= Enum.Material.Metal then table.insert(out, d) end
+	end
+	return out
+end
+
 local function applyCircuit(s, data)
 	local circuit = Model.Deserialize(data)
 	s.circuit = circuit
@@ -167,58 +182,71 @@ function BenchClient.Init()
 		end
 		if did then s.Updated:Fire() end
 	end)
-	-- 3D effects at 10 Hz
+	-- 3D effects at 10 Hz. Each tick is isolated: an error in one effect must not stop every effect for the
+	-- rest of the session (it is reported once).
+	local fxWarned = false
 	task.spawn(function()
 		while true do
 			task.wait(0.1)
-			local s = session
-			if s and s.model and s.runner then
-				local build = s.model:FindFirstChild("Build")
-				if build then
-					for _, holder in ipairs(build:GetChildren()) do
-						local id = holder:GetAttribute("CompId")
-						local st = id and s.runner.solver:State(id)
-						local def = holder:GetAttribute("CompType") and Registry.Get(holder:GetAttribute("CompType"))
-						local body = holder:FindFirstChild("Body")
-						if st and def and body and (def.sim == "led" or def.sim == "rgbled") then
-							local lvl = st.failed and 0 or math.clamp(st.level or 0, 0, 1)
-							local color = def.color
-							if def.sim == "rgbled" and st.levels then
-								color = Color3.new(math.min(st.levels.R, 1), math.min(st.levels.G, 1), math.min(st.levels.B, 1))
-								lvl = math.max(st.levels.R, st.levels.G, st.levels.B)
+			local okFx, errFx = pcall(function()
+				local s = session
+				if s and s.model and s.runner then
+					local build = s.model:FindFirstChild("Build")
+					if build then
+						for _, holder in ipairs(build:GetChildren()) do
+							local id = holder:GetAttribute("CompId")
+							local st = id and s.runner.solver:State(id)
+							local def = holder:GetAttribute("CompType") and Registry.Get(holder:GetAttribute("CompType"))
+							local body = holder:FindFirstChild("Body")
+							if st and def and body and (def.sim == "led" or def.sim == "rgbled") then
+								local lvl = st.failed and 0 or math.clamp(st.level or 0, 0, 1)
+								local color = def.color
+								if def.sim == "rgbled" and st.levels then
+									color = Color3.new(math.min(st.levels.R, 1), math.min(st.levels.G, 1), math.min(st.levels.B, 1))
+									lvl = math.max(st.levels.R, st.levels.G, st.levels.B)
+								end
+								-- the body is a Part (procedural) or a Model (Blender kit mesh): glow its non-metal parts
+								-- (the legs stay metal) and hang the light on the first of them
+								local glass = glowParts(body)
+								local lightHost = glass[1]
+								if lightHost then
+									local light = lightHost:FindFirstChild("CVGlow") or Instance.new("PointLight")
+									light.Name = "CVGlow"
+									light.Range = 4
+									light.Color = color
+									light.Brightness = lvl * 3
+									light.Enabled = lvl > 0.02
+									light.Parent = lightHost
+								end
+								local material = lvl > 0.05 and Enum.Material.Neon or Enum.Material.Glass
+								local tint = st.failed and Color3.fromRGB(40, 30, 30) or color
+								for _, p in ipairs(glass) do
+									p.Material = material
+									p.Color = tint
+								end
+							elseif st and def and body and def.sim == "load" and def.loadKind == "motor" then
+								local shaft = body:FindFirstChild("Shaft")
+								if shaft and st.on then
+									shaft.CFrame *= CFrame.Angles(st.level * 2 * (st.dir or 1), 0, 0)
+								end
 							end
-							local light = body:FindFirstChild("CVGlow") or Instance.new("PointLight")
-							light.Name = "CVGlow"
-							light.Range = 4
-							light.Color = color
-							light.Brightness = lvl * 3
-							light.Enabled = lvl > 0.02
-							light.Parent = body
-							body.Material = lvl > 0.05 and Enum.Material.Neon or Enum.Material.Glass
-							local dome = body:FindFirstChild("Dome")
-							if dome then
-								dome.Material = body.Material
-								dome.Color = color
-							end
-							body.Color = st.failed and Color3.fromRGB(40, 30, 30) or color
-						elseif st and def and body and def.sim == "load" and def.loadKind == "motor" then
-							local shaft = body:FindFirstChild("Shaft")
-							if shaft and st.on then
-								shaft.CFrame *= CFrame.Angles(st.level * 2 * (st.dir or 1), 0, 0)
+						end
+					end
+					-- FPGA on-board LEDs
+					if s.kind == "fpga" then
+						for i = 0, 7 do
+							local led = s.model:FindFirstChild("BoardLED" .. i, true)
+							if led then
+								local on = bit32.extract(s.runner.fpgaIO.led, i, 1) == 1
+								led.Color = on and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(60, 20, 20)
 							end
 						end
 					end
 				end
-				-- FPGA on-board LEDs
-				if s.kind == "fpga" then
-					for i = 0, 7 do
-						local led = s.model:FindFirstChild("BoardLED" .. i, true)
-						if led then
-							local on = bit32.extract(s.runner.fpgaIO.led, i, 1) == 1
-							led.Color = on and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(60, 20, 20)
-						end
-					end
-				end
+			end)
+			if not okFx and not fxWarned then
+				fxWarned = true
+				warn("[CV/BenchFX] " .. tostring(errFx))
 			end
 		end
 	end)

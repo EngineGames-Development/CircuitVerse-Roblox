@@ -200,6 +200,12 @@ function Interact.Init(gui: ScreenGui)
 			elseif action == "closeBench" then
 				if openWindow then openWindow.close() end
 				return true
+			elseif action == "quickStart" then
+				-- replay the new-player flow without touching the saved profile's progress
+				local QuickStart = require(script.Parent.Parent.UI.QuickStart)
+				QuickStart.Force = arg ~= false
+				require(script.Parent.Onboarding).Refresh()
+				return true
 			elseif action == "openMenu" then
 				Menus.Open(arg)
 				return true

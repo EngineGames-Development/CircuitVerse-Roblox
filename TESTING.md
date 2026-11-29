@@ -2,7 +2,7 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **55 passed, 0 failed** (2026-11-29).
+`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **58 passed, 0 failed** (2026-11-29).
 
 | Suite | Covers |
 |---|---|
@@ -83,6 +83,22 @@ benches' new paths (covered by the earlier playtest), and how any of it looks (s
 * **Lint**: Selene 0.32.0 → 0 errors, 0 warnings, 0 parse errors (was 285 warnings, none a real bug); StyLua 2.6.0 →
   clean after formatting the tree once. CI now fails on any Selene warning and on StyLua differences.
 * After the formatting pass: 55/55 tests, all 8 workstation kinds and 5 menus open in a playtest, no game errors.
+
+## Quick Start (Studio Play, real mouse/keyboard): verified 2026-11-29
+Forced with the Studio-only test hook (`CVTestHook` "quickStart"), so the owner's profile kept its progress apart
+from the first run. Beacon (outline, "START HERE" label, guide beam) on the player's plot bench; E opens it with the
+coach card; all 7 steps followed with real clicks on the pulsing targets (power-on is skipped when the plot's PSU is
+already on); the coach does not advance while the loop is open; on closing it: confetti, mission submitted and
+verified by the server (first run: +50 XP / ◆30), lamp + sparks over the bench, 3D LED glows, beacon moves to the
+mission board; "Next mission" closes the bench and opens Missions & Contracts, beacon gone. "Clear & start" path for
+a non-empty board is built but was not exercised (the plot resets on server restart).
+
+Bugs found by this pass and fixed:
+* **Simulation**: an LED whose cathode went nowhere counted as lit (nA through gmin), so `t0_first_light` passed
+  with an open loop. LEDs now need ≥ 0.1 mA to count as lit (`Config.Simulation.LedVisibleCurrent`); tests cover
+  the open loop, a 10 kΩ dim LED and the mission rejecting an open loop. 58/58.
+* **3D LED glow** never showed with the Blender kit LED: the effects loop set `Material` on a Model, errored and
+  died for the session. It now glows the non-metal parts, and each tick is isolated in `pcall`.
 
 ## Not yet verified / known issues
 
