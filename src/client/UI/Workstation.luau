@@ -19,6 +19,7 @@ local PcbEditor = require(script.Parent.PcbEditor)
 local SolderStation = require(script.Parent.SolderStation)
 local QuickStart = require(script.Parent.QuickStart)
 local PuzzlePanel = require(script.Parent.PuzzlePanel)
+local BlocksEditor = require(script.Parent.BlocksEditor)
 local State = require(script.Parent.Parent.Controllers.State)
 local T = Kit.Theme
 local New = Kit.New
@@ -311,6 +312,10 @@ local function codeTab(parent, s, lang)
 	end
 	s.flush = function()
 		s.op({ k = "code", lang = lang, text = ide:GetText() }, true)
+	end
+	-- the Blocks tab uploads through the same path as the Run button
+	s.runCode = function()
+		ide.opts.onRun()
 	end
 	-- code from the server (a collaborator, a puzzle loading or resetting its starter code): our own edits are
 	-- sent quietly and never echo back, so whatever arrives here replaces the editor's text
@@ -1113,6 +1118,18 @@ function WS.Open(screen: ScreenGui, s, onClose)
 		local cf = New("Frame", { Name = "Code", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = body })
 		local _, conn = codeTab(cf, s, "clite")
 		table.insert(conns, conn)
+		-- embedded benches: build the program from blocks first (they write the CLite in the Code tab)
+		if kind == "embedded" then
+			local bf = New("Frame", { Name = "Blocks", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = body })
+			local be = BlocksEditor.new(bf, s)
+			table.insert(
+				conns,
+				s.Changed:Connect(function(what)
+					if what == "code" or what == "full" then be:FromServer() end
+				end)
+			)
+			addTab("blocks", "Blocks", bf)
+		end
 		addTab("code", "Code (CLite)", cf)
 	elseif kind == "pi" then
 		local frames, conn = piTabs(body, s, tabsDef)

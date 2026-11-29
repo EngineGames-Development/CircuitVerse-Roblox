@@ -27,7 +27,7 @@ rank-gated, the UI assumed a mouse, and wins only showed on a screen. Plan, in o
 4. ✅ (first cut, 2026-11-29) **Gate rewards, not access**: open labs, held mission rewards, taster puzzles in the
    Analog and Embedded labs. Tasters in every lab up to Tier 7 since 2026-11-29 (Research Lab has none).
 5. ✅ (first cut, 2026-11-29) **All-platform pass**: touch, gamepad, VR and small screens (see CONTROLS.md).
-   Needs checks on real phones, a console controller and a headset. Still open: code optional early (blocks first).
+   Needs checks on real phones, a console controller and a headset. Blocks-first coding for the embedded station added 2026-11-29 (Pi / Python blocks not yet).
 6. **Measure**: publish a test build, watch day-1 retention and session length, observe a few target-age players.
 
 ## Next tasks (priority order)

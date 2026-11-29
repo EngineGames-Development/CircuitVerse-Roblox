@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+* **Block coding** (`Languages/Blocks`, `UI/BlocksEditor`): embedded benches have a Blocks tab.
+  * Blocks: set pin mode, turn pin on/off, brightness, wait, beep, print, if pin, if analog, repeat.
+  * Blocks go into "when the board starts" or "forever". Fields are tap / type, and blocks can be moved up / down or
+    removed.
+  * The blocks write real CLite into the Code tab, so upload and server checks are the same as for typed code. The
+    block program is kept as a comment in the code, so it reopens as blocks.
+  * Untrusted block data is cleaned: known types only, numbers clamped, no quotes in text, nesting ≤ 4, ≤ 80 blocks.
 * **10 more puzzles (21 in all)**:
   * Arcade: Two-Key Lock (AND), Either Door (OR), Dimmer, Half Way (2.5 V divider), Slow Charge (RC time constant).
   * Embedded: Press to Light (read a button in code).

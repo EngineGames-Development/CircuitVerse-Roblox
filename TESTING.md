@@ -182,6 +182,23 @@ Playtest of Two-Key Lock:
 
 The other 9 new puzzles are covered by tests only.
 
+## Block coding (Studio Play): verified 2026-11-29
+78/78 tests (new `Blocks.spec`):
+* Every block type compiles with the real CLite parser.
+* Blink blocks solve Blink!; if-pin blocks solve Press to Light.
+* The stored blocks round-trip, and hand-edited code is no longer treated as blocks.
+* Hostile block data is cleaned.
+
+Playtest on the Embedded taster, all with real clicks:
+* Blink! loaded, and the Blocks tab showed the "typed as code" notice for the starter.
+* Picked the setup target, added "set pin 13 as OUTPUT", then in the loop: on, wait 500, on, wait 500. Clicked the
+  second "HIGH" to make it LOW.
+* The Code tab showed the generated CLite.
+* ▶ Upload & Run, then Check → ★★★ at 0.88 Hz.
+* Closing and reopening the bench restored all 5 blocks.
+
+Not tested: number fields typed by keyboard (the harness' text input doesn't reach text boxes), touch, gamepad.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

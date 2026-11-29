@@ -1,0 +1,127 @@
+-- Block programming: blocks compile to CLite that the real parser accepts and that passes the same checks as
+-- typed code; the stored block program round-trips; untrusted block data is cleaned.
+return function(OW)
+	local Blocks = require(OW.Languages.Blocks)
+	local CParser = require(OW.Languages.CLiteParser)
+	local Puzzles = require(OW.Content.Puzzles)
+	local Model = require(OW.Simulation.CircuitModel)
+	local services = game:GetService("ServerScriptService").CircuitVerseServer.Services:Clone()
+	local Bench = require(services.BenchService)
+	local PS = require(services.PuzzleService)
+	PS.Init({ Bench = Bench, PuzzleContent = Puzzles })
+
+	local function block(t, f, body, alt)
+		local b = Blocks.Make(t)
+		for k, v in pairs(f or {}) do
+			b.f[k] = v
+		end
+		if body then b.body = body end
+		if alt then b.alt = alt end
+		return b
+	end
+
+	local function blink()
+		return {
+			setup = { block("pinMode", { pin = 13, mode = "OUTPUT" }) },
+			loop = {
+				block("write", { pin = 13, level = "HIGH" }),
+				block("wait", { ms = 500 }),
+				block("write", { pin = 13, level = "LOW" }),
+				block("wait", { ms = 500 }),
+			},
+		}
+	end
+
+	local function bench()
+		return { id = "test", circuit = Model.New(), code = {}, graph = nil, piFiles = nil }
+	end
+
+	return {
+		["every block type compiles to valid CLite"] = function(t)
+			local loop = {}
+			for name in pairs(Blocks.Types) do
+				local b = Blocks.Make(name)
+				if b.body then table.insert(b.body, Blocks.Make("wait")) end
+				if b.alt then table.insert(b.alt, Blocks.Make("print")) end
+				table.insert(loop, b)
+			end
+			local code = Blocks.ToCLite({ setup = { Blocks.Make("pinMode") }, loop = loop })
+			local _, err = CParser.Parse(code)
+			t.ok(err == nil, "parse error: " .. (err and (tostring(err.line) .. ": " .. tostring(err.msg)) or "") .. "\n" .. code)
+			t.ok(string.find(code, "Serial.begin(9600);", 1, true) ~= nil, "print blocks start the serial port")
+		end,
+		["blink blocks solve the Blink! taster"] = function(t)
+			local b = bench()
+			PS.Load(b, Puzzles.ById.pz_blink)
+			b.code.clite = Blocks.ToCLite(blink())
+			local ok, results = PS.Evaluate(b, Puzzles.ById.pz_blink)
+			t.ok(ok, results[1] and results[1].text or "")
+		end,
+		["if-pin blocks solve Press to Light"] = function(t)
+			local b = bench()
+			local p = Puzzles.ById.pz_button_code
+			PS.Load(b, p)
+			b.code.clite = Blocks.ToCLite({
+				setup = { block("pinMode", { pin = 2, mode = "INPUT_PULLUP" }), block("pinMode", { pin = 13, mode = "OUTPUT" }) },
+				loop = {
+					block(
+						"ifPin",
+						{ pin = 2, level = "LOW" },
+						{ block("write", { pin = 13, level = "HIGH" }) },
+						{ block("write", { pin = 13, level = "LOW" }) }
+					),
+				},
+			})
+			local ok, results = PS.Evaluate(b, p)
+			t.ok(ok, results[1] and results[1].text or "")
+		end,
+		["stored blocks round-trip; hand edits drop them"] = function(t)
+			local code = Blocks.ToCLite(blink())
+			local back = Blocks.FromCode(code)
+			t.ok(back ~= nil, "blocks read back")
+			t.eq(Blocks.Count(back), 5, "block count")
+			t.eq(Blocks.ToCLite(back), code, "same code again")
+			local edited = string.gsub(code, "delay%(500%)", "delay(100)", 1)
+			t.ok(Blocks.FromCode(edited) == nil, "edited code is no longer blocks")
+			t.ok(Blocks.FromCode("void setup() {}\nvoid loop() {}\n") == nil, "typed code has no blocks")
+		end,
+		["untrusted block data is cleaned"] = function(t)
+			local deep = { t = "repeat", f = { n = 2 }, body = {} }
+			local cur = deep
+			for _ = 1, 10 do
+				local nxt = { t = "repeat", f = { n = 2 }, body = {} }
+				table.insert(cur.body, nxt)
+				cur = nxt
+			end
+			local many = {}
+			for _ = 1, 200 do
+				table.insert(many, { t = "wait", f = { ms = 1 } })
+			end
+			local prog = Blocks.Clean({
+				setup = {
+					{ t = "evil", f = {} },
+					{ t = "write", f = { pin = 999, level = "MAYBE" } },
+					{ t = "print", f = { text = 'hi"); while(1){} //\\' } },
+					deep,
+				},
+				loop = many,
+			})
+			t.eq(prog.setup[1].t, "write", "unknown block types are dropped")
+			t.eq(prog.setup[1].f.pin, 19, "pins are clamped")
+			t.eq(prog.setup[1].f.level, "HIGH", "bad options fall back to the default")
+			t.ok(
+				not string.find(prog.setup[2].f.text, '"', 1, true) and not string.find(prog.setup[2].f.text, "\\", 1, true),
+				"no quotes or backslashes in text"
+			)
+			local depth, node = 1, prog.setup[3]
+			while node and node.body and node.body[1] do
+				depth += 1
+				node = node.body[1]
+			end
+			t.ok(depth <= Blocks.MaxDepth, "nesting is limited (" .. depth .. ")")
+			t.ok(Blocks.Count(prog) <= Blocks.MaxBlocks, "block count is limited")
+			local _, err = CParser.Parse(Blocks.ToCLite(prog))
+			t.ok(err == nil, "cleaned program still compiles")
+		end,
+	}
+end
