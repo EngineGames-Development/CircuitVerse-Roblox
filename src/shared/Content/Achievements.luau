@@ -22,6 +22,8 @@ A.List = {
 }
 
 A.ById = {}
-for _, a in ipairs(A.List) do A.ById[a.id] = a end
+for _, a in ipairs(A.List) do
+	A.ById[a.id] = a
+end
 
 return A

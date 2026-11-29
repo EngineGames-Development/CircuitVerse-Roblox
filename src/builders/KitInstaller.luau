@@ -24,8 +24,13 @@ local function findAsset(source: Instance, name: string): Instance?
 	for _, d in ipairs(source:GetDescendants()) do
 		if d.Name == name and (d:IsA("BasePart") or d:IsA("Model")) then
 			local depth, p = 0, d.Parent
-			while p and p ~= source do depth += 1 p = p.Parent end
-			if depth < bestDepth then best, bestDepth = d, depth end
+			while p and p ~= source do
+				depth += 1
+				p = p.Parent
+			end
+			if depth < bestDepth then
+				best, bestDepth = d, depth
+			end
 		end
 	end
 	return best
@@ -78,9 +83,7 @@ function Installer.Install(source: Instance)
 				p.CastShadow = true
 			end
 			painted += paint(name, parts)
-			if copy:IsA("Model") and not copy.PrimaryPart then
-				copy.PrimaryPart = copy:FindFirstChildWhichIsA("BasePart", true)
-			end
+			if copy:IsA("Model") and not copy.PrimaryPart then copy.PrimaryPart = copy:FindFirstChildWhichIsA("BasePart", true) end
 			copy.Parent = kit
 			table.insert(installed, name)
 		else
@@ -153,16 +156,12 @@ function Installer.DressBenches()
 			elseif kind == "solder" then
 				local station = bench:FindFirstChild("IronStation", true)
 				if station and station:IsA("BasePart") then
-					if place("SolderStation", surface * CFrame.new(3.4, 0, -0.6), 2.0, f) then
-						hide(bench, { "IronStation", "StationFace" })
-					end
+					if place("SolderStation", surface * CFrame.new(3.4, 0, -0.6), 2.0, f) then hide(bench, { "IronStation", "StationFace" }) end
 				end
 				local iron = bench:FindFirstChild("SolderIron", true)
 				if iron and iron:IsA("BasePart") then
 					-- iron cylinder axis is its local X; keep the same tilt
-					if place("SolderingIron", iron.CFrame * CFrame.new(-0.3, -0.12, 0), 2.8, f) then
-						hide(bench, { "SolderIron", "IronTip" })
-					end
+					if place("SolderingIron", iron.CFrame * CFrame.new(-0.3, -0.12, 0), 2.8, f) then hide(bench, { "SolderIron", "IronTip" }) end
 				end
 			end
 			count += 1

@@ -79,6 +79,21 @@ local function weeklyChallenge()
 end
 Social.WeeklyChallenge = weeklyChallenge
 
+-- Leaderboards refresh every 2 minutes; cache display names so each refresh doesn't make 20 web calls.
+local nameCache: { [number]: string } = {}
+local function nameOf(uid: number?): string?
+	if not uid then return nil end
+	if nameCache[uid] then return nameCache[uid] end
+	local online = Players:GetPlayerByUserId(uid)
+	if online then
+		nameCache[uid] = online.Name
+		return online.Name
+	end
+	local ok, name = pcall(Players.GetNameFromUserIdAsync, Players, uid)
+	if ok and name then nameCache[uid] = name end
+	return ok and name or nil
+end
+
 local function refreshLeaderboards()
 	local ok, ods = pcall(function()
 		return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_XP_v1")
@@ -93,9 +108,8 @@ local function refreshLeaderboards()
 		local out = {}
 		for _, e in ipairs(pages:GetCurrentPage()) do
 			local uid = tonumber(string.sub(e.key, 3))
-			local nameOk, name = pcall(Players.GetNameFromUserIdAsync, Players, uid)
 			local _, rank = Config.RankFromXp(e.value)
-			table.insert(out, { name = nameOk and name or ("#" .. tostring(uid)), xp = e.value, rank = rank.name })
+			table.insert(out, { name = nameOf(uid) or ("#" .. tostring(uid)), xp = e.value, rank = rank.name })
 		end
 		leaderboard.xp = out
 		Net.PushAll("leaderboard", leaderboard)
@@ -110,8 +124,7 @@ local function refreshLeaderboards()
 			local out = {}
 			for _, e in ipairs(cp:GetCurrentPage()) do
 				local uid = tonumber(string.sub(e.key, 3))
-				local nameOk, name = pcall(Players.GetNameFromUserIdAsync, Players, uid)
-				table.insert(out, { name = nameOk and name or "?", seconds = e.value / 10 })
+				table.insert(out, { name = nameOf(uid) or "?", seconds = e.value / 10 })
 			end
 			leaderboard.challenge = out
 		end
@@ -126,58 +139,79 @@ function Social.Start()
 			if slot then Progress.Notify(p, "info", "Your workshop is ready", "Workshop " .. slot .. " in the Collaboration Hall is yours.") end
 		end
 	end)
-	for _, p in ipairs(Players:GetPlayers()) do task.spawn(assignPlot, p) end
+	for _, p in ipairs(Players:GetPlayers()) do
+		task.spawn(assignPlot, p)
+	end
 	Players.PlayerRemoving:Connect(freePlot)
 
 	-- simulated Wi-Fi / network relay between running programs
-	Net.Handle("Net.Send", { rate = 5, burst = 10, handler = function(player, payload)
-		Check.Table(payload, "message")
-		local ch = Check.String(payload.ch, "channel", 24)
-		if not string.match(ch, "^[%w_%-]+$") then Net.Fail("Channel names use letters, digits, - and _") end
-		local msg = Check.String(payload.msg, "message", 120)
-		local own = { ch = ch, msg = msg, from = player.UserId }
-		Net.Push(player, "netmsg", own)
-		-- other players only receive filtered text
-		local others = {}
-		for _, p in ipairs(Players:GetPlayers()) do if p ~= player then table.insert(others, p) end end
-		if #others > 0 then
-			local safe = string.match(msg, "^[%d%.,:;%-%+ eE]*$") and msg or Projects.FilterForAll(msg, player.UserId)
-			if safe then
-				for _, p in ipairs(others) do Net.Push(p, "netmsg", { ch = ch, msg = safe, from = player.UserId }) end
+	Net.Handle("Net.Send", {
+		rate = 5,
+		burst = 10,
+		handler = function(player, payload)
+			Check.Table(payload, "message")
+			local ch = Check.String(payload.ch, "channel", 24)
+			if not string.match(ch, "^[%w_%-]+$") then Net.Fail("Channel names use letters, digits, - and _") end
+			local msg = Check.String(payload.msg, "message", 120)
+			local own = { ch = ch, msg = msg, from = player.UserId }
+			Net.Push(player, "netmsg", own)
+			-- other players only receive filtered text
+			local others = {}
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= player then table.insert(others, p) end
 			end
-		end
-	end })
+			if #others > 0 then
+				local safe = string.match(msg, "^[%d%.,:;%-%+ eE]*$") and msg or Projects.FilterForAll(msg, player.UserId)
+				if safe then
+					for _, p in ipairs(others) do
+						Net.Push(p, "netmsg", { ch = ch, msg = safe, from = player.UserId })
+					end
+				end
+			end
+		end,
+	})
 
-	Net.Handle("Social.Leaderboard", { rate = 0.5, handler = function()
-		local week, c = weeklyChallenge()
-		return { boards = leaderboard, challenge = { week = week, title = c.title, brief = c.brief, station = c.station } }
-	end })
-	Net.Handle("Challenge.Start", { rate = 0.2, handler = function(player)
-		player:SetAttribute("CVChallengeStart", os.clock())
-		local _, c = weeklyChallenge()
-		return { id = c.id, title = c.title, brief = c.brief, station = c.station }
-	end })
-	Net.Handle("Challenge.Submit", { rate = 0.3, handler = function(player, benchId)
-		local started = player:GetAttribute("CVChallengeStart")
-		if not started then Net.Fail("Start the challenge first") end
-		local b = Bench.ForPlayer(player, Check.String(benchId, "bench", 64), true)
-		local _, c = weeklyChallenge()
-		local Checks = require(OW.Content.MissionChecks)
-		local passed, results = Checks.Run(c, Bench.MissionState(b))
-		if not passed then return { passed = false, results = results } end
-		local seconds = math.floor((os.clock() - started) * 10)
-		player:SetAttribute("CVChallengeStart", nil)
-		local week = weeklyChallenge()
-		local ok, cds = pcall(function() return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_Challenge_" .. week) end)
-		if ok and Data.IsPersistent() then
-			pcall(cds.UpdateAsync, cds, "u_" .. player.UserId, function(old)
-				if old and old <= seconds then return nil end
-				return seconds
+	Net.Handle("Social.Leaderboard", {
+		rate = 0.5,
+		handler = function()
+			local week, c = weeklyChallenge()
+			return { boards = leaderboard, challenge = { week = week, title = c.title, brief = c.brief, station = c.station } }
+		end,
+	})
+	Net.Handle("Challenge.Start", {
+		rate = 0.2,
+		handler = function(player)
+			player:SetAttribute("CVChallengeStart", os.clock())
+			local _, c = weeklyChallenge()
+			return { id = c.id, title = c.title, brief = c.brief, station = c.station }
+		end,
+	})
+	Net.Handle("Challenge.Submit", {
+		rate = 0.3,
+		handler = function(player, benchId)
+			local started = player:GetAttribute("CVChallengeStart")
+			if not started then Net.Fail("Start the challenge first") end
+			local b = Bench.ForPlayer(player, Check.String(benchId, "bench", 64), true)
+			local _, c = weeklyChallenge()
+			local Checks = require(OW.Content.MissionChecks)
+			local passed, results = Checks.Run(c, Bench.MissionState(b))
+			if not passed then return { passed = false, results = results } end
+			local seconds = math.floor((os.clock() - started) * 10)
+			player:SetAttribute("CVChallengeStart", nil)
+			local week = weeklyChallenge()
+			local ok, cds = pcall(function()
+				return game:GetService("DataStoreService"):GetOrderedDataStore("CircuitVerse_Challenge_" .. week)
 			end)
-		end
-		Progress.Award(player, { coins = 50, xp = 40, skill = c.skill }, "weekly challenge")
-		return { passed = true, results = results, seconds = seconds / 10 }
-	end })
+			if ok and Data.IsPersistent() then
+				pcall(cds.UpdateAsync, cds, "u_" .. player.UserId, function(old)
+					if old and old <= seconds then return nil end
+					return seconds
+				end)
+			end
+			Progress.Award(player, { coins = 50, xp = 40, skill = c.skill }, "weekly challenge")
+			return { passed = true, results = results, seconds = seconds / 10 }
+		end,
+	})
 	task.spawn(function()
 		while true do
 			pcall(refreshLeaderboards)

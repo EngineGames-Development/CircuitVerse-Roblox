@@ -14,8 +14,16 @@ end
 -- component packs (5 parts per purchase)
 for _, id in ipairs(Registry.Order) do
 	local def = Registry.Get(id)
-	item({ id = "comp:" .. id, kind = "component", component = id, name = def.name, qty = def.offboard and 1 or 5,
-		price = def.offboard and def.price * 4 or def.price * 5, tier = def.tier, category = def.category })
+	item({
+		id = "comp:" .. id,
+		kind = "component",
+		component = id,
+		name = def.name,
+		qty = def.offboard and 1 or 5,
+		price = def.offboard and def.price * 4 or def.price * 5,
+		tier = def.tier,
+		category = def.category,
+	})
 end
 
 -- workshop upgrades (functional convenience, never engineering capability)

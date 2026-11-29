@@ -34,7 +34,17 @@ local function template()
 		xp = 0,
 		skills = {},
 		stats = {},
-		inventory = { resistor = 20, led_red = 10, led_green = 5, button = 4, capacitor_ceramic = 4, diode = 4, potentiometer = 1, switch_slide = 2, battery_9v = 1 },
+		inventory = {
+			resistor = 20,
+			led_red = 10,
+			led_green = 5,
+			button = 4,
+			capacitor_ceramic = 4,
+			diode = 4,
+			potentiometer = 1,
+			switch_slide = 2,
+			battery_9v = 1,
+		},
 		upgrades = {},
 		cosmetics = {},
 		equipped = {},
@@ -106,14 +116,22 @@ local function sanitize(raw)
 	if typeof(raw.contracts) == "table" then
 		d.contracts.seed = num(raw.contracts.seed, 0, 1e12, 0)
 		if typeof(raw.contracts.done) == "table" then
-			for k, x in pairs(raw.contracts.done) do if typeof(k) == "string" and x == true then d.contracts.done[k] = true end end
+			for k, x in pairs(raw.contracts.done) do
+				if typeof(k) == "string" and x == true then d.contracts.done[k] = true end
+			end
 		end
 	end
 	if typeof(raw.projects) == "table" then
 		for slot, meta in pairs(raw.projects) do
 			local s = tonumber(slot)
 			if s and s >= 1 and s <= Config.Limits.ProjectSlotsPass and typeof(meta) == "table" and typeof(meta.name) == "string" then
-				d.projects[tostring(s)] = { name = string.sub(meta.name, 1, 40), kind = tostring(meta.kind or "bench"), t = num(meta.t, 0, 1e11, 0), size = num(meta.size, 0, 1e6, 0), share = typeof(meta.share) == "string" and meta.share or nil }
+				d.projects[tostring(s)] = {
+					name = string.sub(meta.name, 1, 40),
+					kind = tostring(meta.kind or "bench"),
+					t = num(meta.t, 0, 1e11, 0),
+					size = num(meta.size, 0, 1e6, 0),
+					share = typeof(meta.share) == "string" and meta.share or nil,
+				}
 			end
 		end
 	end
@@ -121,7 +139,11 @@ local function sanitize(raw)
 		for k, def in pairs(d.settings) do
 			local x = raw.settings[k]
 			if typeof(x) == typeof(def) then
-				if typeof(x) == "number" then d.settings[k] = num(x, 0, 2, def) else d.settings[k] = x end
+				if typeof(x) == "number" then
+					d.settings[k] = num(x, 0, 2, def)
+				else
+					d.settings[k] = x
+				end
 			end
 		end
 	end
@@ -144,16 +166,16 @@ local function retry(what: string, fn)
 		local ok, res = pcall(fn)
 		if ok then return true, res end
 		log:Warn("%s failed (attempt %d): %s", what, attempt, tostring(res))
-		if string.find(tostring(res), "403") or string.find(tostring(res), "not allowed") or string.find(tostring(res), "API access") then
-			return false, res
-		end
+		if string.find(tostring(res), "403") or string.find(tostring(res), "not allowed") or string.find(tostring(res), "API access") then return false, res end
 		task.wait(delay)
 		delay = math.min(delay * 2, 8)
 	end
 	return false, "retries exhausted"
 end
 
-local function key(userId: number) return "u_" .. userId end
+local function key(userId: number)
+	return "u_" .. userId
+end
 
 function DataService.Init()
 	local ok, err = pcall(function()
@@ -171,9 +193,7 @@ function DataService.IsPersistent(): boolean
 end
 
 local function load(player: Player)
-	if not available then
-		return sanitize(nil), false
-	end
+	if not available then return sanitize(nil), false end
 	local data, locked = nil, false
 	for attempt = 1, 4 do
 		local ok, res = retry("load " .. player.UserId, function()
@@ -241,7 +261,9 @@ end
 
 function DataService.WaitFor(player: Player, timeout: number?)
 	local t0 = os.clock()
-	while not profiles[player] and player.Parent and os.clock() - t0 < (timeout or 30) do task.wait(0.1) end
+	while not profiles[player] and player.Parent and os.clock() - t0 < (timeout or 30) do
+		task.wait(0.1)
+	end
 	return profiles[player] and profiles[player].data
 end
 
@@ -260,7 +282,9 @@ function DataService.Update(player: Player, fn)
 end
 
 ----------------------------------------------------------------- project blobs (separate keys)
-local function projectKey(userId: number, slot: number) return "p_" .. userId .. "_" .. slot end
+local function projectKey(userId: number, slot: number)
+	return "p_" .. userId .. "_" .. slot
+end
 
 function DataService.SaveProject(player: Player, slot: number, blob)
 	local json = HttpService:JSONEncode(blob)
@@ -326,7 +350,9 @@ function DataService.Start()
 		DataService.ProfileLoaded:Fire(player, data)
 	end
 	Players.PlayerAdded:Connect(onJoin)
-	for _, p in ipairs(Players:GetPlayers()) do task.spawn(onJoin, p) end
+	for _, p in ipairs(Players:GetPlayers()) do
+		task.spawn(onJoin, p)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		local p = profiles[player]
 		if p then
@@ -337,14 +363,17 @@ function DataService.Start()
 	end)
 	game:BindToClose(function()
 		if RunService:IsStudio() and not available then return end
-		local threads = {}
 		for player in pairs(profiles) do
-			table.insert(threads, task.spawn(function() DataService.Save(player, true) end))
+			task.spawn(function()
+				DataService.Save(player, true)
+			end)
 		end
 		local t0 = os.clock()
 		while os.clock() - t0 < 20 do
 			local pending = false
-			for player, p in pairs(profiles) do if p.dirty then pending = true end end
+			for _, p in pairs(profiles) do
+				if p.dirty then pending = true end
+			end
 			if not pending then break end
 			task.wait(0.5)
 		end

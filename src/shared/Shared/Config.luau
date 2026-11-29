@@ -90,9 +90,7 @@ end
 function Config.RankFromXp(xp: number): (number, Rank)
 	local idx = 1
 	for i, r in ipairs(Config.Ranks) do
-		if xp >= r.xp then
-			idx = i
-		end
+		if xp >= r.xp then idx = i end
 	end
 	return idx, Config.Ranks[idx]
 end

@@ -36,11 +36,24 @@ function P.PublicState(player: Player)
 		skills[s.id] = { xp = xp, level = Config.SkillLevelFromXp(xp) }
 	end
 	return {
-		coins = d.coins, xp = d.xp, rank = rank.name, rankIndex = rankIdx,
-		nextRankXp = nextRank and nextRank.xp or nil, tier = P.TierOf(d), skills = skills,
-		missions = d.missions, achievements = d.achievements, inventory = d.inventory,
-		upgrades = d.upgrades, cosmetics = d.cosmetics, equipped = d.equipped, settings = d.settings,
-		projects = d.projects, tutorial = d.tutorial, stats = d.stats, passes = d.passes,
+		coins = d.coins,
+		xp = d.xp,
+		rank = rank.name,
+		rankIndex = rankIdx,
+		nextRankXp = nextRank and nextRank.xp or nil,
+		tier = P.TierOf(d),
+		skills = skills,
+		missions = d.missions,
+		achievements = d.achievements,
+		inventory = d.inventory,
+		upgrades = d.upgrades,
+		cosmetics = d.cosmetics,
+		equipped = d.equipped,
+		settings = d.settings,
+		projects = d.projects,
+		tutorial = d.tutorial,
+		stats = d.stats,
+		passes = d.passes,
 		persistent = player:GetAttribute("CVPersistent") == true,
 	}
 end
@@ -63,7 +76,10 @@ local function checkAchievements(player: Player, d)
 			if a.tierComplete then
 				earned = true
 				for _, m in ipairs(Missions.ForTier(a.tierComplete)) do
-					if not d.missions[m.id] then earned = false break end
+					if not d.missions[m.id] then
+						earned = false
+						break
+					end
 				end
 			end
 			if earned then
@@ -83,9 +99,7 @@ function P.Award(player: Player, reward, reason: string)
 	local beforeTier = P.TierOf(d)
 	d.coins = math.min(1e9, d.coins + math.max(0, reward.coins or 0))
 	d.xp = math.min(1e9, d.xp + math.max(0, reward.xp or 0))
-	if reward.skill then
-		d.skills[reward.skill] = (d.skills[reward.skill] or 0) + math.max(0, reward.skillXp or reward.xp or 0)
-	end
+	if reward.skill then d.skills[reward.skill] = (d.skills[reward.skill] or 0) + math.max(0, reward.skillXp or reward.xp or 0) end
 	Data.MarkDirty(player)
 	local afterRank, rank = Config.RankFromXp(d.xp)
 	if afterRank > beforeRank then
@@ -109,10 +123,14 @@ function P.Stat(player: Player, name: string, inc: number?)
 	d.stats[name] = (d.stats[name] or 0) + (inc or 1)
 	Data.MarkDirty(player)
 	local before = 0
-	for _ in pairs(d.achievements) do before += 1 end
+	for _ in pairs(d.achievements) do
+		before += 1
+	end
 	checkAchievements(player, d)
 	local after = 0
-	for _ in pairs(d.achievements) do after += 1 end
+	for _ in pairs(d.achievements) do
+		after += 1
+	end
 	if after ~= before then P.Sync(player) end
 end
 
@@ -130,43 +148,58 @@ function P.Start()
 		local m = Instance.new("IntValue")
 		m.Name = "Missions"
 		local n = 0
-		for _ in pairs(d.missions) do n += 1 end
+		for _ in pairs(d.missions) do
+			n += 1
+		end
 		m.Value = n
 		m.Parent = ls
 		ls.Parent = player
-		player:GetAttributeChangedSignal("CVRank"):Connect(function() r.Value = player:GetAttribute("CVRank") end)
+		player:GetAttributeChangedSignal("CVRank"):Connect(function()
+			r.Value = player:GetAttribute("CVRank")
+		end)
 		P.Sync(player)
 		if not player:GetAttribute("CVPersistent") then
 			P.Notify(player, "warn", "Progress is not being saved", "DataStores are unavailable on this server (Studio without API access?).")
 		end
 	end)
-	Net.Handle("Profile.Get", { rate = 2, handler = function(player) return P.PublicState(player) end })
-	Net.Handle("Settings.Set", { rate = 3, handler = function(player, payload)
-		local d = Data.Get(player)
-		if not d or typeof(payload) ~= "table" then return nil end
-		for k, def in pairs(d.settings) do
-			local v = payload[k]
-			if v ~= nil and typeof(v) == typeof(def) then
-				if typeof(v) == "number" then
-					if v == v then d.settings[k] = math.clamp(v, 0, 2) end
-				elseif typeof(v) == "string" then
-					if #v <= 20 then d.settings[k] = v end
-				else
-					d.settings[k] = v
+	Net.Handle("Profile.Get", {
+		rate = 2,
+		handler = function(player)
+			return P.PublicState(player)
+		end,
+	})
+	Net.Handle("Settings.Set", {
+		rate = 3,
+		handler = function(player, payload)
+			local d = Data.Get(player)
+			if not d or typeof(payload) ~= "table" then return nil end
+			for k, def in pairs(d.settings) do
+				local v = payload[k]
+				if v ~= nil and typeof(v) == typeof(def) then
+					if typeof(v) == "number" then
+						if v == v then d.settings[k] = math.clamp(v, 0, 2) end
+					elseif typeof(v) == "string" then
+						if #v <= 20 then d.settings[k] = v end
+					else
+						d.settings[k] = v
+					end
 				end
 			end
-		end
-		Data.MarkDirty(player)
-		return d.settings
-	end })
-	Net.Handle("Tutorial.Step", { rate = 2, handler = function(player, step)
-		local d = Data.Get(player)
-		if not d or typeof(step) ~= "number" then return nil end
-		d.tutorial.step = math.clamp(math.floor(step), 1, 100)
-		if step >= 99 then d.tutorial.done = true end
-		Data.MarkDirty(player)
-		return d.tutorial
-	end })
+			Data.MarkDirty(player)
+			return d.settings
+		end,
+	})
+	Net.Handle("Tutorial.Step", {
+		rate = 2,
+		handler = function(player, step)
+			local d = Data.Get(player)
+			if not d or typeof(step) ~= "number" then return nil end
+			d.tutorial.step = math.clamp(math.floor(step), 1, 100)
+			if step >= 99 then d.tutorial.done = true end
+			Data.MarkDirty(player)
+			return d.tutorial
+		end,
+	})
 end
 
 return P

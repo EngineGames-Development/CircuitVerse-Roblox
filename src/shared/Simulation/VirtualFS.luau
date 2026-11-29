@@ -19,7 +19,11 @@ function FS.new()
 	self:Mkdir("/etc")
 	self:Write("/etc/hostname", "volta-pi", false)
 	self:Write("/home/volta/README.txt", "Welcome to the Volta Pi!\nType 'help' for commands. Try: python blink.py\n", false)
-	self:Write("/home/volta/blink.py", "import gpio, time\n\ngpio.setup(17, gpio.OUT)\nfor i in range(10):\n    gpio.output(17, 1)\n    time.sleep(0.5)\n    gpio.output(17, 0)\n    time.sleep(0.5)\nprint(\"done\")\n", false)
+	self:Write(
+		"/home/volta/blink.py",
+		'import gpio, time\n\ngpio.setup(17, gpio.OUT)\nfor i in range(10):\n    gpio.output(17, 1)\n    time.sleep(0.5)\n    gpio.output(17, 0)\n    time.sleep(0.5)\nprint("done")\n',
+		false
+	)
 	return self
 end
 
@@ -62,7 +66,9 @@ function FS:Stats(): (number, number)
 			files += 1
 			bytes += #(n.data or "")
 		else
-			for _, c in pairs(n.children :: any) do walk(c) end
+			for _, c in pairs(n.children :: any) do
+				walk(c)
+			end
 		end
 	end
 	walk(self.root)
@@ -162,7 +168,9 @@ function FS:Serialize()
 			table.insert(out, { path, n.data })
 		else
 			if path ~= "" then table.insert(out, { path .. "/" }) end
-			for name, c in pairs(n.children :: any) do walk(c, path .. "/" .. name) end
+			for name, c in pairs(n.children :: any) do
+				walk(c, path .. "/" .. name)
+			end
 		end
 	end
 	walk(self.root, "")

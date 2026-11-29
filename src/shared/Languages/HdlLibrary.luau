@@ -163,7 +163,9 @@ function Lib.ResolveFor(src: string): string
 	local function add(name)
 		if need[name] or not Lib.Modules[name] then return end
 		need[name] = true
-		for _, d in ipairs(Lib.Deps[name] or {}) do add(d) end
+		for _, d in ipairs(Lib.Deps[name] or {}) do
+			add(d)
+		end
 		table.insert(order, name)
 	end
 	for word in string.gmatch(src, "[%a_][%w_]*") do
@@ -173,7 +175,9 @@ function Lib.ResolveFor(src: string): string
 		end
 	end
 	local parts = {}
-	for _, n in ipairs(order) do table.insert(parts, Lib.Modules[n]) end
+	for _, n in ipairs(order) do
+		table.insert(parts, Lib.Modules[n])
+	end
 	return table.concat(parts, "\n")
 end
 

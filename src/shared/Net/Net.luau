@@ -115,7 +115,9 @@ else
 		local function dispatch(topic, data)
 			local ls = listeners[topic]
 			if ls then
-				for _, fn in ipairs(ls) do task.spawn(fn, data) end
+				for _, fn in ipairs(ls) do
+					task.spawn(fn, data)
+				end
 			end
 		end
 		f.Push.OnClientEvent:Connect(dispatch)

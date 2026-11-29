@@ -15,9 +15,22 @@ AssetKit.FolderName = "CircuitVerseAssets"
 
 -- Every asset the kit build script produces.
 AssetKit.Names = {
-	"Resistor", "LED", "CapacitorElectrolytic", "ChipDIP14", "TactileButton", "Breadboard",
-	"VoltaUno", "VoltaPi", "VoltaFPGA", "SolderingIron", "SolderStation", "Multimeter",
-	"Oscilloscope", "PowerSupply", "LabStool", "CircuitVerseLogo",
+	"Resistor",
+	"LED",
+	"CapacitorElectrolytic",
+	"ChipDIP14",
+	"TactileButton",
+	"Breadboard",
+	"VoltaUno",
+	"VoltaPi",
+	"VoltaFPGA",
+	"SolderingIron",
+	"SolderStation",
+	"Multimeter",
+	"Oscilloscope",
+	"PowerSupply",
+	"LabStool",
+	"CircuitVerseLogo",
 }
 
 -- Breadboard components that use a kit mesh. Resistors stay procedural: their colour bands encode the
@@ -54,9 +67,7 @@ function AssetKit.Installed(): boolean
 end
 
 local function boundsOf(inst: Instance): (CFrame, Vector3)
-	if inst:IsA("Model") then
-		return inst:GetBoundingBox()
-	end
+	if inst:IsA("Model") then return inst:GetBoundingBox() end
 	local p = inst :: BasePart
 	return p.CFrame, p.Size
 end

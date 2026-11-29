@@ -9,7 +9,9 @@ local Solder = {}
 -- `polar` parts must be rotated correctly (rot = 0); `defects` pre-seed repair boards.
 Solder.Templates = {
 	led_practice = {
-		name = "LED Practice Board", w = 24, h = 16,
+		name = "LED Practice Board",
+		w = 24,
+		h = 16,
 		parts = {
 			{ id = "R1", type = "resistor", label = "220Ω", pins = { { 4, 6 }, { 10, 6 } } },
 			{ id = "D1", type = "led_red", label = "LED", polar = true, pins = { { 14, 6 }, { 16, 6 } } },
@@ -18,9 +20,17 @@ Solder.Templates = {
 		nets = { { "J1.1", "R1.1" }, { "R1.2", "D1.1" }, { "D1.2", "J1.2" } },
 	},
 	timer_kit = {
-		name = "555 Timer Kit", w = 24, h = 16,
+		name = "555 Timer Kit",
+		w = 24,
+		h = 16,
 		parts = {
-			{ id = "U1", type = "timer_555", label = "NE555", polar = true, pins = { { 8, 5 }, { 9, 5 }, { 10, 5 }, { 11, 5 }, { 11, 9 }, { 10, 9 }, { 9, 9 }, { 8, 9 } } },
+			{
+				id = "U1",
+				type = "timer_555",
+				label = "NE555",
+				polar = true,
+				pins = { { 8, 5 }, { 9, 5 }, { 10, 5 }, { 11, 5 }, { 11, 9 }, { 10, 9 }, { 9, 9 }, { 8, 9 } },
+			},
 			{ id = "R1", type = "resistor", label = "10k", pins = { { 14, 4 }, { 19, 4 } } },
 			{ id = "R2", type = "resistor", label = "47k", pins = { { 14, 7 }, { 19, 7 } } },
 			{ id = "C1", type = "capacitor_elec", label = "10µF", polar = true, pins = { { 15, 11 }, { 17, 11 } } },
@@ -31,9 +41,18 @@ Solder.Templates = {
 		nets = {},
 	},
 	repair_alarm = {
-		name = "Alarm Board (customer return)", w = 24, h = 16, prebuilt = true,
+		name = "Alarm Board (customer return)",
+		w = 24,
+		h = 16,
+		prebuilt = true,
 		parts = {
-			{ id = "U1", type = "timer_555", label = "NE555", polar = true, pins = { { 8, 5 }, { 9, 5 }, { 10, 5 }, { 11, 5 }, { 11, 9 }, { 10, 9 }, { 9, 9 }, { 8, 9 } } },
+			{
+				id = "U1",
+				type = "timer_555",
+				label = "NE555",
+				polar = true,
+				pins = { { 8, 5 }, { 9, 5 }, { 10, 5 }, { 11, 5 }, { 11, 9 }, { 10, 9 }, { 9, 9 }, { 8, 9 } },
+			},
 			{ id = "R1", type = "resistor", label = "1k", pins = { { 14, 4 }, { 19, 4 } } },
 			{ id = "Q1", type = "npn", label = "2N3904", pins = { { 4, 4 }, { 5, 4 }, { 6, 4 } } },
 			{ id = "BZ1", type = "buzzer", label = "BUZ", polar = true, pins = { { 15, 11 }, { 18, 11 } } },
@@ -61,10 +80,18 @@ function Solder.NewSession(templateId: string, assist: boolean?, pcbParts)
 	local s = {
 		template = templateId,
 		name = tpl and tpl.name or "Custom PCB",
-		w = tpl and tpl.w or 30, h = tpl and tpl.h or 20,
-		parts = {}, joints = {}, order = {},
-		tipTemp = 350, tipDirt = 0, assist = assist == true,
-		done = false, tested = false, quality = 0, log = {},
+		w = tpl and tpl.w or 30,
+		h = tpl and tpl.h or 20,
+		parts = {},
+		joints = {},
+		order = {},
+		tipTemp = 350,
+		tipDirt = 0,
+		assist = assist == true,
+		done = false,
+		tested = false,
+		quality = 0,
+		log = {},
 	}
 	for _, p in ipairs(parts) do
 		local placed = tpl and tpl.prebuilt or false
@@ -169,9 +196,7 @@ function Solder.Solder(s, jointId: string, heat: number, solder: number)
 	if j.state ~= "unfinished" then return false, "Joint already soldered. Desolder (wick) it first to rework" end
 	j.heat = heat
 	j.solder = math.clamp(solder, 0, Solder.Params.maxFeed)
-	if j.solder <= 0 then
-		return false, "No solder was fed. Hold the iron and press the feed key"
-	end
+	if j.solder <= 0 then return false, "No solder was fed. Hold the iron and press the feed key" end
 	local q, defect = Solder.Evaluate(heat, j.solder, s.tipTemp, s.tipDirt, s.assist)
 	j.quality, j.defect = q, defect
 	j.inspected = false
@@ -228,7 +253,9 @@ function Solder.Inspect(s)
 	for _, j in pairs(s.joints) do
 		if j.solder > 0 then
 			j.inspected = true
-			if j.defect then found += 1 end
+			if j.defect then
+				found += 1
+			end
 			setJointState(j)
 		end
 	end

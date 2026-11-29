@@ -37,9 +37,7 @@ local function gaussSolve(A: { number }, z: { number }, n: number): ({ number }?
 				piv, best = r, v
 			end
 		end
-		if best < 1e-18 then
-			return nil, false
-		end
+		if best < 1e-18 then return nil, false end
 		if piv ~= col then
 			local ro, rp = (col - 1) * n, (piv - 1) * n
 			for c = col, n do
@@ -80,8 +78,12 @@ Ctx.__index = Ctx
 
 function Ctx:G(a: number, b: number, g: number)
 	local n, A = self.n, self.A
-	if a > 0 then A[(a - 1) * n + a] += g end
-	if b > 0 then A[(b - 1) * n + b] += g end
+	if a > 0 then
+		A[(a - 1) * n + a] += g
+	end
+	if b > 0 then
+		A[(b - 1) * n + b] += g
+	end
 	if a > 0 and b > 0 then
 		A[(a - 1) * n + b] -= g
 		A[(b - 1) * n + a] -= g
@@ -90,20 +92,32 @@ end
 
 -- current i flows from a to b THROUGH the element (leaves node a, enters node b)
 function Ctx:I(a: number, b: number, i: number)
-	if a > 0 then self.z[a] -= i end
-	if b > 0 then self.z[b] += i end
+	if a > 0 then
+		self.z[a] -= i
+	end
+	if b > 0 then
+		self.z[b] += i
+	end
 end
 
 -- current gm*(V(cp)-V(cn)) flows from op to on through the element
 function Ctx:VCCS(op: number, on: number, cp: number, cn: number, gm: number)
 	local n, A = self.n, self.A
 	if op > 0 then
-		if cp > 0 then A[(op - 1) * n + cp] += gm end
-		if cn > 0 then A[(op - 1) * n + cn] -= gm end
+		if cp > 0 then
+			A[(op - 1) * n + cp] += gm
+		end
+		if cn > 0 then
+			A[(op - 1) * n + cn] -= gm
+		end
 	end
 	if on > 0 then
-		if cp > 0 then A[(on - 1) * n + cp] -= gm end
-		if cn > 0 then A[(on - 1) * n + cn] += gm end
+		if cp > 0 then
+			A[(on - 1) * n + cp] -= gm
+		end
+		if cn > 0 then
+			A[(on - 1) * n + cn] += gm
+		end
 	end
 end
 
@@ -138,9 +152,13 @@ local function diodeState(dev, ctx, a, k, vf, rs)
 	return vak > vf + 1e-6
 end
 
-local function makeDiode(node, a, k, vf, rs, extra)
+local function makeDiode(_node, a, k, vf, rs, extra)
 	local d = { on = false, a = a, k = k, vf = vf, rs = rs, i = 0 }
-	if extra then for key, v in pairs(extra) do d[key] = v end end
+	if extra then
+		for key, v in pairs(extra) do
+			d[key] = v
+		end
+	end
 	return d
 end
 
@@ -194,7 +212,10 @@ Builders.resistor = function(c, P, persist)
 	local a, b = P("1"), P("2")
 	local dev = {}
 	function dev.stamp(_, ctx)
-		if persist.failed then ctx:G(a, b, OFF_G) return end
+		if persist.failed then
+			ctx:G(a, b, OFF_G)
+			return
+		end
 		ctx:G(a, b, 1 / c.props.resistance)
 	end
 	function dev.commit(_, ctx)
@@ -237,7 +258,10 @@ Builders.capacitor = function(c, P, persist)
 	persist.vprev = persist.vprev or 0
 	local dev = {}
 	function dev.stamp(_, ctx)
-		if persist.failed then ctx:G(a, b, OFF_G) return end
+		if persist.failed then
+			ctx:G(a, b, OFF_G)
+			return
+		end
 		local g = c.props.capacitance / ctx.dt
 		ctx:G(a, b, g)
 		ctx:I(a, b, -g * persist.vprev)
@@ -292,9 +316,7 @@ Builders.fuse = function(c, P, persist)
 		local i = persist.failed and 0 or v * 20
 		if not persist.failed and math.abs(i) > c.props.rating then
 			persist.over = (persist.over or 0) + ctx.dt
-			if persist.over > 0.05 then
-				persist.failed = "blown (" .. string.format("%.2f", math.abs(i)) .. " A > " .. c.props.rating .. " A)"
-			end
+			if persist.over > 0.05 then persist.failed = "blown (" .. string.format("%.2f", math.abs(i)) .. " A > " .. c.props.rating .. " A)" end
 		else
 			persist.over = 0
 		end
@@ -342,11 +364,8 @@ local function addDiodeDevice(c, P, persist, aPin, kPin, vf, rs, isLed, zener)
 			persist.over = 0
 		end
 		local level = 0
-		if isLed and not persist.failed and i > 0 then
-			level = math.clamp(i / 0.015, 0, 1.4)
-		end
-		dev.state = { v = v, i = i, p = v * i, on = (d.on or d.zon) == true, level = level, failed = persist.failed,
-			reverse = isLed and v < -0.5 }
+		if isLed and not persist.failed and i > 0 then level = math.clamp(i / 0.015, 0, 1.4) end
+		dev.state = { v = v, i = i, p = v * i, on = (d.on or d.zon) == true, level = level, failed = persist.failed, reverse = isLed and v < -0.5 }
 	end
 	return dev
 end
@@ -390,12 +409,8 @@ local function multiLed(c, P, persist, channels, kNode)
 		for _, d in ipairs(diodes) do
 			local i = diodeCurrent(ctx, d)
 			total += math.max(i, 0)
-			if not persist.failedCh[d.name] and i > (c.props.burnCurrent or 0.06) then
-				persist.failedCh[d.name] = "burnt out"
-			end
-			if persist.failedCh[d.name] then
-				failedText = "segment/channel " .. d.name .. " burnt out"
-			end
+			if not persist.failedCh[d.name] and i > (c.props.burnCurrent or 0.06) then persist.failedCh[d.name] = "burnt out" end
+			if persist.failedCh[d.name] then failedText = "segment/channel " .. d.name .. " burnt out" end
 			levels[d.name] = (not persist.failedCh[d.name] and i > 0) and math.clamp(i / 0.015, 0, 1.4) or 0
 		end
 		dev.state = { i = total, v = 0, p = 0, levels = levels, failed = failedText }
@@ -410,8 +425,14 @@ end
 Builders.sevenseg = function(c, P, persist)
 	local com, com2 = P("COM"), P("COM2")
 	local inner = multiLed(c, P, persist, {
-		{ "A", c.props.vf }, { "B", c.props.vf }, { "C", c.props.vf }, { "D", c.props.vf },
-		{ "E", c.props.vf }, { "F", c.props.vf }, { "G", c.props.vf }, { "DP", c.props.vf },
+		{ "A", c.props.vf },
+		{ "B", c.props.vf },
+		{ "C", c.props.vf },
+		{ "D", c.props.vf },
+		{ "E", c.props.vf },
+		{ "F", c.props.vf },
+		{ "G", c.props.vf },
+		{ "DP", c.props.vf },
 	}, com)
 	local baseStamp = inner.stamp
 	function inner.stamp(dev, ctx)
@@ -481,13 +502,21 @@ local function bjt(c, P, pol)
 		local vce = ctx:V(ca) - ctx:V(ce)
 		local ib = dev.mode == "off" and 0 or math.max(0, (vj - vbe) * gbe)
 		local ic = 0
-		if dev.mode == "active" then ic = gm * (vj - vbe) elseif dev.mode == "sat" then ic = (vce - vsat) / rsat end
+		if dev.mode == "active" then
+			ic = gm * (vj - vbe)
+		elseif dev.mode == "sat" then
+			ic = (vce - vsat) / rsat
+		end
 		dev.state = { v = vce * pol, i = ic, ib = ib, p = vce * ic, mode = dev.mode, on = dev.mode ~= "off" }
 	end
 	return dev
 end
-Builders.npn = function(c, P) return bjt(c, P, 1) end
-Builders.pnp = function(c, P) return bjt(c, P, -1) end
+Builders.npn = function(c, P)
+	return bjt(c, P, 1)
+end
+Builders.pnp = function(c, P)
+	return bjt(c, P, -1)
+end
 
 -- MOSFET switch model: off below threshold, otherwise a resistance that falls with overdrive.
 local function mosfet(c, P, pol)
@@ -512,13 +541,16 @@ local function mosfet(c, P, pol)
 	end
 	function dev.commit(_, ctx)
 		local vds = ctx:V(d) - ctx:V(s)
-		dev.state = { v = vds * pol, i = vds * dev.g * pol, p = vds * vds * dev.g, on = dev.g > 1e-4,
-			vgs = (ctx:V(g) - ctx:V(s)) * pol }
+		dev.state = { v = vds * pol, i = vds * dev.g * pol, p = vds * vds * dev.g, on = dev.g > 1e-4, vgs = (ctx:V(g) - ctx:V(s)) * pol }
 	end
 	return dev
 end
-Builders.nmos = function(c, P) return mosfet(c, P, 1) end
-Builders.pmos = function(c, P) return mosfet(c, P, -1) end
+Builders.nmos = function(c, P)
+	return mosfet(c, P, 1)
+end
+Builders.pmos = function(c, P)
+	return mosfet(c, P, -1)
+end
 
 Builders.regulator = function(c, P)
 	local vin, gnd, out = P("IN"), P("GND"), P("OUT")
@@ -559,9 +591,19 @@ Builders.regulator = function(c, P)
 		local vo = ctx:V(out) - ctx:V(gnd)
 		local vi = ctx:V(vin) - ctx:V(gnd)
 		local i = 0
-		if dev.mode == "reg" then i = G * (c.props.vout - vo) elseif dev.mode == "drop" then i = (vi - vo - c.props.dropout) / 0.5 end
-		dev.state = { v = vo, i = i, p = (vi - vo) * i, mode = dev.mode, hot = (vi - vo) * i > 1.5,
-			text = dev.mode == "drop" and "In dropout: input too low to regulate" or nil }
+		if dev.mode == "reg" then
+			i = G * (c.props.vout - vo)
+		elseif dev.mode == "drop" then
+			i = (vi - vo - c.props.dropout) / 0.5
+		end
+		dev.state = {
+			v = vo,
+			i = i,
+			p = (vi - vo) * i,
+			mode = dev.mode,
+			hot = (vi - vo) * i > 1.5,
+			text = dev.mode == "drop" and "In dropout: input too low to regulate" or nil,
+		}
 	end
 	return dev
 end
@@ -614,7 +656,9 @@ Builders.opamp2 = function(c, P)
 	local dev = {}
 	function dev.stamp(_, ctx)
 		ctx:G(vcc, gnd, 1 / 5000)
-		for _, s in ipairs(secs) do opampSection(ctx, s, c.props.gain) end
+		for _, s in ipairs(secs) do
+			opampSection(ctx, s, c.props.gain)
+		end
 	end
 	function dev.check(_, ctx)
 		local ch = false
@@ -624,20 +668,28 @@ Builders.opamp2 = function(c, P)
 		return ch
 	end
 	function dev.commit(_, ctx)
-		dev.state = { v = ctx:V(secs[1].out) - ctx:V(gnd), v2 = ctx:V(secs[2].out) - ctx:V(gnd), i = 0, p = 0,
-			on = secs[1].powered, text = not secs[1].powered and "Unpowered: connect VCC (pin 8) and GND (pin 4)" or nil }
+		dev.state = {
+			v = ctx:V(secs[1].out) - ctx:V(gnd),
+			v2 = ctx:V(secs[2].out) - ctx:V(gnd),
+			i = 0,
+			p = 0,
+			on = secs[1].powered,
+			text = not secs[1].powered and "Unpowered: connect VCC (pin 8) and GND (pin 4)" or nil,
+		}
 	end
 	return dev
 end
 
-Builders.comparator2 = function(c, P)
+Builders.comparator2 = function(_c, P)
 	local gnd, vcc = P("GND"), P("VCC")
 	local secs = {
 		{ inp = P("IN1+"), inn = P("IN1-"), out = P("OUT1"), low = false },
 		{ inp = P("IN2+"), inn = P("IN2-"), out = P("OUT2"), low = false },
 	}
 	local dev = {}
-	local function powered(ctx) return ctx:V(vcc) - ctx:V(gnd) > 2 end
+	local function powered(ctx)
+		return ctx:V(vcc) - ctx:V(gnd) > 2
+	end
 	function dev.stamp(_, ctx)
 		ctx:G(vcc, gnd, 1 / 10000)
 		for _, s in ipairs(secs) do
@@ -662,7 +714,7 @@ Builders.comparator2 = function(c, P)
 	return dev
 end
 
-Builders.timer555 = function(c, P, persist)
+Builders.timer555 = function(_c, P, persist)
 	local gnd, trig, out, rst, thr, dis, vcc = P("GND"), P("TRIG"), P("OUT"), P("RESET"), P("THR"), P("DIS"), P("VCC")
 	persist.q = persist.q or false
 	local dev = {}
@@ -701,20 +753,31 @@ Builders.timer555 = function(c, P, persist)
 		return changed
 	end
 	function dev.commit(_, ctx)
-		dev.state = { v = ctx:V(out) - ctx:V(gnd), i = 0, p = 0, on = persist.q,
-			text = not dev.powered and "Unpowered: pin 8 = VCC, pin 1 = GND" or nil }
+		dev.state = { v = ctx:V(out) - ctx:V(gnd), i = 0, p = 0, on = persist.q, text = not dev.powered and "Unpowered: pin 8 = VCC, pin 1 = GND" or nil }
 	end
 	return dev
 end
 
 -- Logic ICs (74HC family): CMOS inputs, push-pull outputs, edge-triggered flip-flops and a counter.
 local gateOps = {
-	AND = function(a, b) return a and b end,
-	OR = function(a, b) return a or b end,
-	XOR = function(a, b) return a ~= b end,
-	NAND = function(a, b) return not (a and b) end,
-	NOR = function(a, b) return not (a or b) end,
-	NOT = function(a) return not a end,
+	AND = function(a, b)
+		return a and b
+	end,
+	OR = function(a, b)
+		return a or b
+	end,
+	XOR = function(a, b)
+		return a ~= b
+	end,
+	NAND = function(a, b)
+		return not (a and b)
+	end,
+	NOR = function(a, b)
+		return not (a or b)
+	end,
+	NOT = function(a)
+		return not a
+	end,
 }
 Builders.logicic = function(c, P, persist)
 	local def = Registry.Get(c.type)
@@ -729,19 +792,27 @@ Builders.logicic = function(c, P, persist)
 	if def.gates then
 		for _, g in ipairs(def.gates) do
 			outPins[g.out] = true
-			for _, i in ipairs(g.ins) do inPins[i] = true end
+			for _, i in ipairs(g.ins) do
+				inPins[i] = true
+			end
 		end
 	end
 	if def.flops then
 		for _, f in ipairs(def.flops) do
 			outPins[f.q] = true
 			outPins[f.qn] = true
-			for _, k in ipairs({ f.d, f.clk, f.clr, f.pre }) do inPins[k] = true end
+			for _, k in ipairs({ f.d, f.clk, f.clr, f.pre }) do
+				inPins[k] = true
+			end
 		end
 	end
 	if def.counter then
-		for _, k in ipairs({ "QA", "QB", "QC", "QD", "RCO" }) do outPins[k] = true end
-		for _, k in ipairs({ "CLR", "CLK", "A", "B", "C", "D", "ENP", "LOAD", "ENT" }) do inPins[k] = true end
+		for _, k in ipairs({ "QA", "QB", "QC", "QD", "RCO" }) do
+			outPins[k] = true
+		end
+		for _, k in ipairs({ "CLR", "CLK", "A", "B", "C", "D", "ENP", "LOAD", "ENT" }) do
+			inPins[k] = true
+		end
 	end
 	local dev = {}
 	local function level(ctx, pin)
@@ -762,7 +833,11 @@ Builders.logicic = function(c, P, persist)
 		if def.flops then
 			for idx, f in ipairs(def.flops) do
 				local q = persist.ff[idx] or false
-				if not level(ctx, f.clr) then q = false elseif not level(ctx, f.pre) then q = true end
+				if not level(ctx, f.clr) then
+					q = false
+				elseif not level(ctx, f.pre) then
+					q = true
+				end
 				new[f.q] = q
 				new[f.qn] = not q
 				dev.pendingFF = dev.pendingFF or {}
@@ -788,9 +863,7 @@ Builders.logicic = function(c, P, persist)
 		if def.flops then
 			for idx, f in ipairs(def.flops) do
 				local clk = level(ctx, f.clk)
-				if clk and not persist.prevClk[idx] and level(ctx, f.clr) and level(ctx, f.pre) then
-					persist.ff[idx] = level(ctx, f.d)
-				end
+				if clk and not persist.prevClk[idx] and level(ctx, f.clr) and level(ctx, f.pre) then persist.ff[idx] = level(ctx, f.d) end
 				persist.prevClk[idx] = clk
 			end
 		end
@@ -799,10 +872,18 @@ Builders.logicic = function(c, P, persist)
 			if clk and not persist.prevClk.c and level(ctx, "CLR") then
 				if not level(ctx, "LOAD") then
 					local v = 0
-					if level(ctx, "A") then v += 1 end
-					if level(ctx, "B") then v += 2 end
-					if level(ctx, "C") then v += 4 end
-					if level(ctx, "D") then v += 8 end
+					if level(ctx, "A") then
+						v += 1
+					end
+					if level(ctx, "B") then
+						v += 2
+					end
+					if level(ctx, "C") then
+						v += 4
+					end
+					if level(ctx, "D") then
+						v += 8
+					end
 					persist.count = v
 				elseif level(ctx, "ENP") and level(ctx, "ENT") then
 					persist.count = (persist.count + 1) % 16
@@ -814,7 +895,9 @@ Builders.logicic = function(c, P, persist)
 	function dev.stamp(_, ctx)
 		ctx:G(vcc, gnd, 1 / 20000)
 		local vs = ctx:V(vcc) - ctx:V(gnd)
-		for pin in pairs(inPins) do ctx:G(P(pin), gnd, 1e-8) end
+		for pin in pairs(inPins) do
+			ctx:G(P(pin), gnd, 1e-8)
+		end
 		for pin in pairs(outPins) do
 			local o = outs[pin]
 			if o == nil or vs < 2 then
@@ -840,8 +923,16 @@ Builders.logicic = function(c, P, persist)
 	function dev.commit(_, ctx)
 		local vs = ctx:V(vcc) - ctx:V(gnd)
 		local floating = {}
-		dev.state = { v = vs, i = 0, p = 0, on = vs >= 2, outs = table.clone(outs), count = persist.count,
-			text = vs < 2 and "Unpowered: connect VCC and GND" or nil, floating = floating }
+		dev.state = {
+			v = vs,
+			i = 0,
+			p = 0,
+			on = vs >= 2,
+			outs = table.clone(outs),
+			count = persist.count,
+			text = vs < 2 and "Unpowered: connect VCC and GND" or nil,
+			floating = floating,
+		}
 	end
 	return dev
 end
@@ -868,7 +959,7 @@ Builders.spdt = function(c, P)
 		ctx:G(com, a, pos and OFF_G or 20)
 		ctx:G(com, b, pos and 20 or OFF_G)
 	end
-	function dev.commit(_, ctx)
+	function dev.commit(_, _ctx)
 		dev.state = { v = 0, i = 0, p = 0, on = c.props.position >= 0.5 }
 	end
 	return dev
@@ -907,8 +998,15 @@ Builders.load = function(c, P)
 		local v = ctx:V(a) - ctx:V(b)
 		local i = v / c.props.resistance
 		local active = math.abs(i) > c.props.threshold
-		dev.state = { v = v, i = i, p = v * i, on = active, level = active and math.clamp(math.abs(v) / 6, 0, 1.5) or 0,
-			kind = def.loadKind, dir = v >= 0 and 1 or -1 }
+		dev.state = {
+			v = v,
+			i = i,
+			p = v * i,
+			on = active,
+			level = active and math.clamp(math.abs(v) / 6, 0, 1.5) or 0,
+			kind = def.loadKind,
+			dir = v >= 0 and 1 or -1,
+		}
 	end
 	return dev
 end
@@ -922,8 +1020,13 @@ Builders.battery = function(c, P)
 	function dev.commit(_, ctx)
 		local vt = ctx:V(pos) - ctx:V(neg)
 		local i = (c.props.voltage - vt) / c.props.internalResistance -- current delivered
-		dev.state = { v = vt, i = i, p = vt * i, short = i > c.props.maxCurrent,
-			text = i > c.props.maxCurrent and string.format("Short circuit! Battery delivering %.2f A", i) or nil }
+		dev.state = {
+			v = vt,
+			i = i,
+			p = vt * i,
+			short = i > c.props.maxCurrent,
+			text = i > c.props.maxCurrent and string.format("Short circuit! Battery delivering %.2f A", i) or nil,
+		}
 	end
 	return dev
 end
@@ -932,8 +1035,12 @@ end
 Builders.ldr = function(c, P)
 	local a, b = P("1"), P("2")
 	local dev = {}
-	local function R() return 1e6 * (1e-3) ^ c.props.light end
-	function dev.stamp(_, ctx) ctx:G(a, b, 1 / R()) end
+	local function R()
+		return 1e6 * 1e-3 ^ c.props.light
+	end
+	function dev.stamp(_, ctx)
+		ctx:G(a, b, 1 / R())
+	end
 	function dev.commit(_, ctx)
 		local v = ctx:V(a) - ctx:V(b)
 		dev.state = { v = v, i = v / R(), p = 0, r = R() }
@@ -948,7 +1055,9 @@ Builders.thermistor = function(c, P)
 		local T = c.props.temperature + 273.15
 		return c.props.r25 * math.exp(c.props.beta * (1 / T - 1 / 298.15))
 	end
-	function dev.stamp(_, ctx) ctx:G(a, b, 1 / R()) end
+	function dev.stamp(_, ctx)
+		ctx:G(a, b, 1 / R())
+	end
 	function dev.commit(_, ctx)
 		local v = ctx:V(a) - ctx:V(b)
 		dev.state = { v = v, i = v / R(), p = 0, r = R() }
@@ -956,9 +1065,11 @@ Builders.thermistor = function(c, P)
 	return dev
 end
 
-local function poweredSensor(c, P, vccPin, gndPin, minV, drawOhms)
+local function poweredSensor(_c, P, vccPin, gndPin, minV, drawOhms)
 	local vcc, gnd = P(vccPin), P(gndPin)
-	return vcc, gnd, function(ctx) return ctx:V(vcc) - ctx:V(gnd) >= minV end, drawOhms
+	return vcc, gnd, function(ctx)
+		return ctx:V(vcc) - ctx:V(gnd) >= minV
+	end, drawOhms
 end
 
 Builders.tempsensor = function(c, P)
@@ -975,7 +1086,10 @@ Builders.tempsensor = function(c, P)
 	end
 	function dev.check(_, ctx)
 		local p = powered(ctx)
-		if p ~= dev.pw then dev.pw = p return true end
+		if p ~= dev.pw then
+			dev.pw = p
+			return true
+		end
 		return false
 	end
 	function dev.commit(_, ctx)
@@ -1004,7 +1118,10 @@ Builders.digitalsensor = function(c, P)
 	end
 	function dev.check(_, ctx)
 		local p = powered(ctx)
-		if p ~= dev.pw then dev.pw = p return true end
+		if p ~= dev.pw then
+			dev.pw = p
+			return true
+		end
 		return false
 	end
 	function dev.commit(_, ctx)
@@ -1027,7 +1144,10 @@ Builders.irdistance = function(c, P)
 	end
 	function dev.check(_, ctx)
 		local p = powered(ctx)
-		if p ~= dev.pw then dev.pw = p return true end
+		if p ~= dev.pw then
+			dev.pw = p
+			return true
+		end
 		return false
 	end
 	function dev.commit(_, ctx)
@@ -1039,7 +1159,7 @@ end
 -- Peripherals whose data path is a protocol (pulse timing, I2C) rather than a voltage.
 -- Electrically they are a supply load; the MCU runtime talks to them through Solver:FindPeripheral.
 local function supplyOnly(vccPin, gndPin, ohms, minV)
-	return function(c, P)
+	return function(_c, P)
 		local vcc, gnd = P(vccPin), P(gndPin)
 		local dev = { peripheral = true, vccNode = vcc, gndNode = gnd }
 		function dev.stamp(_, ctx)
@@ -1048,8 +1168,7 @@ local function supplyOnly(vccPin, gndPin, ohms, minV)
 		function dev.commit(_, ctx)
 			local v = ctx:V(vcc) - ctx:V(gnd)
 			dev.powered = v >= minV
-			dev.state = { v = v, i = v / ohms, p = v * v / ohms, on = dev.powered,
-				text = (not dev.powered) and "Unpowered: check VCC and GND" or nil }
+			dev.state = { v = v, i = v / ohms, p = v * v / ohms, on = dev.powered, text = (not dev.powered) and "Unpowered: check VCC and GND" or nil }
 		end
 		return dev
 	end
@@ -1065,21 +1184,25 @@ Builders.stepper = function(c, P, persist)
 	local baseStamp, baseCommit = base.stamp, base.commit
 	function base.stamp(dev, ctx)
 		baseStamp(dev, ctx)
-		for _, n in ipairs(ins) do ctx:G(n, base.gndNode, 1 / 5000) end
+		for _, n in ipairs(ins) do
+			ctx:G(n, base.gndNode, 1 / 5000)
+		end
 	end
 	function base.commit(dev, ctx)
 		baseCommit(dev, ctx)
 		-- read which coil is energised; full-step sequence 1->2->3->4
 		local active = 0
 		for idx, n in ipairs(ins) do
-			if ctx:V(n) - ctx:V(base.gndNode) > 2 then
-				active = (active == 0) and idx or -1
-			end
+			if ctx:V(n) - ctx:V(base.gndNode) > 2 then active = (active == 0) and idx or -1 end
 		end
 		if dev.powered and active > 0 and active ~= persist.phase then
 			if persist.phase > 0 then
 				local diff = (active - persist.phase) % 4
-				if diff == 1 then persist.steps += 1 elseif diff == 3 then persist.steps -= 1 end
+				if diff == 1 then
+					persist.steps += 1
+				elseif diff == 3 then
+					persist.steps -= 1
+				end
 			end
 			persist.phase = active
 		end
@@ -1090,7 +1213,7 @@ Builders.stepper = function(c, P, persist)
 end
 
 -- Microcontroller / SBC / FPGA board: GPIO drivers controlled by the attached runtime.
-Builders.mcu = function(c, P, persist, sim)
+Builders.mcu = function(c, P, _persist, sim)
 	local def = Registry.Get(c.type)
 	local logicV = def.mcu.logicV
 	local gnd = P("GND")
@@ -1127,8 +1250,15 @@ Builders.mcu = function(c, P, persist, sim)
 				local target = d.mode == "out" and (d.level and logicV or 0) or logicV * (d.duty or 0)
 				local i = (target - (ctx:V(P(name)) - ctx:V(gnd))) / 25
 				if math.abs(i) > 0.04 then
-					table.insert(warnings, string.format("%s is %s %.0f mA (max 40 mA). Add a resistor or a transistor driver.",
-						name, i > 0 and "sourcing" or "sinking", math.abs(i) * 1000))
+					table.insert(
+						warnings,
+						string.format(
+							"%s is %s %.0f mA (max 40 mA). Add a resistor or a transistor driver.",
+							name,
+							i > 0 and "sourcing" or "sinking",
+							math.abs(i) * 1000
+						)
+					)
 				end
 			end
 		end
@@ -1175,14 +1305,19 @@ function Solver:SetCircuit(circuit)
 	self.groundNet = groundNet
 	local oldX = self.x
 	self.x = table.create(n, 0)
-	for i = 1, math.min(#oldX, n) do self.x[i] = oldX[i] end
+	for i = 1, math.min(#oldX, n) do
+		self.x[i] = oldX[i]
+	end
 	local devices = {}
 	-- bench instruments
 	local bench = circuit.bench
 	local psuP, psuN = nodeOf[nets.netOf("PSU:+")], nodeOf[nets.netOf("PSU:-")]
 	local psu = { mode = "cv", id = "PSU" }
 	function psu.stamp(_, ctx)
-		if not bench.psuOn then ctx:G(psuP, psuN, OFF_G) return end
+		if not bench.psuOn then
+			ctx:G(psuP, psuN, OFF_G)
+			return
+		end
 		if psu.mode == "cv" then
 			ctx:Source(psuP, psuN, bench.psuVoltage, 0.01)
 		else
@@ -1199,17 +1334,24 @@ function Solver:SetCircuit(circuit)
 		else
 			if vt > bench.psuVoltage then new = "cv" end
 		end
-		if new ~= psu.mode then psu.mode = new return true end
+		if new ~= psu.mode then
+			psu.mode = new
+			return true
+		end
 		return false
 	end
 	function psu.commit(_, ctx)
 		local vt = ctx:V(psuP) - ctx:V(psuN)
 		local i = 0
-		if bench.psuOn then
-			i = psu.mode == "cv" and (bench.psuVoltage - vt) / 0.01 or bench.psuCurrentLimit
-		end
-		psu.state = { v = vt, i = i, p = vt * i, mode = psu.mode, on = bench.psuOn,
-			text = (bench.psuOn and psu.mode == "cc") and "PSU in current limit (CC). Is the output shorted?" or nil }
+		if bench.psuOn then i = psu.mode == "cv" and (bench.psuVoltage - vt) / 0.01 or bench.psuCurrentLimit end
+		psu.state = {
+			v = vt,
+			i = i,
+			p = vt * i,
+			mode = psu.mode,
+			on = bench.psuOn,
+			text = (bench.psuOn and psu.mode == "cc") and "PSU in current limit (CC). Is the output shorted?" or nil,
+		}
 	end
 	table.insert(devices, psu)
 	local genP, genN = nodeOf[nets.netOf("GEN:OUT")], nodeOf[nets.netOf("GEN:GND")]
@@ -1225,9 +1367,7 @@ function Solver:SetCircuit(circuit)
 		else
 			w = ph < 0.5 and 1 or -1
 		end
-		if bench.genWave == "square" then
-			return bench.genOffset + bench.genAmp * (w > 0 and 1 or 0)
-		end
+		if bench.genWave == "square" then return bench.genOffset + bench.genAmp * (w > 0 and 1 or 0) end
 		return bench.genOffset + bench.genAmp * 0.5 * w
 	end
 	function gen.stamp(_, ctx)
@@ -1266,7 +1406,9 @@ function Solver:SetCircuit(circuit)
 	end
 	self.devices = devices
 	self.byId = {}
-	for _, d in ipairs(devices) do self.byId[d.id] = d end
+	for _, d in ipairs(devices) do
+		self.byId[d.id] = d
+	end
 	self.dirty = true
 end
 
@@ -1284,12 +1426,14 @@ function Solver:Step(dt: number)
 		local A = table.create(n * n, 0)
 		local z = table.create(n, 0)
 		ctx.A, ctx.z = A, z
-		for i = 1, n do A[(i - 1) * n + i] = GMIN end
-		for _, d in ipairs(self.devices) do d:stamp(ctx) end
-		local x, ok = gaussSolve(A, z, n)
-		if not ok or not x then
-			break
+		for i = 1, n do
+			A[(i - 1) * n + i] = GMIN
 		end
+		for _, d in ipairs(self.devices) do
+			d:stamp(ctx)
+		end
+		local x, ok = gaussSolve(A, z, n)
+		if not ok or not x then break end
 		ctx.x = x
 		local changed = false
 		for _, d in ipairs(self.devices) do
@@ -1352,19 +1496,21 @@ function Solver:MeasureResistance(a: string, b: string): number?
 	probe.bench.genOn = false
 	for id, c in pairs(probe.comps) do
 		local def = Registry.Get(c.type)
-		if def.sim == "battery" or def.offboard then
-			Model.RemoveComponent(probe, id)
-		end
+		if def.sim == "battery" or def.offboard then Model.RemoveComponent(probe, id) end
 	end
 	local s = Solver.new()
 	-- carry failures over (a burnt resistor reads open)
-	for id, p in pairs(self.persist) do s.persist[id] = table.clone(p) end
+	for id, p in pairs(self.persist) do
+		s.persist[id] = table.clone(p)
+	end
 	s:SetCircuit(probe)
 	local na, nb = s:NodeOfPoint(a), s:NodeOfPoint(b)
 	if na == nil or nb == nil then return math.huge end
 	if na == nb then return 0 end
 	local meter = { id = "OHM" }
-	function meter.stamp(_, ctx) ctx:I(nb, na, 1e-3) end
+	function meter.stamp(_, ctx)
+		ctx:I(nb, na, 1e-3)
+	end
 	table.insert(s.devices, meter)
 	s:Step(1) -- dt = 1 s: capacitors look nearly open, inductors nearly short
 	local va = na == 0 and 0 or s.x[na]
@@ -1403,12 +1549,24 @@ function Solver:Diagnostics()
 			if st.reverse then table.insert(out, { level = "info", comp = d.id, text = name .. " is reverse-biased (flip it: long leg/anode toward +)" }) end
 			if def and def.sim == "led" and not st.failed and st.i > (d.comp.props.maxCurrent or 0.03) then
 				local vs = 5
-				table.insert(out, { level = "warn", comp = d.id, text = string.format(
-					"%s draws %.0f mA (max %.0f mA). Add a series resistor, e.g. (%.0f V − %.1f V) / 20 mA ≈ %.0f Ω",
-					name, st.i * 1000, d.comp.props.maxCurrent * 1000, vs, d.comp.props.vf, (vs - d.comp.props.vf) / 0.02) })
+				table.insert(out, {
+					level = "warn",
+					comp = d.id,
+					text = string.format(
+						"%s draws %.0f mA (max %.0f mA). Add a series resistor, e.g. (%.0f V − %.1f V) / 20 mA ≈ %.0f Ω",
+						name,
+						st.i * 1000,
+						d.comp.props.maxCurrent * 1000,
+						vs,
+						d.comp.props.vf,
+						(vs - d.comp.props.vf) / 0.02
+					),
+				})
 			end
 			if st.warnings then
-				for _, w in ipairs(st.warnings) do table.insert(out, { level = "warn", comp = d.id, text = w }) end
+				for _, w in ipairs(st.warnings) do
+					table.insert(out, { level = "warn", comp = d.id, text = w })
+				end
 			end
 		end
 	end

@@ -12,19 +12,60 @@ local Parser = {}
 Parser.__index = Parser
 
 local BASE_TYPES = {
-	int = "int", long = "int", short = "int", byte = "byte", char = "int", bool = "bool", boolean = "bool",
-	float = "float", double = "float", void = "void", String = "string", size_t = "uint",
-	uint8_t = "byte", uint16_t = "uint16", uint32_t = "uint", int8_t = "int8", int16_t = "int16", int32_t = "int",
-	unsigned = "uint", word = "uint16",
+	int = "int",
+	long = "int",
+	short = "int",
+	byte = "byte",
+	char = "int",
+	bool = "bool",
+	boolean = "bool",
+	float = "float",
+	double = "float",
+	void = "void",
+	String = "string",
+	size_t = "uint",
+	uint8_t = "byte",
+	uint16_t = "uint16",
+	uint32_t = "uint",
+	int8_t = "int8",
+	int16_t = "int16",
+	int32_t = "int",
+	unsigned = "uint",
+	word = "uint16",
 }
 local QUALIFIERS = { const = true, static = true, volatile = true, signed = true, unsigned = true, long = true, short = true }
 local FLOAT_NATIVES = {
-	sqrt = true, pow = true, sin = true, cos = true, tan = true, atan = true, atan2 = true, asin = true, acos = true,
-	log = true, log10 = true, exp = true, fabs = true, floor = true, ceil = true, round = true, float = true, radians = true, degrees = true,
+	sqrt = true,
+	pow = true,
+	sin = true,
+	cos = true,
+	tan = true,
+	atan = true,
+	atan2 = true,
+	asin = true,
+	acos = true,
+	log = true,
+	log10 = true,
+	exp = true,
+	fabs = true,
+	floor = true,
+	ceil = true,
+	round = true,
+	float = true,
+	radians = true,
+	degrees = true,
 }
 local FLOAT_MEMBERS = {
-	["imu.ax"] = true, ["imu.ay"] = true, ["imu.az"] = true, ["imu.gx"] = true, ["imu.gy"] = true, ["imu.gz"] = true,
-	["env.temperature"] = true, ["env.humidity"] = true, ["env.pressure"] = true, ["Serial.parseFloat"] = true,
+	["imu.ax"] = true,
+	["imu.ay"] = true,
+	["imu.az"] = true,
+	["imu.gx"] = true,
+	["imu.gy"] = true,
+	["imu.gz"] = true,
+	["env.temperature"] = true,
+	["env.humidity"] = true,
+	["env.pressure"] = true,
+	["Serial.parseFloat"] = true,
 }
 
 local function fail(line: number, msg: string): never
@@ -109,8 +150,12 @@ function Parser:lookup(name: string)
 	end
 	return nil
 end
-function Parser:pushScope() table.insert(self.scopes, {}) end
-function Parser:popScope() table.remove(self.scopes) end
+function Parser:pushScope()
+	table.insert(self.scopes, {})
+end
+function Parser:popScope()
+	table.remove(self.scopes)
+end
 
 -- Is the token at offset o the start of a type?
 function Parser:isTypeAt(o: number): boolean
@@ -159,12 +204,14 @@ function Parser:parseType()
 		end
 	end
 	if not base then
-		if sawUnsigned then base = "uint" else fail(line, "Expected a type") end
+		if sawUnsigned then
+			base = "uint"
+		else
+			fail(line, "Expected a type")
+		end
 	end
 	if sawUnsigned and base == "int" then base = "uint" end
-	if self:isOp("*") or self:isOp("&") then
-		fail(line, "Pointers and references are not supported in CLite (see PROGRAMMING_LANGUAGE.md)")
-	end
+	if self:isOp("*") or self:isOp("&") then fail(line, "Pointers and references are not supported in CLite (see PROGRAMMING_LANGUAGE.md)") end
 	return base, const
 end
 
@@ -176,7 +223,7 @@ function Parser:parseProgram()
 			self:parseStructDef()
 		elseif self:isTypeAt(0) then
 			local save = self.pos
-			local vtype, const = self:parseType()
+			local vtype, _const = self:parseType()
 			local nameTok = self:peek()
 			local name = self:ident()
 			if self:isOp("(") then
@@ -287,9 +334,7 @@ function Parser:parseDecl()
 				d.init = self:parseAssign()
 			end
 		end
-		if d.isArray and not d.size and not d.list and vtype ~= "string" then
-			fail(line, "Array '" .. name .. "' needs a size or an initialiser list")
-		end
+		if d.isArray and not d.size and not d.list and vtype ~= "string" then fail(line, "Array '" .. name .. "' needs a size or an initialiser list") end
 		self:declare(name, { float = vtype == "float", type = vtype, const = const })
 		table.insert(names, d)
 	until not self:accept(",")
@@ -420,10 +465,30 @@ end
 
 ----------------------------------------------------------------- expressions
 local BIN_LEVELS = {
-	{ "||" }, { "&&" }, { "|" }, { "^" }, { "&" }, { "==", "!=" }, { "<", ">", "<=", ">=" }, { "<<", ">>" }, { "+", "-" }, { "*", "/", "%" },
+	{ "||" },
+	{ "&&" },
+	{ "|" },
+	{ "^" },
+	{ "&" },
+	{ "==", "!=" },
+	{ "<", ">", "<=", ">=" },
+	{ "<<", ">>" },
+	{ "+", "-" },
+	{ "*", "/", "%" },
 }
-local ASSIGN_OPS = { ["="] = true, ["+="] = true, ["-="] = true, ["*="] = true, ["/="] = true, ["%="] = true,
-	["&="] = true, ["|="] = true, ["^="] = true, ["<<="] = true, [">>="] = true }
+local ASSIGN_OPS = {
+	["="] = true,
+	["+="] = true,
+	["-="] = true,
+	["*="] = true,
+	["/="] = true,
+	["%="] = true,
+	["&="] = true,
+	["|="] = true,
+	["^="] = true,
+	["<<="] = true,
+	[">>="] = true,
+}
 
 function Parser:parseExpr()
 	local e = self:parseAssign()
@@ -438,9 +503,7 @@ function Parser:parseAssign()
 	local lhs = self:parseTernary()
 	local t = self:peek()
 	if t.t == "op" and ASSIGN_OPS[t.v] then
-		if lhs.k ~= "Name" and lhs.k ~= "Index" and lhs.k ~= "Member" then
-			fail(t.line, "Left side of '" .. t.v .. "' is not assignable")
-		end
+		if lhs.k ~= "Name" and lhs.k ~= "Index" and lhs.k ~= "Member" then fail(t.line, "Left side of '" .. t.v .. "' is not assignable") end
 		if lhs.k == "Name" then
 			local info = self:lookup(lhs.name)
 			if info and info.const then fail(t.line, "Cannot assign to const '" .. lhs.name .. "'") end
@@ -472,7 +535,10 @@ function Parser:parseBinary(level: number)
 		if t.t ~= "op" then break end
 		local found = false
 		for _, op in ipairs(BIN_LEVELS[level]) do
-			if t.v == op then found = true break end
+			if t.v == op then
+				found = true
+				break
+			end
 		end
 		if not found then break end
 		self.pos += 1
@@ -481,8 +547,7 @@ function Parser:parseBinary(level: number)
 			lhs = { k = "Logical", op = t.v == "&&" and "and" or "or", a = lhs, b = rhs, line = t.line }
 		else
 			local isCmp = t.v == "==" or t.v == "!=" or t.v == "<" or t.v == ">" or t.v == "<=" or t.v == ">="
-			lhs = { k = "Binary", op = t.v, a = lhs, b = rhs, line = t.line,
-				float = (not isCmp) and (lhs.float or rhs.float) or false }
+			lhs = { k = "Binary", op = t.v, a = lhs, b = rhs, line = t.line, float = (not isCmp) and (lhs.float or rhs.float) or false }
 		end
 	end
 	return lhs
@@ -567,9 +632,7 @@ function Parser:parsePrimary()
 	elseif t.t == "id" then
 		if t.v == "true" then return { k = "Bool", v = true, line = t.line } end
 		if t.v == "false" then return { k = "Bool", v = false, line = t.line } end
-		if t.v == "String" and self:isOp("(") then
-			return { k = "Name", name = "String", line = t.line }
-		end
+		if t.v == "String" and self:isOp("(") then return { k = "Name", name = "String", line = t.line } end
 		local info = self:lookup(t.v)
 		return { k = "Name", name = t.v, line = t.line, float = info and info.float or false }
 	elseif t.t == "op" and t.v == "(" then

@@ -33,9 +33,51 @@ VL.Trunc = trunc
 
 ----------------------------------------------------------------- lexer
 local OPS = {
-	"<<<", ">>>", "===", "!==",
-	"<=", ">=", "==", "!=", "&&", "||", "<<", ">>", "~&", "~|", "~^", "^~", "**", "+:", "-:",
-	"+", "-", "*", "/", "%", "=", "<", ">", "!", "~", "&", "|", "^", "?", ":", ";", ",", ".", "(", ")", "[", "]", "{", "}", "@", "#",
+	"<<<",
+	">>>",
+	"===",
+	"!==",
+	"<=",
+	">=",
+	"==",
+	"!=",
+	"&&",
+	"||",
+	"<<",
+	">>",
+	"~&",
+	"~|",
+	"~^",
+	"^~",
+	"**",
+	"+:",
+	"-:",
+	"+",
+	"-",
+	"*",
+	"/",
+	"%",
+	"=",
+	"<",
+	">",
+	"!",
+	"~",
+	"&",
+	"|",
+	"^",
+	"?",
+	":",
+	";",
+	",",
+	".",
+	"(",
+	")",
+	"[",
+	"]",
+	"{",
+	"}",
+	"@",
+	"#",
 }
 
 local function tokenize(src: string)
@@ -44,7 +86,11 @@ local function tokenize(src: string)
 	local i, line, n = 1, 1, #src
 	local function push(t, v, extra)
 		local tok = { t = t, v = v, line = line }
-		if extra then for k, x in pairs(extra) do tok[k] = x end end
+		if extra then
+			for k, x in pairs(extra) do
+				tok[k] = x
+			end
+		end
 		table.insert(toks, tok)
 		if #toks > 10000 then fail(line, "Design has too many tokens") end
 	end
@@ -60,7 +106,9 @@ local function tokenize(src: string)
 		elseif string.sub(src, i, i + 1) == "/*" then
 			local e = string.find(src, "*/", i + 2, true)
 			if not e then fail(line, "Unterminated comment") end
-			for _ in string.gmatch(string.sub(src, i, e), "\n") do line += 1 end
+			for _ in string.gmatch(string.sub(src, i, e), "\n") do
+				line += 1
+			end
 			i = (e :: number) + 2
 		elseif ch == "`" then
 			-- `timescale / `define lines are ignored
@@ -105,7 +153,10 @@ local function tokenize(src: string)
 		else
 			local m = nil
 			for _, op in ipairs(OPS) do
-				if string.sub(src, i, i + #op - 1) == op then m = op break end
+				if string.sub(src, i, i + #op - 1) == op then
+					m = op
+					break
+				end
 			end
 			if not m then fail(line, "Unexpected character '" .. ch .. "'") end
 			push("op", m)
@@ -121,10 +172,25 @@ VL.Tokenize = tokenize
 local P = {}
 P.__index = P
 
-function P:peek(o) return self.toks[self.pos + (o or 0)] end
-function P:next() local t = self.toks[self.pos] self.pos += 1 return t end
-function P:is(v, o) local t = self:peek(o) return (t.t == "op" or t.t == "id") and t.v == v end
-function P:accept(v) if self:is(v) then self.pos += 1 return true end return false end
+function P:peek(o)
+	return self.toks[self.pos + (o or 0)]
+end
+function P:next()
+	local t = self.toks[self.pos]
+	self.pos += 1
+	return t
+end
+function P:is(v, o)
+	local t = self:peek(o)
+	return (t.t == "op" or t.t == "id") and t.v == v
+end
+function P:accept(v)
+	if self:is(v) then
+		self.pos += 1
+		return true
+	end
+	return false
+end
 function P:expect(v)
 	if self:is(v) then return self:next() end
 	local t = self:peek()
@@ -137,10 +203,33 @@ function P:ident()
 end
 
 local KEYWORDS = {
-	module = true, endmodule = true, input = true, output = true, inout = true, wire = true, reg = true, integer = true,
-	assign = true, always = true, initial = true, begin = true, ["end"] = true, ["if"] = true, ["else"] = true,
-	case = true, casez = true, casex = true, endcase = true, default = true, ["for"] = true, posedge = true, negedge = true,
-	["or"] = true, parameter = true, localparam = true, logic = true,
+	module = true,
+	endmodule = true,
+	input = true,
+	output = true,
+	inout = true,
+	wire = true,
+	reg = true,
+	integer = true,
+	assign = true,
+	always = true,
+	initial = true,
+	begin = true,
+	["end"] = true,
+	["if"] = true,
+	["else"] = true,
+	case = true,
+	casez = true,
+	casex = true,
+	endcase = true,
+	default = true,
+	["for"] = true,
+	posedge = true,
+	negedge = true,
+	["or"] = true,
+	parameter = true,
+	localparam = true,
+	logic = true,
 }
 
 function P:parseRange()
@@ -155,8 +244,7 @@ end
 
 function P:parseModule()
 	local line = self:expect("module").line
-	local m = { name = self:ident(), line = line, decls = {}, portOrder = {}, assigns = {}, always = {}, initials = {},
-		instances = {}, params = {} }
+	local m = { name = self:ident(), line = line, decls = {}, portOrder = {}, assigns = {}, always = {}, initials = {}, instances = {}, params = {} }
 	if self:accept("#") then
 		self:expect("(")
 		repeat
@@ -177,14 +265,16 @@ function P:parseModule()
 					if dir == "inout" then fail(t.line, "inout ports are not supported") end
 					kind = "wire"
 					range = nil
-					if self:accept("reg") or self:accept("logic") then kind = "reg" else self:accept("wire") end
+					if self:accept("reg") or self:accept("logic") then
+						kind = "reg"
+					else
+						self:accept("wire")
+					end
 					range = self:parseRange()
 				end
 				local name = self:ident()
 				table.insert(m.portOrder, name)
-				if dir then
-					table.insert(m.decls, { name = name, dir = dir, kind = kind, range = range, line = t.line })
-				end
+				if dir then table.insert(m.decls, { name = name, dir = dir, kind = kind, range = range, line = t.line }) end
 			until not self:accept(",")
 		end
 		self:expect(")")
@@ -206,12 +296,14 @@ function P:parseItem(m)
 		local dir = (first == "input" or first == "output") and first or nil
 		local kind = (first == "reg" or first == "integer" or first == "logic") and "reg" or "wire"
 		if dir then
-			if self:accept("reg") or self:accept("logic") then kind = "reg" else self:accept("wire") end
+			if self:accept("reg") or self:accept("logic") then
+				kind = "reg"
+			else
+				self:accept("wire")
+			end
 		end
 		local range = self:parseRange()
-		if first == "integer" then
-			range = { msb = { k = "num", v = 31, w = 32 }, lsb = { k = "num", v = 0, w = 32 } }
-		end
+		if first == "integer" then range = { msb = { k = "num", v = 31, w = 32 }, lsb = { k = "num", v = 0, w = 32 } } end
 		repeat
 			local name = self:ident()
 			local d = { name = name, dir = dir, kind = kind, range = range, line = line }
@@ -258,11 +350,17 @@ function P:parseItem(m)
 					blk.sens = {}
 					repeat
 						local edge = "any"
-						if self:accept("posedge") then edge = "pos" elseif self:accept("negedge") then edge = "neg" end
+						if self:accept("posedge") then
+							edge = "pos"
+						elseif self:accept("negedge") then
+							edge = "neg"
+						end
 						table.insert(blk.sens, { edge = edge, name = self:ident() })
 					until not (self:accept("or") or self:accept(","))
 					local anyEdge = false
-					for _, s in ipairs(blk.sens) do if s.edge ~= "any" then anyEdge = true end end
+					for _, s in ipairs(blk.sens) do
+						if s.edge ~= "any" then anyEdge = true end
+					end
 					blk.kind = anyEdge and "edge" or "comb"
 				end
 				self:expect(")")
@@ -320,7 +418,9 @@ function P:parseLhs()
 	local line = self:peek().line
 	if self:accept("{") then
 		local parts = {}
-		repeat table.insert(parts, self:parseLhs()) until not self:accept(",")
+		repeat
+			table.insert(parts, self:parseLhs())
+		until not self:accept(",")
 		self:expect("}")
 		return { k = "concat", parts = parts, line = line }
 	end
@@ -378,7 +478,9 @@ function P:parseStmt()
 				default = self:parseStmt()
 			else
 				local vals = {}
-				repeat table.insert(vals, self:parseExpr()) until not self:accept(",")
+				repeat
+					table.insert(vals, self:parseExpr())
+				until not self:accept(",")
 				self:expect(":")
 				table.insert(items, { vals = vals, stmt = self:parseStmt() })
 			end
@@ -443,8 +545,17 @@ function P:parseStmt()
 end
 
 local BIN = {
-	{ "||" }, { "&&" }, { "|" }, { "^", "~^", "^~" }, { "&" }, { "==", "!=", "===", "!==" }, { "<", ">", "<=", ">=" },
-	{ "<<", ">>", "<<<", ">>>" }, { "+", "-" }, { "*", "/", "%" }, { "**" },
+	{ "||" },
+	{ "&&" },
+	{ "|" },
+	{ "^", "~^", "^~" },
+	{ "&" },
+	{ "==", "!=", "===", "!==" },
+	{ "<", ">", "<=", ">=" },
+	{ "<<", ">>", "<<<", ">>>" },
+	{ "+", "-" },
+	{ "*", "/", "%" },
+	{ "**" },
 }
 function P:parseExpr()
 	local c = self:parseBin(1)
@@ -464,7 +575,12 @@ function P:parseBin(level)
 		local t = self:peek()
 		if t.t ~= "op" then break end
 		local hit = false
-		for _, op in ipairs(BIN[level]) do if op == t.v then hit = true break end end
+		for _, op in ipairs(BIN[level]) do
+			if op == t.v then
+				hit = true
+				break
+			end
+		end
 		if not hit then break end
 		self.pos += 1
 		a = { k = "bin", op = t.v, a = a, b = self:parseBin(level + 1), line = t.line }
@@ -473,7 +589,10 @@ function P:parseBin(level)
 end
 function P:parseUnary()
 	local t = self:peek()
-	if t.t == "op" and (t.v == "~" or t.v == "!" or t.v == "-" or t.v == "+" or t.v == "&" or t.v == "|" or t.v == "^" or t.v == "~&" or t.v == "~|" or t.v == "~^") then
+	if
+		t.t == "op"
+		and (t.v == "~" or t.v == "!" or t.v == "-" or t.v == "+" or t.v == "&" or t.v == "|" or t.v == "^" or t.v == "~&" or t.v == "~|" or t.v == "~^")
+	then
 		self.pos += 1
 		return { k = "un", op = t.v, e = self:parseUnary(), line = t.line }
 	end
@@ -492,13 +611,17 @@ function P:parsePrimary()
 		if self:accept("{") then
 			-- replication {n{x}}
 			local parts = {}
-			repeat table.insert(parts, self:parseExpr()) until not self:accept(",")
+			repeat
+				table.insert(parts, self:parseExpr())
+			until not self:accept(",")
 			self:expect("}")
 			self:expect("}")
 			return { k = "rep", n = first, parts = parts, line = t.line }
 		end
 		local parts = { first }
-		while self:accept(",") do table.insert(parts, self:parseExpr()) end
+		while self:accept(",") do
+			table.insert(parts, self:parseExpr())
+		end
 		self:expect("}")
 		return { k = "concat", parts = parts, line = t.line }
 	end
@@ -568,15 +691,33 @@ local function constEval(e, params, line)
 	if k == "bin" then
 		local a, b = constEval(e.a, params, line), constEval(e.b, params, line)
 		local op = e.op
-		if op == "+" then return a + b elseif op == "-" then return a - b elseif op == "*" then return a * b
-		elseif op == "/" then return b ~= 0 and a // b or 0 elseif op == "%" then return b ~= 0 and a % b or 0
-		elseif op == "**" then return a ^ b elseif op == "<<" then return bit32.lshift(a, b) elseif op == ">>" then return bit32.rshift(a, b)
-		elseif op == "==" then return a == b and 1 or 0 elseif op == "!=" then return a ~= b and 1 or 0
-		elseif op == "<" then return a < b and 1 or 0 elseif op == ">" then return a > b and 1 or 0 end
+		if op == "+" then
+			return a + b
+		elseif op == "-" then
+			return a - b
+		elseif op == "*" then
+			return a * b
+		elseif op == "/" then
+			return b ~= 0 and a // b or 0
+		elseif op == "%" then
+			return b ~= 0 and a % b or 0
+		elseif op == "**" then
+			return a ^ b
+		elseif op == "<<" then
+			return bit32.lshift(a, b)
+		elseif op == ">>" then
+			return bit32.rshift(a, b)
+		elseif op == "==" then
+			return a == b and 1 or 0
+		elseif op == "!=" then
+			return a ~= b and 1 or 0
+		elseif op == "<" then
+			return a < b and 1 or 0
+		elseif op == ">" then
+			return a > b and 1 or 0
+		end
 	end
-	if k == "tern" then
-		return constEval(e.c, params, line) ~= 0 and constEval(e.a, params, line) or constEval(e.b, params, line)
-	end
+	if k == "tern" then return constEval(e.c, params, line) ~= 0 and constEval(e.a, params, line) or constEval(e.b, params, line) end
 	fail(e.line or line, "Expression must be constant")
 end
 
@@ -588,7 +729,9 @@ local function rename(node, prefix, params, sigs)
 		if typeof(v) == "table" then
 			if #v > 0 then
 				local arr = {}
-				for i, x in ipairs(v) do arr[i] = rename(x, prefix, params, sigs) end
+				for i, x in ipairs(v) do
+					arr[i] = rename(x, prefix, params, sigs)
+				end
 				out[k] = arr
 			else
 				out[k] = rename(v, prefix, params, sigs)
@@ -611,8 +754,19 @@ function VL.Elaborate(parsed, topName: string?, maxInstances: number?)
 	local ok, res = pcall(function()
 		local top = topName or parsed.order[#parsed.order]
 		if not parsed.modules[top] then fail(1, "Top module '" .. tostring(top) .. "' not found") end
-		local d = setmetatable({ signals = {}, sigOrder = {}, assigns = {}, comb = {}, edge = {}, process = {}, initials = {},
-			top = top, ports = {}, instCount = 0, warnings = {} }, Design)
+		local d = setmetatable({
+			signals = {},
+			sigOrder = {},
+			assigns = {},
+			comb = {},
+			edge = {},
+			process = {},
+			initials = {},
+			top = top,
+			ports = {},
+			instCount = 0,
+			warnings = {},
+		}, Design)
 		local budget = maxInstances or 64
 		local function elab(modName, prefix, paramOverrides, depth, line)
 			if depth > 8 then fail(line, "Module hierarchy too deep (recursive instantiation?)") end
@@ -631,7 +785,9 @@ function VL.Elaborate(parsed, topName: string?, maxInstances: number?)
 				if decl.range then
 					local msb = constEval(decl.range.msb, params, decl.line)
 					lsb = constEval(decl.range.lsb, params, decl.line)
-					if msb < lsb then msb, lsb = lsb, msb end
+					if msb < lsb then
+						msb, lsb = lsb, msb
+					end
 					w = msb - lsb + 1
 				end
 				if w > MAXW then fail(decl.line, "Signal '" .. decl.name .. "' is " .. w .. " bits wide; max is 32") end
@@ -641,7 +797,9 @@ function VL.Elaborate(parsed, topName: string?, maxInstances: number?)
 				if existing then
 					-- "output reg q" declared again as "reg q"
 					if decl.kind == "reg" then sig.kind = "reg" end
-					if decl.range then sig.w, sig.lsb = w, lsb end
+					if decl.range then
+						sig.w, sig.lsb = w, lsb
+					end
 				end
 				if decl.dir then sig.dir = decl.dir end
 				if decl.memLo then
@@ -673,9 +831,13 @@ function VL.Elaborate(parsed, topName: string?, maxInstances: number?)
 						table.insert(b.sens, { edge = s.edge, name = prefix .. s.name })
 					end
 				end
-				if b.kind == "comb" then table.insert(d.comb, b)
-				elseif b.kind == "edge" then table.insert(d.edge, b)
-				else table.insert(d.process, b) end
+				if b.kind == "comb" then
+					table.insert(d.comb, b)
+				elseif b.kind == "edge" then
+					table.insert(d.edge, b)
+				else
+					table.insert(d.process, b)
+				end
 			end
 			for _, ini in ipairs(m.initials) do
 				table.insert(d.initials, { body = rename(ini.body, prefix, params, sigs), line = ini.line })
@@ -685,7 +847,9 @@ function VL.Elaborate(parsed, topName: string?, maxInstances: number?)
 				if not child then fail(inst.line, "Unknown module '" .. inst.module .. "'") end
 				local childPrefix = prefix .. inst.name .. "."
 				local ov = {}
-				for k, e in pairs(inst.params) do ov[k] = constEval(rename(e, prefix, params, sigs), {}, inst.line) end
+				for k, e in pairs(inst.params) do
+					ov[k] = constEval(rename(e, prefix, params, sigs), {}, inst.line)
+				end
 				elab(inst.module, childPrefix, ov, depth + 1, inst.line)
 				-- port connections become continuous assignments
 				local conns = {}
@@ -741,7 +905,9 @@ end
 
 local function lhsNames(lhs, out)
 	if lhs.k == "concat" then
-		for _, p in ipairs(lhs.parts) do lhsNames(p, out) end
+		for _, p in ipairs(lhs.parts) do
+			lhsNames(p, out)
+		end
 	else
 		out[lhs.name] = true
 	end
@@ -770,10 +936,12 @@ function Design:Check()
 					lhsNames(n.lhs, names)
 					for name in pairs(names) do
 						local sig = self.signals[name]
-						if sig.kind ~= "reg" then
-							fail(n.line, "'" .. name .. "' is assigned in an always block, so it must be declared 'reg'")
+						if sig.kind ~= "reg" then fail(n.line, "'" .. name .. "' is assigned in an always block, so it must be declared 'reg'") end
+						if b.kind == "edge" then
+							drivenByEdge[name] = true
+						elseif b.kind == "comb" then
+							drivenByComb[name] = true
 						end
-						if b.kind == "edge" then drivenByEdge[name] = true elseif b.kind == "comb" then drivenByComb[name] = true end
 					end
 				end
 			end)
@@ -781,12 +949,8 @@ function Design:Check()
 	end
 	for name in pairs(drivenByAssign) do
 		local sig = self.signals[name]
-		if sig.kind == "reg" and not sig.mem then
-			fail(0, "'" .. name .. "' is a reg but is driven by 'assign'. Declare it as a wire")
-		end
-		if drivenByEdge[name] or drivenByComb[name] then
-			fail(0, "'" .. name .. "' has multiple drivers (assign and always)")
-		end
+		if sig.kind == "reg" and not sig.mem then fail(0, "'" .. name .. "' is a reg but is driven by 'assign'. Declare it as a wire") end
+		if drivenByEdge[name] or drivenByComb[name] then fail(0, "'" .. name .. "' has multiple drivers (assign and always)") end
 	end
 	for _, p in ipairs(self.ports) do
 		if p.dir == "output" and not (drivenByAssign[p.name] or drivenByEdge[p.name] or drivenByComb[p.name]) then
@@ -797,13 +961,33 @@ function Design:Check()
 end
 
 -- Simulated "synthesis": resource and timing estimates from the elaborated RTL.
-local OP_COST = { ["+"] = 1, ["-"] = 1, ["*"] = 6, ["/"] = 12, ["%"] = 12, ["<"] = 1, [">"] = 1, ["<="] = 1, [">="] = 1,
-	["=="] = 0.5, ["!="] = 0.5, ["&"] = 0.25, ["|"] = 0.25, ["^"] = 0.25, ["<<"] = 1.5, [">>"] = 1.5 }
+local OP_COST = {
+	["+"] = 1,
+	["-"] = 1,
+	["*"] = 6,
+	["/"] = 12,
+	["%"] = 12,
+	["<"] = 1,
+	[">"] = 1,
+	["<="] = 1,
+	[">="] = 1,
+	["=="] = 0.5,
+	["!="] = 0.5,
+	["&"] = 0.25,
+	["|"] = 0.25,
+	["^"] = 0.25,
+	["<<"] = 1.5,
+	[">>"] = 1.5,
+}
 function Design:Synthesize()
 	local ff, luts, mux, memBits, depth = 0, 0, 0, 0, 0
 	for name in pairs(self.drivenByEdge) do
 		local s = self.signals[name]
-		if s.mem then memBits += #s.mem * s.w else ff += s.w end
+		if s.mem then
+			memBits += #s.mem * s.w
+		else
+			ff += s.w
+		end
 	end
 	local function cost(node)
 		local d = 0
@@ -819,14 +1003,26 @@ function Design:Synthesize()
 		end)
 		depth = math.max(depth, d)
 	end
-	for _, a in ipairs(self.assigns) do cost(a.rhs) end
-	for _, b in ipairs(self.comb) do cost(b.body) end
-	for _, b in ipairs(self.edge) do cost(b.body) end
+	for _, a in ipairs(self.assigns) do
+		cost(a.rhs)
+	end
+	for _, b in ipairs(self.comb) do
+		cost(b.body)
+	end
+	for _, b in ipairs(self.edge) do
+		cost(b.body)
+	end
 	luts = math.ceil(luts)
 	local delayNs = 1.2 + 0.45 * math.min(depth, 40)
 	return {
-		flipFlops = ff, luts = luts, muxes = mux, memoryBits = memBits, logicDepth = depth,
-		fmaxMHz = math.floor(1000 / delayNs), signals = #self.sigOrder, instances = self.instCount,
+		flipFlops = ff,
+		luts = luts,
+		muxes = mux,
+		memoryBits = memBits,
+		logicDepth = depth,
+		fmaxMHz = math.floor(1000 / delayNs),
+		signals = #self.sigOrder,
+		instances = self.instCount,
 		utilisation = math.min(100, math.floor((luts / 1280) * 1000) / 10), -- Volta FPGA-1: 1280 LUTs
 		note = "Estimated by CircuitVerse' simplified synthesis model. Not a real FPGA toolchain.",
 	}
@@ -848,18 +1044,28 @@ function Design:Netlist()
 	for _, a in ipairs(self.assigns) do
 		local names = {}
 		lhsNames(a.lhs, names)
-		for n in pairs(names) do table.insert(out, { signal = n, kind = "comb", from = deps(a.rhs) }) end
+		for n in pairs(names) do
+			table.insert(out, { signal = n, kind = "comb", from = deps(a.rhs) })
+		end
 	end
 	for _, b in ipairs(self.edge) do
 		local targets = {}
-		walk(b.body, function(n) if n.k == "nb" or n.k == "ba" then lhsNames(n.lhs, targets) end end)
+		walk(b.body, function(n)
+			if n.k == "nb" or n.k == "ba" then lhsNames(n.lhs, targets) end
+		end)
 		local clk = b.sens and b.sens[1] and b.sens[1].name or "?"
-		for n in pairs(targets) do table.insert(out, { signal = n, kind = "register", clock = clk, from = deps(b.body) }) end
+		for n in pairs(targets) do
+			table.insert(out, { signal = n, kind = "register", clock = clk, from = deps(b.body) })
+		end
 	end
 	for _, b in ipairs(self.comb) do
 		local targets = {}
-		walk(b.body, function(n) if n.k == "nb" or n.k == "ba" then lhsNames(n.lhs, targets) end end)
-		for n in pairs(targets) do table.insert(out, { signal = n, kind = "comb", from = deps(b.body) }) end
+		walk(b.body, function(n)
+			if n.k == "nb" or n.k == "ba" then lhsNames(n.lhs, targets) end
+		end)
+		for n in pairs(targets) do
+			table.insert(out, { signal = n, kind = "comb", from = deps(b.body) })
+		end
 	end
 	return out
 end
@@ -869,13 +1075,28 @@ local Sim = {}
 Sim.__index = Sim
 
 function VL.NewSim(design)
-	local self = setmetatable({ d = design, time = 0, nb = {}, display = {}, finished = false, procs = {},
-		evals = 0, maxEvalsPerStep = 200000, wave = {}, waveSignals = {}, waveLimit = 512 }, Sim)
+	local self = setmetatable({
+		d = design,
+		time = 0,
+		nb = {},
+		display = {},
+		finished = false,
+		procs = {},
+		evals = 0,
+		maxEvalsPerStep = 200000,
+		wave = {},
+		waveSignals = {},
+		waveLimit = 512,
+	}, Sim)
 	for _, name in ipairs(design.sigOrder) do
 		local s = design.signals[name]
 		s.value = 0
 		s.prev = 0
-		if s.mem then for i = 1, #s.mem do s.mem[i] = 0 end end
+		if s.mem then
+			for i = 1, #s.mem do
+				s.mem[i] = 0
+			end
+		end
 	end
 	-- initial blocks and `always #N` become cooperative processes
 	for _, ini in ipairs(design.initials) do
@@ -925,7 +1146,9 @@ function Sim:Eval(e, ctx: number?)
 	if k == "part" then
 		local s = rd(self, e.name)
 		local msb, lsb = self:Eval(e.msb), self:Eval(e.lsb)
-		if msb < lsb then msb, lsb = lsb, msb end
+		if msb < lsb then
+			msb, lsb = lsb, msb
+		end
 		local w = msb - lsb + 1
 		local off = lsb - s.lsb
 		if off < 0 or off + w > s.w then
@@ -983,12 +1206,17 @@ function Sim:Eval(e, ctx: number?)
 		local m = mask(w)
 		v = bit32.band(v, m)
 		local r
-		if op == "&" or op == "~&" then r = (v == m) and 1 or 0
-		elseif op == "|" or op == "~|" then r = (v ~= 0) and 1 or 0
+		if op == "&" or op == "~&" then
+			r = (v == m) and 1 or 0
+		elseif op == "|" or op == "~|" then
+			r = (v ~= 0) and 1 or 0
 		else
 			local c = 0
 			local x = v
-			while x ~= 0 do c += bit32.band(x, 1) x = bit32.rshift(x, 1) end
+			while x ~= 0 do
+				c += bit32.band(x, 1)
+				x = bit32.rshift(x, 1)
+			end
 			r = c % 2
 		end
 		if op == "~&" or op == "~|" or op == "~^" then r = 1 - r end
@@ -1044,7 +1272,9 @@ local function lhsWidth(sim, lhs): number
 		return math.abs(m - l) + 1
 	end
 	local w = 0
-	for _, p in ipairs(lhs.parts) do w += lhsWidth(sim, p) end
+	for _, p in ipairs(lhs.parts) do
+		w += lhsWidth(sim, p)
+	end
 	return w
 end
 
@@ -1070,23 +1300,19 @@ function Sim:Write(lhs, value: number, writes)
 			if i >= 1 and i <= #s.mem then table.insert(writes, { s = s, mem = i, v = trunc(value, s.w) }) end
 		else
 			local b = idx - s.lsb
-			if b >= 0 and b < s.w then
-				table.insert(writes, { s = s, bit = b, bw = 1, v = bit32.band(value, 1) })
-			end
+			if b >= 0 and b < s.w then table.insert(writes, { s = s, bit = b, bw = 1, v = bit32.band(value, 1) }) end
 		end
 	elseif lhs.k == "part" then
 		local m, l = self:Eval(lhs.msb), self:Eval(lhs.lsb)
-		if m < l then m, l = l, m end
-		local off, w = l - s.lsb, m - l + 1
-		if off >= 0 and off + w <= s.w then
-			table.insert(writes, { s = s, bit = off, bw = w, v = trunc(value, w) })
+		if m < l then
+			m, l = l, m
 		end
+		local off, w = l - s.lsb, m - l + 1
+		if off >= 0 and off + w <= s.w then table.insert(writes, { s = s, bit = off, bw = w, v = trunc(value, w) }) end
 	elseif lhs.k == "membit" then
 		local i = self:Eval(lhs.idx) - s.memLo + 1
 		local b = self:Eval(lhs.bit)
-		if s.mem and i >= 1 and i <= #s.mem and b >= 0 and b < s.w then
-			table.insert(writes, { s = s, mem = i, bit = b, bw = 1, v = bit32.band(value, 1) })
-		end
+		if s.mem and i >= 1 and i <= #s.mem and b >= 0 and b < s.w then table.insert(writes, { s = s, mem = i, bit = b, bw = 1, v = bit32.band(value, 1) }) end
 	end
 end
 
@@ -1117,9 +1343,13 @@ function Sim:Exec(st, nbQueue)
 		local writes = {}
 		self:Write(st.lhs, v, writes)
 		if k == "ba" then
-			for _, w in ipairs(writes) do applyWrite(w) end
+			for _, w in ipairs(writes) do
+				applyWrite(w)
+			end
 		else
-			for _, w in ipairs(writes) do table.insert(nbQueue, w) end
+			for _, w in ipairs(writes) do
+				table.insert(nbQueue, w)
+			end
 		end
 	elseif k == "if" then
 		if self:Eval(st.c) ~= 0 then
@@ -1139,7 +1369,9 @@ function Sim:Exec(st, nbQueue)
 	elseif k == "for" then
 		local writes = {}
 		self:Write(st.init.lhs, self:Eval(st.init.rhs), writes)
-		for _, w in ipairs(writes) do applyWrite(w) end
+		for _, w in ipairs(writes) do
+			applyWrite(w)
+		end
 		local guard = 0
 		while self:Eval(st.cond) ~= 0 do
 			guard += 1
@@ -1147,7 +1379,9 @@ function Sim:Exec(st, nbQueue)
 			if self:Exec(st.body, nbQueue) == "finish" then return "finish" end
 			local w2 = {}
 			self:Write(st.step.lhs, self:Eval(st.step.rhs), w2)
-			for _, w in ipairs(w2) do applyWrite(w) end
+			for _, w in ipairs(w2) do
+				applyWrite(w)
+			end
 		end
 	elseif k == "delay" then
 		local amt = self:Eval(st.amount)
@@ -1171,7 +1405,7 @@ function Sim:Display(st)
 	local fmt = args[1] and args[1].k == "str" and args[1].v or nil
 	local ai = fmt and 2 or 1
 	if fmt then
-		local s = string.gsub(fmt, "%%(%d*)([dbhxtsc%%])", function(width, c)
+		local s = string.gsub(fmt, "%%(%d*)([dbhxtsc%%])", function(_width, c)
 			if c == "%" then return "%" end
 			if c == "t" then return tostring(self.time) end
 			local e = args[ai]
@@ -1183,7 +1417,9 @@ function Sim:Display(st)
 			if c == "c" then return string.char(bit32.band(v, 255)) end
 			if c == "b" then
 				local bits = {}
-				for i = w - 1, 0, -1 do table.insert(bits, tostring(bit32.extract(v, i, 1))) end
+				for i = w - 1, 0, -1 do
+					table.insert(bits, tostring(bit32.extract(v, i, 1)))
+				end
 				return table.concat(bits)
 			end
 			return tostring(v)
@@ -1192,7 +1428,11 @@ function Sim:Display(st)
 	end
 	for i = ai, #args do
 		local e = args[i]
-		if e.k == "str" then table.insert(parts, e.v) else table.insert(parts, tostring((self:Eval(e)))) end
+		if e.k == "str" then
+			table.insert(parts, e.v)
+		else
+			table.insert(parts, tostring((self:Eval(e))))
+		end
 	end
 	table.insert(self.display, string.format("[t=%d] ", self.time) .. table.concat(parts, " "))
 	if #self.display > 200 then table.remove(self.display, 1) end
@@ -1210,23 +1450,33 @@ function Sim:Settle()
 				local v = self:Eval(a.rhs, lhsWidth(self, a.lhs))
 				local writes = {}
 				self:Write(a.lhs, v, writes)
-				for _, w in ipairs(writes) do if applyWrite(w) then changed = true end end
+				for _, w in ipairs(writes) do
+					if applyWrite(w) then changed = true end
+				end
 			end
 			for _, b in ipairs(d.comb) do
 				local snapshot = {}
-				for _, name in ipairs(d.sigOrder) do snapshot[name] = d.signals[name].value end
+				for _, name in ipairs(d.sigOrder) do
+					snapshot[name] = d.signals[name].value
+				end
 				local q = {}
 				self:Exec(b.body, q)
-				for _, w in ipairs(q) do applyWrite(w) end
+				for _, w in ipairs(q) do
+					applyWrite(w)
+				end
 				for _, name in ipairs(d.sigOrder) do
-					if d.signals[name].value ~= snapshot[name] then changed = true break end
+					if d.signals[name].value ~= snapshot[name] then
+						changed = true
+						break
+					end
 				end
 			end
-			if not changed then stable = true break end
+			if not changed then
+				stable = true
+				break
+			end
 		end
-		if not stable then
-			error({ line = 0, msg = "Combinational loop: signals never settle (feedback without a register?)", runtime = true }, 0)
-		end
+		if not stable then error({ line = 0, msg = "Combinational loop: signals never settle (feedback without a register?)", runtime = true }, 0) end
 		-- edge detection
 		local fired = {}
 		for _, b in ipairs(d.edge) do
@@ -1245,8 +1495,12 @@ function Sim:Settle()
 		end
 		if #fired == 0 then return end
 		local nbq = {}
-		for _, b in ipairs(fired) do self:Exec(b.body, nbq) end
-		for _, w in ipairs(nbq) do applyWrite(w) end
+		for _, b in ipairs(fired) do
+			self:Exec(b.body, nbq)
+		end
+		for _, w in ipairs(nbq) do
+			applyWrite(w)
+		end
 	end
 	error({ line = 0, msg = "Too many cascaded clock edges in one step", runtime = true }, 0)
 end
@@ -1285,7 +1539,9 @@ function Sim:Advance(units: number)
 							repeat
 								local q = {}
 								local r = self:Exec(p.body, q)
-								for _, w in ipairs(q) do applyWrite(w) end
+								for _, w in ipairs(q) do
+									applyWrite(w)
+								end
 								if r == "finish" then return end
 								if p.loop and not p.hadDelay then coroutine.yield(1) end
 							until not p.loop
@@ -1343,7 +1599,9 @@ end
 function Sim:Record()
 	if #self.waveSignals == 0 then return end
 	local row = { t = self.time }
-	for i, n in ipairs(self.waveSignals) do row[i] = self:Get(n) end
+	for i, n in ipairs(self.waveSignals) do
+		row[i] = self:Get(n)
+	end
 	table.insert(self.wave, row)
 	if #self.wave > self.waveLimit then table.remove(self.wave, 1) end
 end

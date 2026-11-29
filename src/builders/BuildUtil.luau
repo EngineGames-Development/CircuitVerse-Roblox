@@ -101,18 +101,51 @@ function U.Room(parent: Instance, name: string, cx: number, cz: number, w: numbe
 	opts = opts or {}
 	local m = U.Model(parent, name)
 	local H = opts.height or 18
-	U.Part(m, { Name = "Floor", Size = Vector3.new(w, 1, d), CF = CFrame.new(cx, -0.5, cz), Color = opts.floor or U.Palette.FloorLab, Material = Enum.Material.Concrete })
+	U.Part(m, {
+		Name = "Floor",
+		Size = Vector3.new(w, 1, d),
+		CF = CFrame.new(cx, -0.5, cz),
+		Color = opts.floor or U.Palette.FloorLab,
+		Material = Enum.Material.Concrete,
+	})
 	local function wall(side, len, cf)
 		local doorW = (opts.doors and opts.doors[side]) or 0
 		if doorW <= 0 then
-			U.Part(m, { Name = "Wall" .. side, Size = Vector3.new(len, H, 1), CF = cf * CFrame.new(0, H / 2, 0), Color = opts.wall or U.Palette.Wall, Material = Enum.Material.SmoothPlastic })
+			U.Part(m, {
+				Name = "Wall" .. side,
+				Size = Vector3.new(len, H, 1),
+				CF = cf * CFrame.new(0, H / 2, 0),
+				Color = opts.wall or U.Palette.Wall,
+				Material = Enum.Material.SmoothPlastic,
+			})
 		else
 			local seg = (len - doorW) / 2
-			U.Part(m, { Name = "Wall" .. side .. "A", Size = Vector3.new(seg, H, 1), CF = cf * CFrame.new(-(doorW / 2 + seg / 2), H / 2, 0), Color = opts.wall or U.Palette.Wall })
-			U.Part(m, { Name = "Wall" .. side .. "B", Size = Vector3.new(seg, H, 1), CF = cf * CFrame.new(doorW / 2 + seg / 2, H / 2, 0), Color = opts.wall or U.Palette.Wall })
-			U.Part(m, { Name = "Lintel" .. side, Size = Vector3.new(doorW, H - 12, 1), CF = cf * CFrame.new(0, 12 + (H - 12) / 2, 0), Color = opts.wall or U.Palette.Wall })
+			U.Part(m, {
+				Name = "Wall" .. side .. "A",
+				Size = Vector3.new(seg, H, 1),
+				CF = cf * CFrame.new(-(doorW / 2 + seg / 2), H / 2, 0),
+				Color = opts.wall or U.Palette.Wall,
+			})
+			U.Part(m, {
+				Name = "Wall" .. side .. "B",
+				Size = Vector3.new(seg, H, 1),
+				CF = cf * CFrame.new(doorW / 2 + seg / 2, H / 2, 0),
+				Color = opts.wall or U.Palette.Wall,
+			})
+			U.Part(m, {
+				Name = "Lintel" .. side,
+				Size = Vector3.new(doorW, H - 12, 1),
+				CF = cf * CFrame.new(0, 12 + (H - 12) / 2, 0),
+				Color = opts.wall or U.Palette.Wall,
+			})
 			-- accent door frame
-			U.Part(m, { Name = "Frame" .. side, Size = Vector3.new(doorW + 1, 0.6, 1.4), CF = cf * CFrame.new(0, 12.3, 0), Color = opts.accent or U.Palette.Accent, Material = Enum.Material.Neon })
+			U.Part(m, {
+				Name = "Frame" .. side,
+				Size = Vector3.new(doorW + 1, 0.6, 1.4),
+				CF = cf * CFrame.new(0, 12.3, 0),
+				Color = opts.accent or U.Palette.Accent,
+				Material = Enum.Material.Neon,
+			})
 		end
 		-- skirting trim
 		U.Part(m, { Name = "Trim" .. side, Size = Vector3.new(len, 0.8, 1.2), CF = cf * CFrame.new(0, 0.4, 0), Color = U.Palette.Trim, CanCollide = false })
@@ -122,12 +155,25 @@ function U.Room(parent: Instance, name: string, cx: number, cz: number, w: numbe
 	wall("W", d, CFrame.new(cx - w / 2, 0, cz) * CFrame.Angles(0, math.pi / 2, 0))
 	wall("E", d, CFrame.new(cx + w / 2, 0, cz) * CFrame.Angles(0, math.pi / 2, 0))
 	if not opts.noCeiling then
-		U.Part(m, { Name = "Ceiling", Size = Vector3.new(w, 1, d), CF = CFrame.new(cx, H + 0.5, cz), Color = Color3.fromRGB(30, 31, 38), Material = Enum.Material.SmoothPlastic })
+		U.Part(m, {
+			Name = "Ceiling",
+			Size = Vector3.new(w, 1, d),
+			CF = CFrame.new(cx, H + 0.5, cz),
+			Color = Color3.fromRGB(30, 31, 38),
+			Material = Enum.Material.SmoothPlastic,
+		})
 		-- light strips (one light source per strip keeps the light count low)
 		local strips = math.max(1, math.floor(w / 24))
 		for i = 1, strips do
 			local x = cx - w / 2 + (i - 0.5) * (w / strips)
-			local strip = U.Part(m, { Name = "LightStrip", Size = Vector3.new(1.2, 0.3, d * 0.7), CF = CFrame.new(x, H - 0.1, cz), Color = Color3.fromRGB(240, 244, 255), Material = Enum.Material.Neon, CanCollide = false })
+			local strip = U.Part(m, {
+				Name = "LightStrip",
+				Size = Vector3.new(1.2, 0.3, d * 0.7),
+				CF = CFrame.new(x, H - 0.1, cz),
+				Color = Color3.fromRGB(240, 244, 255),
+				Material = Enum.Material.Neon,
+				CanCollide = false,
+			})
 			local light = Instance.new("SurfaceLight")
 			light.Face = Enum.NormalId.Bottom
 			light.Range = 26

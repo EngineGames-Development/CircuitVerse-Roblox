@@ -10,7 +10,12 @@
 local M = {}
 
 M.GamePasses = {
-	{ key = "premium_workshop", id = 0, name = "Premium Workshop", desc = "A larger personal workshop with extra decoration space and a second sandbox bench." },
+	{
+		key = "premium_workshop",
+		id = 0,
+		name = "Premium Workshop",
+		desc = "A larger personal workshop with extra decoration space and a second sandbox bench.",
+	},
 	{ key = "extra_slots", id = 0, name = "Extra Project Slots", desc = "Project storage grows from 6 to 24 slots." },
 	{ key = "vip_lounge", id = 0, name = "VIP Engineering Lounge", desc = "Access to the rooftop lounge and its cosmetic props." },
 	{ key = "workshop_themes", id = 0, name = "Custom Workshop Themes", desc = "Walnut, Cleanroom and Retro workshop themes." },
@@ -23,24 +28,36 @@ M.Products = {
 	{ key = "coins_small", id = 0, name = "Coin Pouch", coins = 500, desc = "500 coins." },
 	{ key = "coins_medium", id = 0, name = "Coin Crate", coins = 1500, desc = "1,500 coins." },
 	{ key = "coins_large", id = 0, name = "Coin Vault", coins = 4000, desc = "4,000 coins." },
-	{ key = "cosmetic_pack", id = 0, name = "Workshop Cosmetic Pack", cosmetics = { "cos:plant", "cos:poster_ohm", "cos:neon_sign" }, desc = "Three decorations." },
+	{
+		key = "cosmetic_pack",
+		id = 0,
+		name = "Workshop Cosmetic Pack",
+		cosmetics = { "cos:plant", "cos:poster_ohm", "cos:neon_sign" },
+		desc = "Three decorations.",
+	},
 	{ key = "limited_pack", id = 0, name = "Founders Cosmetic Pack", cosmetics = { "cos:iron_gold", "cos:wire_neon" }, desc = "Gold iron + neon wires." },
 	{ key = "event_pack", id = 0, name = "Event Cosmetic Pack", cosmetics = { "cos:trophy" }, desc = "Seasonal trophy shelf." },
 }
 
 function M.PassByKey(key: string)
-	for _, p in ipairs(M.GamePasses) do if p.key == key then return p end end
+	for _, p in ipairs(M.GamePasses) do
+		if p.key == key then return p end
+	end
 	return nil
 end
 
 function M.ProductById(id: number)
 	if id == 0 then return nil end
-	for _, p in ipairs(M.Products) do if p.id == id then return p end end
+	for _, p in ipairs(M.Products) do
+		if p.id == id then return p end
+	end
 	return nil
 end
 
 function M.ProductByKey(key: string)
-	for _, p in ipairs(M.Products) do if p.key == key then return p end end
+	for _, p in ipairs(M.Products) do
+		if p.key == key then return p end
+	end
 	return nil
 end
 

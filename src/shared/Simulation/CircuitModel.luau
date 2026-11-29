@@ -58,9 +58,7 @@ end
 
 function Model.ParseHole(key: string): (number?, number?)
 	local x, y = string.match(key, "^(%d+),(%d+)$")
-	if not x then
-		return nil, nil
-	end
+	if not x then return nil, nil end
 	return tonumber(x), tonumber(y)
 end
 
@@ -74,9 +72,7 @@ function Model.StripOf(x: number, y: number): string
 	if y == 1 then return "rail:TP" end
 	if y == 12 then return "rail:BP" end
 	if y == 13 then return "rail:BN" end
-	if y >= 2 and y <= 6 then
-		return "col:" .. x .. ":top"
-	end
+	if y >= 2 and y <= 6 then return "col:" .. x .. ":top" end
 	return "col:" .. x .. ":bot"
 end
 
@@ -87,9 +83,7 @@ end
 function Model.DescribePoint(key: string, circuit: Circuit?): string
 	local x, y = Model.ParseHole(key)
 	if x and y then
-		if y <= 1 or y >= 12 then
-			return ((y == 1 or y == 12) and "+ rail " or "− rail ") .. ((y <= 1) and "(top) " or "(bottom) ") .. x
-		end
+		if y <= 1 or y >= 12 then return ((y == 1 or y == 12) and "+ rail " or "− rail ") .. ((y <= 1) and "(top) " or "(bottom) ") .. x end
 		return string.upper(Model.RowName(y)) .. x
 	end
 	local cid, pin = string.match(key, "^(.-):(.+)$")
@@ -113,9 +107,7 @@ Model.Rotate = rotate
 function Model.PinPoints(comp: Comp)
 	local def = Registry.Get(comp.type)
 	local out = {}
-	if not def then
-		return out
-	end
+	if not def then return out end
 	if def.offboard then
 		for _, p in ipairs(def.pins) do
 			table.insert(out, { pin = p.name, key = comp.id .. ":" .. p.name })
@@ -134,9 +126,7 @@ function Model.IsValidPoint(circuit: Circuit, key: string): boolean
 	if typeof(key) ~= "string" or #key > 40 then return false end
 	if benchSet[key] then return true end
 	local x, y = Model.ParseHole(key)
-	if x and y then
-		return Model.InBounds(x, y)
-	end
+	if x and y then return Model.InBounds(x, y) end
 	local cid, pin = string.match(key, "^(.-):(.+)$")
 	if not cid then return false end
 	local comp = circuit.comps[cid]
@@ -152,9 +142,7 @@ function Model.Occupancy(circuit: Circuit, ignoreComp: string?, ignoreWire: stri
 	for id, c in pairs(circuit.comps) do
 		if id ~= ignoreComp then
 			for _, pp in ipairs(Model.PinPoints(c)) do
-				if pp.x then
-					occ[pp.key] = { kind = "pin", id = id, pin = pp.pin }
-				end
+				if pp.x then occ[pp.key] = { kind = "pin", id = id, pin = pp.pin } end
 			end
 		end
 	end
@@ -181,25 +169,15 @@ function Model.ValidatePlacement(circuit: Circuit, typeId: string, x: number, y:
 	if not def then return false, "Unknown component" end
 	if def.offboard then
 		for _, c in pairs(circuit.comps) do
-			if c.id ~= ignoreComp and Registry.Get(c.type).offboard then
-				return false, "This bench already has a computing board. Remove it first"
-			end
+			if c.id ~= ignoreComp and Registry.Get(c.type).offboard then return false, "This bench already has a computing board. Remove it first" end
 		end
 		return true, nil
 	end
-	if typeof(x) ~= "number" or typeof(y) ~= "number" or x ~= math.floor(x) or y ~= math.floor(y) then
-		return false, "Invalid position"
-	end
-	if rot ~= 0 and rot ~= 1 and rot ~= 2 and rot ~= 3 then
-		return false, "Invalid rotation"
-	end
+	if typeof(x) ~= "number" or typeof(y) ~= "number" or x ~= math.floor(x) or y ~= math.floor(y) then return false, "Invalid position" end
+	if rot ~= 0 and rot ~= 1 and rot ~= 2 and rot ~= 3 then return false, "Invalid rotation" end
 	if def.straddle then
-		if rot ~= 0 and rot ~= 2 then
-			return false, def.name .. " must sit horizontally across the centre channel"
-		end
-		if (rot == 0 and y ~= 6) or (rot == 2 and y ~= 7) then
-			return false, def.name .. " must straddle the centre channel (rows e/f)"
-		end
+		if rot ~= 0 and rot ~= 2 then return false, def.name .. " must sit horizontally across the centre channel" end
+		if (rot == 0 and y ~= 6) or (rot == 2 and y ~= 7) then return false, def.name .. " must straddle the centre channel (rows e/f)" end
 	end
 	local occ = Model.Occupancy(circuit, ignoreComp)
 	local probe = { id = "?", type = typeId, x = x, y = y, rot = rot, props = {} }
@@ -220,9 +198,7 @@ local function newId(circuit: Circuit, prefix: string): string
 end
 
 function Model.AddComponent(circuit: Circuit, typeId: string, x: number, y: number, rot: number?, props: { [string]: any }?): (Comp?, string?)
-	if count(circuit.comps) >= Config.Limits.MaxComponentsPerCircuit then
-		return nil, "Component limit reached"
-	end
+	if count(circuit.comps) >= Config.Limits.MaxComponentsPerCircuit then return nil, "Component limit reached" end
 	local def = Registry.Get(typeId)
 	if not def then return nil, "Unknown component" end
 	local r = rot or 0
@@ -256,9 +232,7 @@ function Model.RemoveComponent(circuit: Circuit, id: string): boolean
 	-- drop wires that ended on this board's pins
 	local prefix = id .. ":"
 	for wid, w in pairs(circuit.wires) do
-		if string.sub(w.a, 1, #prefix) == prefix or string.sub(w.b, 1, #prefix) == prefix then
-			circuit.wires[wid] = nil
-		end
+		if string.sub(w.a, 1, #prefix) == prefix or string.sub(w.b, 1, #prefix) == prefix then circuit.wires[wid] = nil end
 	end
 	return true
 end
@@ -266,9 +240,7 @@ end
 function Model.AddWire(circuit: Circuit, a: string, b: string, color: any): (Wire?, string?)
 	if count(circuit.wires) >= Config.Limits.MaxWiresPerCircuit then return nil, "Wire limit reached" end
 	if a == b then return nil, "A wire needs two different ends" end
-	if not Model.IsValidPoint(circuit, a) or not Model.IsValidPoint(circuit, b) then
-		return nil, "Invalid wire endpoint"
-	end
+	if not Model.IsValidPoint(circuit, a) or not Model.IsValidPoint(circuit, b) then return nil, "Invalid wire endpoint" end
 	local occ = Model.Occupancy(circuit)
 	if Model.ParseHole(a) and occ[a] then return nil, "Hole " .. Model.DescribePoint(a) .. " is already used" end
 	if Model.ParseHole(b) and occ[b] then return nil, "Hole " .. Model.DescribePoint(b) .. " is already used" end
@@ -290,18 +262,49 @@ end
 -- Props are validated against the definition: only keys that exist in the def, same type,
 -- numbers clamped to sane ranges or snapped to the option list.
 local numericRanges = {
-	resistance = { 0.1, 1e7 }, capacitance = { 1e-12, 0.01 }, inductance = { 1e-6, 10 }, position = { 0, 1 },
-	rating = { 0.01, 10 }, light = { 0, 1 }, temperature = { -40, 150 }, distance = { 2, 400 }, voltage = { 0, 30 },
-	ratio = { 0.01, 10 }, humidity = { 0, 100 }, pressure = { 300, 1100 }, ax = { -4, 4 }, ay = { -4, 4 }, az = { -4, 4 },
-	gx = { -500, 500 }, gy = { -500, 500 }, gz = { -500, 500 },
+	resistance = { 0.1, 1e7 },
+	capacitance = { 1e-12, 0.01 },
+	inductance = { 1e-6, 10 },
+	position = { 0, 1 },
+	rating = { 0.01, 10 },
+	light = { 0, 1 },
+	temperature = { -40, 150 },
+	distance = { 2, 400 },
+	voltage = { 0, 30 },
+	ratio = { 0.01, 10 },
+	humidity = { 0, 100 },
+	pressure = { 300, 1100 },
+	ax = { -4, 4 },
+	ay = { -4, 4 },
+	az = { -4, 4 },
+	gx = { -500, 500 },
+	gy = { -500, 500 },
+	gz = { -500, 500 },
 }
 -- Only these props may be changed by players; the rest (vf, beta, ...) are part of the part's identity.
 local editable = {
-	resistance = true, capacitance = true, position = true, rating = true, light = true, temperature = true,
-	distance = true, voltage = true, ratio = true, humidity = true, pressure = true, pressed = true, magnet = true,
-	motion = true, ax = true, ay = true, az = true, gx = true, gy = true, gz = true,
+	resistance = true,
+	capacitance = true,
+	position = true,
+	rating = true,
+	light = true,
+	temperature = true,
+	distance = true,
+	voltage = true,
+	ratio = true,
+	humidity = true,
+	pressure = true,
+	pressed = true,
+	magnet = true,
+	motion = true,
+	ax = true,
+	ay = true,
+	az = true,
+	gx = true,
+	gy = true,
+	gz = true,
 }
-function Model.SetProp(circuit: Circuit, comp: Comp, key: string, value: any): (boolean, string?)
+function Model.SetProp(_circuit: Circuit, comp: Comp, key: string, value: any): (boolean, string?)
 	local def = Registry.Get(comp.type)
 	if not def or def.props[key] == nil or not editable[key] then return false, "Property is not editable" end
 	local default = def.props[key]
@@ -424,7 +427,10 @@ function Model.StaticDiagnostics(circuit: Circuit, netInfo)
 				for b, nb in pairs(pins) do
 					local bothCom = string.sub(a, 1, 3) == "COM" and string.sub(b, 1, 3) == "COM"
 					if a < b and na == nb and def.sim ~= "button" and not bothCom then
-						table.insert(out, { level = "warn", comp = id, text = def.name .. ": pins " .. a .. " and " .. b .. " are shorted together (same strip?)" })
+						table.insert(
+							out,
+							{ level = "warn", comp = id, text = def.name .. ": pins " .. a .. " and " .. b .. " are shorted together (same strip?)" }
+						)
 					end
 				end
 			end
@@ -440,7 +446,9 @@ function Model.Serialize(circuit: Circuit)
 	for _, c in pairs(circuit.comps) do
 		table.insert(comps, { c.id, c.type, c.x, c.y, c.rot, c.props })
 	end
-	table.sort(comps, function(a, b) return tonumber(string.sub(a[1], 2)) < tonumber(string.sub(b[1], 2)) end)
+	table.sort(comps, function(a, b)
+		return tonumber(string.sub(a[1], 2)) < tonumber(string.sub(b[1], 2))
+	end)
 	local wires = {}
 	for _, w in pairs(circuit.wires) do
 		table.insert(wires, { w.id, w.a, w.b, w.color })
@@ -452,9 +460,7 @@ end
 function Model.Deserialize(data: any): (Circuit, { string })
 	local circuit = Model.New()
 	local problems = {}
-	if typeof(data) ~= "table" then
-		return circuit, { "Project data was not a table" }
-	end
+	if typeof(data) ~= "table" then return circuit, { "Project data was not a table" } end
 	local idMap = {}
 	if typeof(data.c) == "table" then
 		for i, entry in ipairs(data.c) do
@@ -514,9 +520,7 @@ function Model.Deserialize(data: any): (Circuit, { string })
 			end
 		end
 	end
-	if typeof(data.b) == "table" then
-		Model.SetBench(circuit, data.b)
-	end
+	if typeof(data.b) == "table" then Model.SetBench(circuit, data.b) end
 	return circuit, problems
 end
 

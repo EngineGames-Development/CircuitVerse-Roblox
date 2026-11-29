@@ -23,7 +23,9 @@ function Parser.new(src: string, toks)
 	return self
 end
 
-function Parser:peek(o: number?) return self.toks[self.pos + (o or 0)] end
+function Parser:peek(o: number?)
+	return self.toks[self.pos + (o or 0)]
+end
 function Parser:next()
 	local t = self.toks[self.pos]
 	self.pos += 1
@@ -55,7 +57,10 @@ function Parser:expect(v: string)
 end
 function Parser:expectNl()
 	local t = self:peek()
-	if t.t == "nl" then self.pos += 1 return end
+	if t.t == "nl" then
+		self.pos += 1
+		return
+	end
 	if t.t == "eof" or t.t == "dedent" then return end
 	fail(t.line, "Expected end of line, found '" .. tostring(t.v) .. "'")
 end
@@ -66,10 +71,34 @@ function Parser:ident(): string
 end
 
 local KEYWORDS = {
-	["if"] = true, ["elif"] = true, ["else"] = true, ["while"] = true, ["for"] = true, ["in"] = true, ["def"] = true,
-	["return"] = true, ["break"] = true, ["continue"] = true, ["pass"] = true, ["and"] = true, ["or"] = true, ["not"] = true,
-	["import"] = true, ["from"] = true, ["as"] = true, ["global"] = true, ["try"] = true, ["except"] = true, ["finally"] = true,
-	["True"] = true, ["False"] = true, ["None"] = true, ["class"] = true, ["lambda"] = true, ["with"] = true, ["yield"] = true,
+	["if"] = true,
+	["elif"] = true,
+	["else"] = true,
+	["while"] = true,
+	["for"] = true,
+	["in"] = true,
+	["def"] = true,
+	["return"] = true,
+	["break"] = true,
+	["continue"] = true,
+	["pass"] = true,
+	["and"] = true,
+	["or"] = true,
+	["not"] = true,
+	["import"] = true,
+	["from"] = true,
+	["as"] = true,
+	["global"] = true,
+	["try"] = true,
+	["except"] = true,
+	["finally"] = true,
+	["True"] = true,
+	["False"] = true,
+	["None"] = true,
+	["class"] = true,
+	["lambda"] = true,
+	["with"] = true,
+	["yield"] = true,
 }
 
 function Parser:parseProgram()
@@ -107,7 +136,9 @@ function Parser:parseSuite()
 			if s then table.insert(body, s) end
 		end
 	end
-	if self:peek().t == "dedent" then self.pos += 1 end
+	if self:peek().t == "dedent" then
+		self.pos += 1
+	end
 	return { k = "Block", body = body, line = line }
 end
 
@@ -146,9 +177,7 @@ function Parser:parseStmt()
 				tail.elseS = n2
 				tail = n2
 			end
-			if self:accept("else") then
-				tail.elseS = self:parseSuite()
-			end
+			if self:accept("else") then tail.elseS = self:parseSuite() end
 			return node
 		elseif v == "while" then
 			self.pos += 1
@@ -190,9 +219,18 @@ function Parser:parseSimple()
 	local line = t.line
 	if t.t == "id" then
 		local v = t.v
-		if v == "pass" then self.pos += 1 return { k = "Block", body = {}, line = line } end
-		if v == "break" then self.pos += 1 return { k = "Break", line = line } end
-		if v == "continue" then self.pos += 1 return { k = "Continue", line = line } end
+		if v == "pass" then
+			self.pos += 1
+			return { k = "Block", body = {}, line = line }
+		end
+		if v == "break" then
+			self.pos += 1
+			return { k = "Break", line = line }
+		end
+		if v == "continue" then
+			self.pos += 1
+			return { k = "Continue", line = line }
+		end
 		if v == "return" then
 			self.pos += 1
 			local e = nil
@@ -202,14 +240,18 @@ function Parser:parseSimple()
 		if v == "global" then
 			self.pos += 1
 			local names = {}
-			repeat table.insert(names, self:ident()) until not self:accept(",")
+			repeat
+				table.insert(names, self:ident())
+			until not self:accept(",")
 			return { k = "Global", names = names, line = line }
 		end
 		if v == "import" then
 			self.pos += 1
 			repeat
 				local mod = self:ident()
-				while self:accept(".") do mod ..= "." .. self:ident() end
+				while self:accept(".") do
+					mod ..= "." .. self:ident()
+				end
 				local alias = mod
 				if self:accept("as") then alias = self:ident() end
 				table.insert(self.prog.imports, { mod = mod, alias = alias, line = line })
@@ -219,13 +261,17 @@ function Parser:parseSimple()
 		if v == "from" then
 			self.pos += 1
 			local mod = self:ident()
-			while self:accept(".") do mod ..= "." .. self:ident() end
+			while self:accept(".") do
+				mod ..= "." .. self:ident()
+			end
 			self:expect("import")
 			local names = {}
 			if self:accept("*") then
 				names = "*"
 			else
-				repeat table.insert(names, self:ident()) until not self:accept(",")
+				repeat
+					table.insert(names, self:ident())
+				until not self:accept(",")
 			end
 			table.insert(self.prog.imports, { mod = mod, from = names, line = line })
 			return { k = "Block", body = {}, line = line }
@@ -234,9 +280,7 @@ function Parser:parseSimple()
 	local e = self:parseExpr()
 	local op = self:peek()
 	if op.t == "op" and (op.v == "=" or op.v == "+=" or op.v == "-=" or op.v == "*=" or op.v == "/=" or op.v == "%=" or op.v == "//=" or op.v == "**=") then
-		if e.k ~= "Name" and e.k ~= "Index" and e.k ~= "Member" and e.k ~= "Tuple" then
-			fail(op.line, "Cannot assign to this expression")
-		end
+		if e.k ~= "Name" and e.k ~= "Index" and e.k ~= "Member" and e.k ~= "Tuple" then fail(op.line, "Cannot assign to this expression") end
 		self.pos += 1
 		local value = self:parseExpr()
 		if e.k == "Tuple" then
@@ -338,7 +382,9 @@ function Parser:parseCompare()
 end
 
 local LEVELS = { { "|" }, { "^" }, { "&" }, { "<<", ">>" }, { "+", "-" }, { "*", "/", "//", "%" } }
-function Parser:parseBitOr() return self:parseLevel(1) end
+function Parser:parseBitOr()
+	return self:parseLevel(1)
+end
 function Parser:parseLevel(level: number)
 	if level > #LEVELS then return self:parseUnary() end
 	local a = self:parseLevel(level + 1)
@@ -347,7 +393,10 @@ function Parser:parseLevel(level: number)
 		if t.t ~= "op" then break end
 		local hit = false
 		for _, op in ipairs(LEVELS[level]) do
-			if op == t.v then hit = true break end
+			if op == t.v then
+				hit = true
+				break
+			end
 		end
 		if not hit then break end
 		self.pos += 1
@@ -438,7 +487,10 @@ local function parseFString(s: string, line: number)
 			table.insert(buf, "}")
 			i += 2
 		elseif ch == "{" then
-			if #buf > 0 then table.insert(parts, { k = "Str", v = table.concat(buf), line = line }) buf = {} end
+			if #buf > 0 then
+				table.insert(parts, { k = "Str", v = table.concat(buf), line = line })
+				buf = {}
+			end
 			local e = string.find(s, "}", i, true)
 			if not e then fail(line, "Unclosed '{' in f-string") end
 			local inner = string.sub(s, i + 1, (e :: number) - 1)
@@ -464,7 +516,9 @@ function Parser:parseAtom()
 	if t.t == "num" then return { k = "Num", v = t.v, float = t.float, line = t.line } end
 	if t.t == "str" then
 		local s = t.v
-		while self:peek().t == "str" do s ..= self:next().v end
+		while self:peek().t == "str" do
+			s ..= self:next().v
+		end
 		return { k = "Str", v = s, line = t.line }
 	end
 	if t.t == "fstr" then return parseFString(t.v, t.line) end

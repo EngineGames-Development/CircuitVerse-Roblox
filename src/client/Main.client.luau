@@ -20,10 +20,16 @@ gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
-pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
 
-Kit.Click = function() Audio.Play("click") end
-Kit.Hover = function() Audio.Play("hover") end
+Kit.Click = function()
+	Audio.Play("click")
+end
+Kit.Hover = function()
+	Audio.Play("hover")
+end
 
 State.Init()
 Audio.Init()

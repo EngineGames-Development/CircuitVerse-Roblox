@@ -19,9 +19,7 @@ function Log:Warn(fmt: string, ...: any)
 end
 
 function Log:Debug(fmt: string, ...: any)
-	if Log.Verbose then
-		print(string.format("[CV/%s] " .. fmt, self.tag, ...))
-	end
+	if Log.Verbose then print(string.format("[CV/%s] " .. fmt, self.tag, ...)) end
 end
 
 return Log

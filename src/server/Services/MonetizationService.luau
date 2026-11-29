@@ -50,10 +50,16 @@ local function processReceipt(receipt)
 	end
 	-- apply in memory, then persist atomically with the receipt id
 	local before = { coins = d.coins, cosmetics = table.clone(d.cosmetics) }
-	if product.coins then d.coins += product.coins end
-	for _, c in ipairs(product.cosmetics or {}) do d.cosmetics[c] = true end
+	if product.coins then
+		d.coins += product.coins
+	end
+	for _, c in ipairs(product.cosmetics or {}) do
+		d.cosmetics[c] = true
+	end
 	table.insert(d.receipts, id)
-	while #d.receipts > MAX_RECEIPTS do table.remove(d.receipts, 1) end
+	while #d.receipts > MAX_RECEIPTS do
+		table.remove(d.receipts, 1)
+	end
 	Data.MarkDirty(player)
 	if Data.IsPersistent() and not Data.Save(player) then
 		d.coins, d.cosmetics = before.coins, before.cosmetics
@@ -67,8 +73,10 @@ end
 
 function MS.Start()
 	MarketplaceService.ProcessReceipt = processReceipt
-	Data.ProfileLoaded:Connect(function(player) task.spawn(refreshPasses, player) end)
-	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	Data.ProfileLoaded:Connect(function(player)
+		task.spawn(refreshPasses, player)
+	end)
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, _passId, purchased)
 		if purchased then refreshPasses(player) end
 	end)
 end

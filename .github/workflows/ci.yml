@@ -23,12 +23,13 @@ jobs:
       - name: Rojo build (project configuration check)
         run: rojo build default.project.json -o build.rbxl
       - name: Selene lint
-        # Fails on lint errors and parse errors. Warnings (mostly unused callback parameters) are reported, not fatal.
+        # The tree is warning-free: any error, warning or parse error fails the build.
+        # Unused callback parameters are prefixed with _ (selene ignores those).
         run: |
           set +e
           out=$(selene src 2>&1); code=$?
           echo "$out"
-          echo "$out" | grep -qx "0 errors" && echo "$out" | grep -qx "0 parse errors" && exit 0
-          exit $code
-      - name: StyLua format check (advisory)
-        run: stylua --check src || echo "::warning::StyLua formatting differences found"
+          echo "$out" | grep -qx "0 errors" && echo "$out" | grep -qx "0 warnings" && echo "$out" | grep -qx "0 parse errors" && exit 0
+          exit 1
+      - name: StyLua format check
+        run: stylua --check src

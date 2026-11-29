@@ -5,7 +5,10 @@ local Runner = {}
 local function makeT(failures, name)
 	local t = {}
 	function t.ok(cond, msg)
-		if not cond then table.insert(failures, name .. ": " .. (msg or "assertion failed")) error("__fail", 0) end
+		if not cond then
+			table.insert(failures, name .. ": " .. (msg or "assertion failed"))
+			error("__fail", 0)
+		end
 	end
 	function t.eq(a, b, msg)
 		if a ~= b then
@@ -32,15 +35,17 @@ function Runner.RunModule(mod: ModuleScript, root)
 	local specs = require(mod:Clone())(root or freshRoot())
 	local passed, failures = 0, {}
 	local names = {}
-	for name in pairs(specs) do table.insert(names, name) end
+	for name in pairs(specs) do
+		table.insert(names, name)
+	end
 	table.sort(names)
 	for _, name in ipairs(names) do
 		local before = #failures
 		local ok, err = pcall(specs[name], makeT(failures, mod.Name .. " › " .. name))
-		if not ok and err ~= "__fail" then
-			table.insert(failures, mod.Name .. " › " .. name .. ": error " .. tostring(err))
+		if not ok and err ~= "__fail" then table.insert(failures, mod.Name .. " › " .. name .. ": error " .. tostring(err)) end
+		if #failures == before then
+			passed += 1
 		end
-		if #failures == before then passed += 1 end
 	end
 	return passed, failures
 end
@@ -52,11 +57,15 @@ function Runner.RunAll()
 		if m:IsA("ModuleScript") and m.Name ~= "TestRunner" then
 			local p, f = Runner.RunModule(m, root)
 			total += p
-			for _, x in ipairs(f) do table.insert(allFailures, x) end
+			for _, x in ipairs(f) do
+				table.insert(allFailures, x)
+			end
 		end
 	end
 	local lines = { string.format("%d passed, %d failed", total, #allFailures) }
-	for _, f in ipairs(allFailures) do table.insert(lines, "  ✗ " .. f) end
+	for _, f in ipairs(allFailures) do
+		table.insert(lines, "  ✗ " .. f)
+	end
 	return table.concat(lines, "\n")
 end
 

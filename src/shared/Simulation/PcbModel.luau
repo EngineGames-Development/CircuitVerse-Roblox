@@ -21,25 +21,45 @@ Pcb.Footprints = {
 -- Design templates for missions. Players can also start a blank board and draw their own nets.
 Pcb.Templates = {
 	indicator = {
-		name = "LED Indicator", w = 20, h = 12,
+		name = "LED Indicator",
+		w = 20,
+		h = 12,
 		parts = { { ref = "J1", fp = "hdr2", value = "PWR" }, { ref = "R1", fp = "axial", value = "330Ω" }, { ref = "D1", fp = "led", value = "LED" } },
 		nets = { VIN = { "J1.1", "R1.1" }, LED_A = { "R1.2", "D1.1" }, GND = { "D1.2", "J1.2" } },
 	},
 	sensor_breakout = {
-		name = "Light Sensor Breakout", w = 22, h = 14,
-		parts = { { ref = "J1", fp = "hdr3", value = "VCC/OUT/GND" }, { ref = "R1", fp = "axial", value = "10k" },
-			{ ref = "LDR1", fp = "radial2", value = "LDR" }, { ref = "C1", fp = "radial2", value = "100n" } },
+		name = "Light Sensor Breakout",
+		w = 22,
+		h = 14,
+		parts = {
+			{ ref = "J1", fp = "hdr3", value = "VCC/OUT/GND" },
+			{ ref = "R1", fp = "axial", value = "10k" },
+			{ ref = "LDR1", fp = "radial2", value = "LDR" },
+			{ ref = "C1", fp = "radial2", value = "100n" },
+		},
 		nets = { VCC = { "J1.1", "R1.1", "C1.1" }, OUT = { "R1.2", "LDR1.1", "J1.2" }, GND = { "LDR1.2", "J1.3", "C1.2" } },
 	},
 	mcu_board = {
-		name = "Minimal MCU Board", w = 30, h = 20,
-		parts = { { ref = "U1", fp = "dip8", value = "MCU" }, { ref = "U2", fp = "to220", value = "LDO 5V" },
-			{ ref = "C1", fp = "radial2", value = "10µF" }, { ref = "C2", fp = "radial2", value = "100n" },
-			{ ref = "R1", fp = "axial", value = "330Ω" }, { ref = "D1", fp = "led", value = "LED" }, { ref = "J1", fp = "hdr4", value = "VIN/GND/IO1/IO2" } },
+		name = "Minimal MCU Board",
+		w = 30,
+		h = 20,
+		parts = {
+			{ ref = "U1", fp = "dip8", value = "MCU" },
+			{ ref = "U2", fp = "to220", value = "LDO 5V" },
+			{ ref = "C1", fp = "radial2", value = "10µF" },
+			{ ref = "C2", fp = "radial2", value = "100n" },
+			{ ref = "R1", fp = "axial", value = "330Ω" },
+			{ ref = "D1", fp = "led", value = "LED" },
+			{ ref = "J1", fp = "hdr4", value = "VIN/GND/IO1/IO2" },
+		},
 		nets = {
-			VIN = { "J1.1", "U2.1", "C1.1" }, GND = { "J1.2", "U2.2", "C1.2", "C2.2", "U1.4", "D1.2" },
-			VCC = { "U2.3", "C2.1", "U1.8" }, LED = { "U1.5", "R1.1" }, LED_A = { "R1.2", "D1.1" },
-			IO1 = { "U1.6", "J1.3" }, IO2 = { "U1.7", "J1.4" },
+			VIN = { "J1.1", "U2.1", "C1.1" },
+			GND = { "J1.2", "U2.2", "C1.2", "C2.2", "U1.4", "D1.2" },
+			VCC = { "U2.3", "C2.1", "U1.8" },
+			LED = { "U1.5", "R1.1" },
+			LED_A = { "R1.2", "D1.1" },
+			IO1 = { "U1.6", "J1.3" },
+			IO2 = { "U1.7", "J1.4" },
 		},
 	},
 }
@@ -52,7 +72,8 @@ function Pcb.New(templateId: string?)
 	local tpl = templateId and Pcb.Templates[templateId]
 	local d = {
 		template = templateId,
-		w = tpl and tpl.w or 24, h = tpl and tpl.h or 16,
+		w = tpl and tpl.w or 24,
+		h = tpl and tpl.h or 16,
 		layers = 1,
 		parts = {}, -- ref -> {ref, fp, value, x, y, rot, placed}
 		nets = {}, -- name -> { "REF.pin" }
@@ -64,7 +85,9 @@ function Pcb.New(templateId: string?)
 		for i, p in ipairs(tpl.parts) do
 			d.parts[p.ref] = { ref = p.ref, fp = p.fp, value = p.value, x = 2 + (i - 1) * 3, y = d.h + 3, rot = 0, placed = false }
 		end
-		for name, pins in pairs(tpl.nets) do d.nets[name] = table.clone(pins) end
+		for name, pins in pairs(tpl.nets) do
+			d.nets[name] = table.clone(pins)
+		end
 	end
 	return d
 end
@@ -91,7 +114,9 @@ function Pcb.AddPart(d, ref: string, fp: string, value: string)
 	if not Pcb.Footprints[fp] then return false, "Unknown footprint" end
 	if d.parts[ref] then return false, "Reference " .. ref .. " already used" end
 	local n = 0
-	for _ in pairs(d.parts) do n += 1 end
+	for _ in pairs(d.parts) do
+		n += 1
+	end
 	if n >= Pcb.MaxParts then return false, "Too many parts" end
 	if not string.match(ref, "^[%u][%u%d]?[%u%d]?%d*$") or #ref > 6 then return false, "References look like R1, C2, U1" end
 	d.parts[ref] = { ref = ref, fp = fp, value = string.sub(value, 1, 16), x = 2, y = d.h + 3, rot = 0, placed = false }
@@ -138,9 +163,7 @@ function Pcb.AddTrace(d, layer: string, x1: number, y1: number, x2: number, y2: 
 	for _, v in ipairs({ x1, y1, x2, y2 }) do
 		if v ~= math.floor(v) then return false, "Traces snap to the grid" end
 	end
-	if math.min(x1, x2) < 0 or math.min(y1, y2) < 0 or math.max(x1, x2) >= d.w or math.max(y1, y2) >= d.h then
-		return false, "Trace leaves the board"
-	end
+	if math.min(x1, x2) < 0 or math.min(y1, y2) < 0 or math.max(x1, x2) >= d.w or math.max(y1, y2) >= d.h then return false, "Trace leaves the board" end
 	table.insert(d.segs, { layer, x1, y1, x2, y2 })
 	d.manufactured = false
 	return true
@@ -226,22 +249,28 @@ function Pcb.Analyze(d)
 		if parent[x] ~= x then parent[x] = find(parent[x]) end
 		return parent[x]
 	end
-	local function union(a, b) parent[find(a)] = find(b) end
+	local function union(a, b)
+		parent[find(a)] = find(b)
+	end
 	for _, layer in pairs(cells) do
 		for _, objs in pairs(layer) do
-			for i = 2, #objs do union(objs[1], objs[i]) end
+			for i = 2, #objs do
+				union(objs[1], objs[i])
+			end
 			find(objs[1])
 		end
 	end
 	-- netOf pad
 	local padNet = {}
 	for name, pins in pairs(d.nets) do
-		for _, pin in ipairs(pins) do padNet[pin] = name end
+		for _, pin in ipairs(pins) do
+			padNet[pin] = name
+		end
 	end
 	local errors, warnings = {}, {}
 	-- islands -> set of nets
 	local islandNets = {}
-	for pin, pos in pairs(pads) do
+	for pin in pairs(pads) do
 		local root = find("pad:" .. pin)
 		islandNets[root] = islandNets[root] or {}
 		local net = padNet[pin] or ("(unconnected " .. pin .. ")")
@@ -249,7 +278,9 @@ function Pcb.Analyze(d)
 	end
 	for _, nets in pairs(islandNets) do
 		local names = {}
-		for n in pairs(nets) do if not string.find(n, "^%(") then table.insert(names, n) end end
+		for n in pairs(nets) do
+			if not string.find(n, "^%(") then table.insert(names, n) end
+		end
 		if #names > 1 then
 			table.sort(names)
 			table.insert(errors, { kind = "short", text = "Short circuit between nets " .. table.concat(names, " and ") })
@@ -259,7 +290,9 @@ function Pcb.Analyze(d)
 	local function islandNet(obj)
 		local nets = islandNets[find(obj)]
 		if not nets then return nil end
-		for n in pairs(nets) do return n end
+		for n in pairs(nets) do
+			return n
+		end
 		return nil
 	end
 	local clearance = 0
@@ -270,7 +303,9 @@ function Pcb.Analyze(d)
 			for _, off in ipairs({ { 1, 0 }, { 0, 1 } }) do
 				local other = layer[(x + off[1]) .. "," .. (y + off[2])]
 				local function hasPad(list)
-					for _, o in ipairs(list) do if string.sub(o, 1, 4) == "pad:" then return true end end
+					for _, o in ipairs(list) do
+						if string.sub(o, 1, 4) == "pad:" then return true end
+					end
 					return false
 				end
 				-- pad-to-pad spacing is fixed by the footprint (0.1" pitch is legal, and a trace ending in a pad
@@ -282,8 +317,13 @@ function Pcb.Analyze(d)
 						if na and nb and na ~= nb then
 							clearance += 1
 							if clearance <= 8 then
-								table.insert(errors, { kind = "clearance", x = x, y = y, layer = l,
-									text = string.format("Clearance: %s and %s are too close at (%d, %d) on %s", na, nb, x, y, l == "T" and "top" or "bottom") })
+								table.insert(errors, {
+									kind = "clearance",
+									x = x,
+									y = y,
+									layer = l,
+									text = string.format("Clearance: %s and %s are too close at (%d, %d) on %s", na, nb, x, y, l == "T" and "top" or "bottom"),
+								})
 							end
 						end
 					end
@@ -306,7 +346,9 @@ function Pcb.Analyze(d)
 			end
 		end
 		local count = 0
-		for _ in pairs(roots) do count += 1 end
+		for _ in pairs(roots) do
+			count += 1
+		end
 		if count > 1 then
 			unrouted += count - 1
 			table.insert(unroutedList, name .. ": " .. (count - 1) .. " connection(s) missing")
@@ -315,23 +357,31 @@ function Pcb.Analyze(d)
 	-- footprint overlap and off-board
 	local placed = {}
 	for _, p in pairs(d.parts) do
-		if p.placed then table.insert(placed, p) else table.insert(warnings, p.ref .. " is not placed on the board") end
+		if p.placed then
+			table.insert(placed, p)
+		else
+			table.insert(warnings, p.ref .. " is not placed on the board")
+		end
 	end
 	for i = 1, #placed do
 		for j = i + 1, #placed do
 			local a, b = Pcb.PadPositions(placed[i]), Pcb.PadPositions(placed[j])
 			for _, pa in ipairs(a) do
 				for _, pb in ipairs(b) do
-					if pa.x == pb.x and pa.y == pb.y then
-						table.insert(errors, { kind = "overlap", text = placed[i].ref .. " overlaps " .. placed[j].ref })
-					end
+					if pa.x == pb.x and pa.y == pb.y then table.insert(errors, { kind = "overlap", text = placed[i].ref .. " overlaps " .. placed[j].ref }) end
 				end
 			end
 		end
 	end
 	return {
-		errors = errors, warnings = warnings, unrouted = unrouted, unroutedList = unroutedList,
-		drcErrors = #errors, layers = d.layers, segments = #d.segs, vias = #d.vias,
+		errors = errors,
+		warnings = warnings,
+		unrouted = unrouted,
+		unroutedList = unroutedList,
+		drcErrors = #errors,
+		layers = d.layers,
+		segments = #d.segs,
+		vias = #d.vias,
 	}
 end
 
@@ -341,7 +391,9 @@ function Pcb.Manufacture(d, material: string?)
 	if a.drcErrors > 0 then return false, "Fix " .. a.drcErrors .. " DRC error(s) before manufacturing" end
 	if a.unrouted > 0 then return false, "Route all connections before manufacturing" end
 	local holes = 0
-	for _, p in pairs(d.parts) do holes += #Pcb.Footprints[p.fp].pads end
+	for _, p in pairs(d.parts) do
+		holes += #Pcb.Footprints[p.fp].pads
+	end
 	holes += #d.vias
 	local areaIn2 = (d.w * 0.1) * (d.h * 0.1)
 	local mat = material == "aluminium" and 1.6 or (material == "flex" and 2.2 or 1)
@@ -349,8 +401,15 @@ function Pcb.Manufacture(d, material: string?)
 	local density = (#d.segs + #d.vias * 2) / math.max(1, d.w * d.h)
 	local yield = math.clamp(0.99 - density * 0.6 - (d.layers - 1) * 0.02, 0.8, 0.99)
 	d.manufactured = true
-	return true, { cost = cost, yield = math.floor(yield * 100), holes = holes, area = areaIn2, material = material or "FR-4",
-		note = "Simplified fabrication model: cost and yield are game estimates." }
+	return true,
+		{
+			cost = cost,
+			yield = math.floor(yield * 100),
+			holes = holes,
+			area = areaIn2,
+			material = material or "FR-4",
+			note = "Simplified fabrication model: cost and yield are game estimates.",
+		}
 end
 
 -- Parts list for the soldering station (pads become joints).
@@ -359,13 +418,17 @@ function Pcb.ToSolderParts(d)
 	local minX, minY = math.huge, math.huge
 	for _, p in pairs(d.parts) do
 		if p.placed then
-			for _, pos in ipairs(Pcb.PadPositions(p)) do minX, minY = math.min(minX, pos.x), math.min(minY, pos.y) end
+			for _, pos in ipairs(Pcb.PadPositions(p)) do
+				minX, minY = math.min(minX, pos.x), math.min(minY, pos.y)
+			end
 		end
 	end
 	for _, p in pairs(d.parts) do
 		if p.placed then
 			local pins = {}
-			for i, pos in ipairs(Pcb.PadPositions(p)) do pins[i] = { pos.x - minX + 2, pos.y - minY + 2 } end
+			for i, pos in ipairs(Pcb.PadPositions(p)) do
+				pins[i] = { pos.x - minX + 2, pos.y - minY + 2 }
+			end
 			table.insert(out, { id = p.ref, type = p.fp, label = p.value, polar = p.fp == "led" or p.fp == "dip8", pins = pins })
 		end
 	end
@@ -374,9 +437,13 @@ end
 
 function Pcb.Serialize(d)
 	local parts = {}
-	for _, p in pairs(d.parts) do table.insert(parts, { p.ref, p.fp, p.value, p.x, p.y, p.rot, p.placed }) end
+	for _, p in pairs(d.parts) do
+		table.insert(parts, { p.ref, p.fp, p.value, p.x, p.y, p.rot, p.placed })
+	end
 	local nets = {}
-	for name, pins in pairs(d.nets) do nets[name] = table.clone(pins) end
+	for name, pins in pairs(d.nets) do
+		nets[name] = table.clone(pins)
+	end
 	return { v = 1, t = d.template, w = d.w, h = d.h, l = d.layers, p = parts, n = nets, s = d.segs, vi = d.vias, m = d.manufactured }
 end
 

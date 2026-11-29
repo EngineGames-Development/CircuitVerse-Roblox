@@ -9,12 +9,26 @@ local Audio = {}
 
 local AUDIO_IDS = {
 	-- UI
-	click = "", hover = "", notify = "", error = "", success = "", mission = "",
+	click = "",
+	hover = "",
+	notify = "",
+	error = "",
+	success = "",
+	mission = "",
 	-- interactions
-	place = "", wire = "", remove = "", heat = "", feed = "", done = "", fail = "", wick = "",
-	compile = "", run = "",
+	place = "",
+	wire = "",
+	remove = "",
+	heat = "",
+	feed = "",
+	done = "",
+	fail = "",
+	wick = "",
+	compile = "",
+	run = "",
 	-- loops
-	ambience = "", music = "",
+	ambience = "",
+	music = "",
 }
 
 local groups = {}
@@ -55,9 +69,15 @@ function Audio.Init()
 	group("Ambience", 0.5)
 	group("Music", 0.3)
 	local amb = get("ambience", "Ambience")
-	if amb then amb.Looped = true amb:Play() end
+	if amb then
+		amb.Looped = true
+		amb:Play()
+	end
 	local music = get("music", "Music")
-	if music then music.Looped = true music:Play() end
+	if music then
+		music.Looped = true
+		music:Play()
+	end
 	State.Changed:Connect(function(p)
 		if p and p.settings then
 			groups.SFX.Volume = p.settings.sfx

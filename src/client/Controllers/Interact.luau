@@ -4,6 +4,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local State = require(script.Parent.State)
@@ -17,43 +18,47 @@ local Interact = {}
 local screen
 local openWindow
 
+local opening = false
 local function openBench(model: Instance)
 	local id = model:GetAttribute("BenchId")
-	if not id then return end
-	if openWindow then openWindow.close() end
-	local s = BenchClient.Open(id)
-	if not s then return end
-	HUD.SetVisible(false)
-	s.sound = Interact.Sound
-	openWindow = Workstation.Open(screen, s, function()
-		openWindow = nil
-		BenchClient.Close()
-		HUD.SetVisible(true)
+	if not id or opening then return end
+	-- one open at a time: a second trigger while the server request is in flight would race the first
+	opening = true
+	local ok, err = pcall(function()
+		if openWindow then openWindow.close() end
+		local s = BenchClient.Open(id)
+		if not s then return end
+		HUD.SetVisible(false)
+		s.sound = Interact.Sound
+		openWindow = Workstation.Open(screen, s, function()
+			openWindow = nil
+			BenchClient.Close()
+			HUD.SetVisible(true)
+		end)
 	end)
+	opening = false
+	if not ok then warn("[CV/Interact] opening bench failed: " .. tostring(err)) end
 end
 Interact.OpenBench = openBench
 
-local function hookPrompt(prompt: ProximityPrompt, fn)
-	prompt.Triggered:Connect(function(plr)
-		if plr == Players.LocalPlayer then fn() end
-	end)
-end
-
+-- Owner plates follow the server attribute. With streaming the plate can arrive after the bench model, so the
+-- label is looked up on every update, and each model is hooked once even if it streams in again.
+local hookedBenches = setmetatable({}, { __mode = "k" })
 local function setupBench(model: Instance)
-	local prompt = model:FindFirstChild("OpenPrompt", true)
-	if prompt and prompt:IsA("ProximityPrompt") then
-		hookPrompt(prompt, function() openBench(model) end)
-	end
-	-- owner plate follows the server attribute
-	local plate = model:FindFirstChild("OwnerPlate", true)
-	local label = plate and plate:FindFirstChildWhichIsA("TextLabel", true)
+	if hookedBenches[model] then return end
+	hookedBenches[model] = true
 	local function upd()
+		local plate = model:FindFirstChild("OwnerPlate", true)
+		local label = plate and plate:FindFirstChildWhichIsA("TextLabel", true)
 		if label then
 			local owner = model:GetAttribute("Owner")
 			label.Text = (owner and owner ~= "") and ("In use · " .. owner) or "Free"
 		end
 	end
 	model:GetAttributeChangedSignal("Owner"):Connect(upd)
+	model.DescendantAdded:Connect(function(d)
+		if d.Name == "OwnerPlate" then task.defer(upd) end
+	end)
 	upd()
 end
 
@@ -72,9 +77,16 @@ local function setupDoor(door: BasePart)
 			door:SetAttribute("_toastCd", true)
 			local need = door:GetAttribute("RequiredTier")
 			local tier = Config.Tiers[need + 1]
-			State.Toast("info", (door:GetAttribute("LabTitle") or "Lab") .. " · Tier " .. need,
-				"Reach the rank of " .. Config.Ranks[tier.rank].name .. " to enter. Sandbox benches in the Workshop and Collaboration Hall have every part already.")
-			task.delay(4, function() door:SetAttribute("_toastCd", nil) end)
+			State.Toast(
+				"info",
+				(door:GetAttribute("LabTitle") or "Lab") .. " · Tier " .. need,
+				"Reach the rank of "
+					.. Config.Ranks[tier.rank].name
+					.. " to enter. Sandbox benches in the Workshop and Collaboration Hall have every part already."
+			)
+			task.delay(4, function()
+				door:SetAttribute("_toastCd", nil)
+			end)
 		end
 	end)
 end
@@ -110,39 +122,66 @@ local function mentorDialog(npc)
 	local lines = SPECIALIST_LINES[title] or MENTOR_LINES
 	local w = Kit.Window(screen, (npc and npc.Name or "Professor Iris Kade") .. " · " .. title, UDim2.fromOffset(520, 240))
 	local text = Kit.Label({ Text = lines[1], Wrap = true, Size = UDim2.new(1, 0, 0, 110), AlignY = Enum.TextYAlignment.Top, Parent = w.body, ZIndex = 13 })
-	Kit.Button({ Text = "Next ▶", Size = UDim2.fromOffset(110, 34), Position = UDim2.new(1, -110, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
-		i = i % #lines + 1
-		text.Text = lines[i]
-	end })
-	Kit.Button({ Text = "Learning paths", Style = "cyan", Size = UDim2.fromOffset(140, 34), Position = UDim2.new(1, -260, 1, -40), Parent = w.body, ZIndex = 13, OnClick = function()
-		w.close()
-		Menus.Open("learn")
-	end })
+	Kit.Button({
+		Text = "Next ▶",
+		Size = UDim2.fromOffset(110, 34),
+		Position = UDim2.new(1, -110, 1, -40),
+		Parent = w.body,
+		ZIndex = 13,
+		OnClick = function()
+			i = i % #lines + 1
+			text.Text = lines[i]
+		end,
+	})
+	Kit.Button({
+		Text = "Learning paths",
+		Style = "cyan",
+		Size = UDim2.fromOffset(140, 34),
+		Position = UDim2.new(1, -260, 1, -40),
+		Parent = w.body,
+		ZIndex = 13,
+		OnClick = function()
+			w.close()
+			Menus.Open("learn")
+		end,
+	})
 end
 
 function Interact.Init(gui: ScreenGui)
 	screen = gui
-	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do task.spawn(setupBench, m) end
+	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
+		task.spawn(setupBench, m)
+	end
 	CollectionService:GetInstanceAddedSignal("CVBench"):Connect(setupBench)
-	for _, d in ipairs(CollectionService:GetTagged("CVTierDoor")) do setupDoor(d) end
+	for _, d in ipairs(CollectionService:GetTagged("CVTierDoor")) do
+		setupDoor(d)
+	end
 	CollectionService:GetInstanceAddedSignal("CVTierDoor"):Connect(setupDoor)
+	-- One listener for every prompt. Hooking each prompt when its tagged model appeared broke with streaming
+	-- (the prompt can stream in later than the model, or the model again after streaming out); resolving the
+	-- owner from the triggered prompt's ancestors at trigger time has neither problem.
 	local terminals = { CVMissionBoard = "missions", CVShop = "shop", CVProjects = "projects", CVTools = "shop", CVCareer = "career", CVTutorial = "learn" }
-	for tag, menu in pairs(terminals) do
-		local function hook(part)
-			local prompt = part:FindFirstChildWhichIsA("ProximityPrompt", true)
-			if prompt then hookPrompt(prompt, function() Menus.Open(menu) end) end
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, plr)
+		if plr ~= Players.LocalPlayer then return end
+		local a = prompt.Parent
+		while a and a ~= workspace do
+			if CollectionService:HasTag(a, "CVBench") then
+				task.spawn(openBench, a)
+				return
+			end
+			for tag, menu in pairs(terminals) do
+				if CollectionService:HasTag(a, tag) then
+					Menus.Open(menu)
+					return
+				end
+			end
+			if CollectionService:HasTag(a, "CVMentor") or CollectionService:HasTag(a, "CVSpecialist") then
+				mentorDialog(a)
+				return
+			end
+			a = a.Parent
 		end
-		for _, p in ipairs(CollectionService:GetTagged(tag)) do hook(p) end
-		CollectionService:GetInstanceAddedSignal(tag):Connect(hook)
-	end
-	local function hookMentor(npc)
-		local prompt = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
-		if prompt then hookPrompt(prompt, function() mentorDialog(npc) end) end
-	end
-	for _, tag in ipairs({ "CVMentor", "CVSpecialist" }) do
-		for _, n in ipairs(CollectionService:GetTagged(tag)) do hookMentor(n) end
-		CollectionService:GetInstanceAddedSignal(tag):Connect(hookMentor)
-	end
+	end)
 	-- Studio-only test hook: lets automated UI tests open a bench or menu the same way the prompts do
 	-- (the server still validates everything, so it grants nothing a player couldn't do). Never created
 	-- in a live game.
@@ -152,7 +191,10 @@ function Interact.Init(gui: ScreenGui)
 		hook.OnInvoke = function(action, arg)
 			if action == "openBench" then
 				for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
-					if m:GetAttribute("BenchId") == arg then openBench(m) return openWindow ~= nil end
+					if m:GetAttribute("BenchId") == arg then
+						openBench(m)
+						return openWindow ~= nil
+					end
 				end
 				return false
 			elseif action == "closeBench" then

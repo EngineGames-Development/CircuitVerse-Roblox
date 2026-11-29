@@ -38,8 +38,6 @@ screen_capture (returns blank here). The Blender kit is built headless via
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).
 * PWM averaged in the solver; oscilloscope shows averaged levels.
 * BenchVisual off-board wire anchors use the dev-board header part, not exact pins.
-* Selene reports ~270 warnings, almost all unused callback parameters (HAL builtins, bench ops, shell commands);
-  not fatal in CI. StyLua is advisory. Neither is installed locally yet (issue #12).
 
 ## Known bugs
 None confirmed beyond TESTING.md's "not verified" list.

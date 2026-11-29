@@ -9,14 +9,92 @@ local Lexer = {}
 export type Token = { t: string, v: any, line: number, float: boolean? }
 
 local C_OPS = {
-	"<<=", ">>=", "...",
-	"==", "!=", "<=", ">=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "->", "::",
-	"+", "-", "*", "/", "%", "=", "<", ">", "!", "~", "&", "|", "^", "?", ":", ";", ",", ".", "(", ")", "[", "]", "{", "}",
+	"<<=",
+	">>=",
+	"...",
+	"==",
+	"!=",
+	"<=",
+	">=",
+	"&&",
+	"||",
+	"++",
+	"--",
+	"+=",
+	"-=",
+	"*=",
+	"/=",
+	"%=",
+	"&=",
+	"|=",
+	"^=",
+	"<<",
+	">>",
+	"->",
+	"::",
+	"+",
+	"-",
+	"*",
+	"/",
+	"%",
+	"=",
+	"<",
+	">",
+	"!",
+	"~",
+	"&",
+	"|",
+	"^",
+	"?",
+	":",
+	";",
+	",",
+	".",
+	"(",
+	")",
+	"[",
+	"]",
+	"{",
+	"}",
 }
 local PY_OPS = {
-	"**=", "//=",
-	"==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "**", "//", "<<", ">>", "->",
-	"+", "-", "*", "/", "%", "=", "<", ">", "~", "&", "|", "^", ":", ",", ".", "(", ")", "[", "]", "{", "}",
+	"**=",
+	"//=",
+	"==",
+	"!=",
+	"<=",
+	">=",
+	"+=",
+	"-=",
+	"*=",
+	"/=",
+	"%=",
+	"**",
+	"//",
+	"<<",
+	">>",
+	"->",
+	"+",
+	"-",
+	"*",
+	"/",
+	"%",
+	"=",
+	"<",
+	">",
+	"~",
+	"&",
+	"|",
+	"^",
+	":",
+	",",
+	".",
+	"(",
+	")",
+	"[",
+	"]",
+	"{",
+	"}",
 }
 
 local function fail(line: number, msg: string): never
@@ -28,12 +106,8 @@ local function readString(src: string, i: number, quote: string, line: number): 
 	local j = i + 1
 	while true do
 		local ch = string.sub(src, j, j)
-		if ch == "" or ch == "\n" then
-			fail(line, "Unterminated string")
-		end
-		if ch == quote then
-			break
-		end
+		if ch == "" or ch == "\n" then fail(line, "Unterminated string") end
+		if ch == quote then break end
 		if ch == "\\" then
 			local nx = string.sub(src, j + 1, j + 1)
 			local map = { n = "\n", t = "\t", r = "\r", ["0"] = "\0", ["\\"] = "\\", ["'"] = "'", ['"'] = '"' }
@@ -43,9 +117,7 @@ local function readString(src: string, i: number, quote: string, line: number): 
 			table.insert(buf, ch)
 			j += 1
 		end
-		if #buf > 1024 then
-			fail(line, "String literal too long (max 1024 characters)")
-		end
+		if #buf > 1024 then fail(line, "String literal too long (max 1024 characters)") end
 	end
 	return table.concat(buf), j + 1
 end
@@ -58,23 +130,17 @@ local function readNumber(src: string, i: number, line: number): (number, number
 		return tonumber(hex, 16) :: number, j + (suffix and #suffix or 0), false
 	end
 	local bin = string.match(src, "^0[bB]([01]+)", i)
-	if bin then
-		return tonumber(bin, 2) :: number, i + 2 + #bin, false
-	end
+	if bin then return tonumber(bin, 2) :: number, i + 2 + #bin, false end
 	local num = string.match(src, "^%d*%.?%d+[eE][%+%-]?%d+", i)
 		or string.match(src, "^%d+%.%d*", i)
 		or string.match(src, "^%.%d+", i)
 		or string.match(src, "^%d+", i)
-	if not num then
-		fail(line, "Bad number")
-	end
+	if not num then fail(line, "Bad number") end
 	local isFloat = string.find(num, "[%.eE]") ~= nil
 	local j = i + #num
 	local suffix = string.match(src, "^[uUlLfF]+", j)
 	if suffix then
-		if string.find(suffix, "[fF]") then
-			isFloat = true
-		end
+		if string.find(suffix, "[fF]") then isFloat = true end
 		j += #suffix
 	end
 	return tonumber(num) :: number, j, isFloat
@@ -82,9 +148,7 @@ end
 
 -- mode: "c" or "py"
 function Lexer.Tokenize(src: string, mode: string): { Token }
-	if #src > 20000 then
-		fail(1, "Program too long")
-	end
+	if #src > 20000 then fail(1, "Program too long") end
 	local ops = mode == "py" and PY_OPS or C_OPS
 	local toks: { Token } = {}
 	local i, line = 1, 1
@@ -94,9 +158,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 	local depth = 0 -- bracket nesting (PyLite ignores newlines inside brackets)
 	local function push(t: string, v: any, f: boolean?)
 		table.insert(toks, { t = t, v = v, line = line, float = f })
-		if #toks > 8000 then
-			fail(line, "Program has too many tokens")
-		end
+		if #toks > 8000 then fail(line, "Program has too many tokens") end
 	end
 	while i <= n do
 		if mode == "py" and atLineStart and depth == 0 then
@@ -119,9 +181,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 						table.remove(indents)
 						push("dedent", width)
 					end
-					if width ~= indents[#indents] then
-						fail(line, "Indentation does not match any outer block")
-					end
+					if width ~= indents[#indents] then fail(line, "Indentation does not match any outer block") end
 				end
 				i += #ws
 				atLineStart = false
@@ -130,9 +190,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 		local ch = string.sub(src, i, i)
 		if ch == "\n" then
 			if mode == "py" and depth == 0 then
-				if #toks > 0 and toks[#toks].t ~= "nl" and toks[#toks].t ~= "indent" and toks[#toks].t ~= "dedent" then
-					push("nl", nil)
-				end
+				if #toks > 0 and toks[#toks].t ~= "nl" and toks[#toks].t ~= "indent" and toks[#toks].t ~= "dedent" then push("nl", nil) end
 				atLineStart = true
 			end
 			line += 1
@@ -144,9 +202,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 			i = e or n + 1
 		elseif mode == "c" and string.sub(src, i, i + 1) == "/*" then
 			local e = string.find(src, "*/", i + 2, true)
-			if not e then
-				fail(line, "Unterminated /* comment")
-			end
+			if not e then fail(line, "Unterminated /* comment") end
 			for _ in string.gmatch(string.sub(src, i, e), "\n") do
 				line += 1
 			end
@@ -159,9 +215,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 			local e = string.find(src, "\n", i, true) or n + 1
 			local directive = string.sub(src, i, e - 1)
 			local name, value = string.match(directive, "^#%s*define%s+([%a_][%w_]*)%s+(.-)%s*$")
-			if name then
-				push("define", { name = name, value = value })
-			end
+			if name then push("define", { name = name, value = value }) end
 			i = e
 		elseif string.match(ch, "%d") or (ch == "." and string.match(string.sub(src, i + 1, i + 1), "%d")) then
 			local v, j, f = readNumber(src, i, line)
@@ -180,9 +234,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 		elseif ch == '"' or ch == "'" then
 			local s, j = readString(src, i, ch, line)
 			if mode == "c" and ch == "'" then
-				if #s ~= 1 then
-					fail(line, "Character literal must be one character")
-				end
+				if #s ~= 1 then fail(line, "Character literal must be one character") end
 				push("num", string.byte(s), false)
 			else
 				push("str", s)
@@ -196,9 +248,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 					break
 				end
 			end
-			if not matched then
-				fail(line, "Unexpected character '" .. ch .. "'")
-			end
+			if not matched then fail(line, "Unexpected character '" .. ch .. "'") end
 			local m = matched :: string
 			if m == "(" or m == "[" or m == "{" then
 				depth += 1
@@ -210,9 +260,7 @@ function Lexer.Tokenize(src: string, mode: string): { Token }
 		end
 	end
 	if mode == "py" then
-		if #toks > 0 and toks[#toks].t ~= "nl" then
-			push("nl", nil)
-		end
+		if #toks > 0 and toks[#toks].t ~= "nl" then push("nl", nil) end
 		while #indents > 1 do
 			table.remove(indents)
 			push("dedent", 0)

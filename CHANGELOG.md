@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+* Prompts: one `PromptTriggered` listener instead of per-prompt hooks (StreamingEnabled-safe); no double opens.
+* Leaderboard display names are cached.
+* Lint: Selene warning-free, tree formatted with StyLua 2.6.0 (`collapse_simple_statement = "ConditionalOnly"`); CI
+  enforces both. Rokit pins selene 0.32.0 and StyLua 2.6.0.
 * Logic designer: INPUT/OUTPUT/CLOCK blocks have an editable name (truth-table missions were not solvable in the UI
   before); clearer status after connecting.
 * CPU console no longer lists the output port's reset value as program output.

@@ -72,15 +72,25 @@ Not covered: completing Tier 1+ missions end to end (needs a progressed profile;
 earlier playtest), fabrication and shop purchases (would spend the owner's coins), the breadboard and embedded
 benches' new paths (covered by the earlier playtest), and how any of it looks (screen capture is blank).
 
+## Prompts, leaderboards, lint (2026-11-29)
+* **ProximityPrompt with a real E key press** (Studio Play): bench (Workshop_1 → Breadboard Station window, bench
+  claimed), terminal (Mission board → Missions & Contracts) and mentor NPC (dialogue) all open. Found and fixed: prompts
+  were hooked once when their tagged model appeared, which breaks with StreamingEnabled (the prompt part can stream in
+  later, or the model streams in again); now one `ProximityPromptService.PromptTriggered` listener resolves the owner
+  from the prompt's ancestors, and a bench can't be opened twice at once.
+* **XP leaderboard** (Studio Play, real `CircuitVerse_XP_v1` OrderedDataStore): written, read back sorted and shown
+  on the lobby wall within 2 s. Ordering across several real players needs a published server. Names are cached now.
+* **Lint**: Selene 0.32.0 → 0 errors, 0 warnings, 0 parse errors (was 285 warnings, none a real bug); StyLua 2.6.0 →
+  clean after formatting the tree once. CI now fails on any Selene warning and on StyLua differences.
+* After the formatting pass: 55/55 tests, all 8 workstation kinds and 5 menus open in a playtest, no game errors.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was
   declined, so layout, colours and the look of the world have **not been visually checked**. Needs a human pass.
-* **ProximityPrompt via synthetic key presses** did not trigger in automated tests (input focus); manual E-press
-  untested. The window opens correctly when invoked directly.
 * Multiplayer (2+ clients): collaboration invites, visiting, network relay: untested (needs a multi-client test).
 * Monetization: no real product/pass ids configured, so prompts are disabled by design; ProcessReceipt untested.
-* Leaderboards require live-server OrderedDataStores; untested.
+* Leaderboards: verified in Studio against the real OrderedDataStore with one player; multi-player ordering untested.
 * Audio: no audio assets exist yet; buses and hooks are in place (silent).
 * Lighting.Technology must be set to Future manually: even the Studio MCP lacks the capability (re-checked 2026-11-29).
 * Playtests log `rbxassetid://203785492 ... Asset type does not match`. That id is not referenced anywhere in the

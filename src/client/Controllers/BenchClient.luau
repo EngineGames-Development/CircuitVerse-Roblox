@@ -46,13 +46,20 @@ function BenchClient.Open(benchId: string)
 	end
 	local st = res.state
 	local s = {
-		id = st.id, kind = st.kind, role = res.role, state = st, model = findModel(st.id),
-		Changed = Signal.new(), Updated = Signal.new(),
+		id = st.id,
+		kind = st.kind,
+		role = res.role,
+		state = st,
+		model = findModel(st.id),
+		Changed = Signal.new(),
+		Updated = Signal.new(),
 	}
 	s.circuit = Model.Deserialize(st.circuit)
 	s.runner = Runner.new(s.circuit)
 	s.runner.fs = FS.Deserialize(st.piFiles)
-	s.profile = function() return State.Profile end
+	s.profile = function()
+		return State.Profile
+	end
 	s.canEdit = res.role ~= "viewer"
 	-- send an op; returns ok, result
 	s.op = function(op, quiet)
@@ -148,7 +155,9 @@ function BenchClient.Init()
 			if #s.runner.netOut > 0 then
 				local out = s.runner.netOut
 				s.runner.netOut = {}
-				for i = 1, math.min(#out, 4) do task.spawn(Net.Request, "Net.Send", out[i]) end
+				for i = 1, math.min(#out, 4) do
+					task.spawn(Net.Request, "Net.Send", out[i])
+				end
 			end
 		end
 		if did then s.Updated:Fire() end
@@ -169,7 +178,10 @@ function BenchClient.Init()
 						if st and def and body and (def.sim == "led" or def.sim == "rgbled") then
 							local lvl = st.failed and 0 or math.clamp(st.level or 0, 0, 1)
 							local color = def.color
-							if def.sim == "rgbled" and st.levels then color = Color3.new(math.min(st.levels.R, 1), math.min(st.levels.G, 1), math.min(st.levels.B, 1)) lvl = math.max(st.levels.R, st.levels.G, st.levels.B) end
+							if def.sim == "rgbled" and st.levels then
+								color = Color3.new(math.min(st.levels.R, 1), math.min(st.levels.G, 1), math.min(st.levels.B, 1))
+								lvl = math.max(st.levels.R, st.levels.G, st.levels.B)
+							end
 							local light = body:FindFirstChild("CVGlow") or Instance.new("PointLight")
 							light.Name = "CVGlow"
 							light.Range = 4
@@ -179,11 +191,16 @@ function BenchClient.Init()
 							light.Parent = body
 							body.Material = lvl > 0.05 and Enum.Material.Neon or Enum.Material.Glass
 							local dome = body:FindFirstChild("Dome")
-							if dome then dome.Material = body.Material dome.Color = color end
+							if dome then
+								dome.Material = body.Material
+								dome.Color = color
+							end
 							body.Color = st.failed and Color3.fromRGB(40, 30, 30) or color
 						elseif st and def and body and def.sim == "load" and def.loadKind == "motor" then
 							local shaft = body:FindFirstChild("Shaft")
-							if shaft and st.on then shaft.CFrame *= CFrame.Angles(st.level * 2 * (st.dir or 1), 0, 0) end
+							if shaft and st.on then
+								shaft.CFrame *= CFrame.Angles(st.level * 2 * (st.dir or 1), 0, 0)
+							end
 						end
 					end
 				end

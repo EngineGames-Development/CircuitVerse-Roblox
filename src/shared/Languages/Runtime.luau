@@ -46,8 +46,12 @@ local function newList(rt, items: { any }?)
 end
 Runtime.NewList = newList
 
-local function isList(v) return typeof(v) == "table" and v.__k == "list" end
-local function isDict(v) return typeof(v) == "table" and v.__k == "dict" end
+local function isList(v)
+	return typeof(v) == "table" and v.__k == "list"
+end
+local function isDict(v)
+	return typeof(v) == "table" and v.__k == "dict"
+end
 
 local function typeName(v): string
 	local t = typeof(v)
@@ -92,16 +96,23 @@ function Runtime:ToStr(v, float: boolean?): string
 	if isDict(v) then
 		local parts = {}
 		for i, k in ipairs(v.keys) do
-			if i > 32 then table.insert(parts, "...") break end
+			if i > 32 then
+				table.insert(parts, "...")
+				break
+			end
 			local val = v.map[k]
-			table.insert(parts, (typeof(k) == "string" and ("'" .. k .. "'") or self:ToStr(k)) .. ": " ..
-				(typeof(val) == "string" and ("'" .. val .. "'") or self:ToStr(val)))
+			table.insert(
+				parts,
+				(typeof(k) == "string" and ("'" .. k .. "'") or self:ToStr(k)) .. ": " .. (typeof(val) == "string" and ("'" .. val .. "'") or self:ToStr(val))
+			)
 		end
 		return "{" .. table.concat(parts, ", ") .. "}"
 	end
 	if typeof(v) == "table" and v.__k == "struct" then
 		local parts = {}
-		for _, f in ipairs(v.order) do table.insert(parts, f .. "=" .. self:ToStr(v.f[f])) end
+		for _, f in ipairs(v.order) do
+			table.insert(parts, f .. "=" .. self:ToStr(v.f[f]))
+		end
 		return v.name .. "{" .. table.concat(parts, ", ") .. "}"
 	end
 	if typeof(v) == "table" and v.__k == "range" then return "range(" .. v.start .. ", " .. v.stop .. ")" end
@@ -132,7 +143,9 @@ Runtime.Truthy = truthy
 local function wrap(v: number, bits: number, signed: boolean): number
 	local m = 2 ^ bits
 	v = v % m
-	if signed and v >= m / 2 then v -= m end
+	if signed and v >= m / 2 then
+		v -= m
+	end
 	return v
 end
 
@@ -142,13 +155,27 @@ local function truncInt(v: number): number
 end
 
 local COERCE = {
-	int = function(v) return wrap(truncInt(v), 32, true) end,
-	uint = function(v) return wrap(truncInt(v), 32, false) end,
-	byte = function(v) return wrap(truncInt(v), 8, false) end,
-	int8 = function(v) return wrap(truncInt(v), 8, true) end,
-	int16 = function(v) return wrap(truncInt(v), 16, true) end,
-	uint16 = function(v) return wrap(truncInt(v), 16, false) end,
-	float = function(v) return v end,
+	int = function(v)
+		return wrap(truncInt(v), 32, true)
+	end,
+	uint = function(v)
+		return wrap(truncInt(v), 32, false)
+	end,
+	byte = function(v)
+		return wrap(truncInt(v), 8, false)
+	end,
+	int8 = function(v)
+		return wrap(truncInt(v), 8, true)
+	end,
+	int16 = function(v)
+		return wrap(truncInt(v), 16, true)
+	end,
+	uint16 = function(v)
+		return wrap(truncInt(v), 16, false)
+	end,
+	float = function(v)
+		return v
+	end,
 }
 
 function Runtime:Coerce(vtype: string?, v, line: number?)
@@ -164,9 +191,7 @@ function Runtime:Coerce(vtype: string?, v, line: number?)
 		return f(toNum(v, line))
 	end
 	if string.sub(vtype, 1, 7) == "struct:" then
-		if typeof(v) ~= "table" or v.__k ~= "struct" or "struct:" .. v.name ~= vtype then
-			rtError(line, "Expected a " .. string.sub(vtype, 8) .. " struct")
-		end
+		if typeof(v) ~= "table" or v.__k ~= "struct" or "struct:" .. v.name ~= vtype then rtError(line, "Expected a " .. string.sub(vtype, 8) .. " struct") end
 		return self:CopyStruct(v)
 	end
 	return v
@@ -182,7 +207,9 @@ function Runtime:NewStruct(name: string, line: number?)
 		if fd.size then
 			local n = toNum(self:Eval(fd.size), line)
 			local l = newList(self)
-			for i = 1, n do l[i] = self:DefaultValue(fd.type, line) end
+			for i = 1, n do
+				l[i] = self:DefaultValue(fd.type, line)
+			end
 			l.n = n
 			l.etype = fd.type
 			self:Alloc(n)
@@ -216,9 +243,7 @@ end
 
 function Runtime:Alloc(n: number)
 	self.heap += n
-	if self.heap > MAX_HEAP then
-		rtError(self.line, "Out of memory: programs may use at most " .. MAX_HEAP .. " list/array elements")
-	end
+	if self.heap > MAX_HEAP then rtError(self.line, "Out of memory: programs may use at most " .. MAX_HEAP .. " list/array elements") end
 end
 
 ----------------------------------------------------------------- construction
@@ -255,7 +280,7 @@ function Runtime:Frame()
 	return self.frames[#self.frames]
 end
 
-function Runtime:Lookup(name: string, line: number?)
+function Runtime:Lookup(name: string, _line: number?)
 	local fr = self:Frame()
 	if fr then
 		for i = #fr.scopes, 1, -1 do
@@ -268,7 +293,7 @@ function Runtime:Lookup(name: string, line: number?)
 	return nil
 end
 
-function Runtime:Declare(name: string, value, vtype: string?, const: boolean?, line: number?)
+function Runtime:Declare(name: string, value, vtype: string?, const: boolean?, _line: number?)
 	local fr = self:Frame()
 	local scope = fr and fr.scopes[#fr.scopes] or self.globals
 	scope[name] = { v = value, t = vtype, const = const }
@@ -279,12 +304,20 @@ function Runtime:SetName(name: string, value, line: number?)
 		local fr = self:Frame()
 		if fr and not fr.globalNames[name] then
 			local cell = fr.scopes[1][name]
-			if cell then cell.v = value else fr.scopes[1][name] = { v = value } end
+			if cell then
+				cell.v = value
+			else
+				fr.scopes[1][name] = { v = value }
+			end
 			return
 		end
 		local g = self.globals[name]
 		if g and g.const then rtError(line, "Cannot assign to built-in name '" .. name .. "'") end
-		if g then g.v = value else self.globals[name] = { v = value } end
+		if g then
+			g.v = value
+		else
+			self.globals[name] = { v = value }
+		end
 		return
 	end
 	local cell = self:Lookup(name, line)
@@ -354,7 +387,9 @@ function Runtime:Exec(s)
 				self:Alloc(size)
 				if d.list then
 					if #d.list > size then rtError(line, "Too many initialisers for array '" .. d.name .. "'") end
-					for i, e in ipairs(d.list) do value[i] = self:Coerce(s.vtype, self:Eval(e), line) end
+					for i, e in ipairs(d.list) do
+						value[i] = self:Coerce(s.vtype, self:Eval(e), line)
+					end
 				end
 			elseif d.list then
 				if string.sub(s.vtype, 1, 7) ~= "struct:" then rtError(line, "Brace initialiser needs an array or struct") end
@@ -401,7 +436,10 @@ function Runtime:Exec(s)
 		local sig, val = nil, nil
 		while s.cond == nil or truthy(self:Eval(s.cond)) do
 			sig, val = self:Exec(s.body)
-			if sig == "break" then sig = nil break end
+			if sig == "break" then
+				sig = nil
+				break
+			end
 			if sig == "return" then break end
 			sig = nil
 			if s.step then self:Eval(s.step) end
@@ -461,14 +499,20 @@ function Runtime:Exec(s)
 		for i, c in ipairs(s.cases) do
 			if not c.default then
 				for _, ce in ipairs(c.values) do
-					if self:Eval(ce) == v then start = i break end
+					if self:Eval(ce) == v then
+						start = i
+						break
+					end
 				end
 			end
 			if start then break end
 		end
 		if not start then
 			for i, c in ipairs(s.cases) do
-				if c.default then start = i break end
+				if c.default then
+					start = i
+					break
+				end
 			end
 		end
 		if start then
@@ -489,7 +533,9 @@ function Runtime:Exec(s)
 	elseif k == "Global" then
 		local fr = self:Frame()
 		if fr then
-			for _, n in ipairs(s.names) do fr.globalNames[n] = true end
+			for _, n in ipairs(s.names) do
+				fr.globalNames[n] = true
+			end
 		end
 		return nil
 	elseif k == "Try" then
@@ -518,7 +564,9 @@ function Runtime:Exec(s)
 		local v = self:Eval(s.value)
 		if not isList(v) then rtError(line, "Cannot unpack " .. typeName(v)) end
 		if v.n ~= #s.targets then rtError(line, "Expected " .. #s.targets .. " values to unpack, got " .. v.n) end
-		for i, t in ipairs(s.targets) do self:AssignTo(t, v[i], line) end
+		for i, t in ipairs(s.targets) do
+			self:AssignTo(t, v[i], line)
+		end
 		return nil
 	end
 	rtError(line, "Unsupported statement " .. tostring(k))
@@ -539,8 +587,12 @@ local function arith(rt, op: string, a, b, node)
 		end
 		if isList(a) and isList(b) then
 			local l = newList(rt)
-			for i = 1, a.n do l[i] = a[i] end
-			for i = 1, b.n do l[a.n + i] = b[i] end
+			for i = 1, a.n do
+				l[i] = a[i]
+			end
+			for i = 1, b.n do
+				l[a.n + i] = b[i]
+			end
 			l.n = a.n + b.n
 			rt:Alloc(l.n)
 			return l
@@ -556,7 +608,9 @@ local function arith(rt, op: string, a, b, node)
 		if py and isList(a) and typeof(b) == "number" then
 			local l = newList(rt)
 			for r = 0, b - 1 do
-				for i = 1, a.n do l[r * a.n + i] = a[i] end
+				for i = 1, a.n do
+					l[r * a.n + i] = a[i]
+				end
 			end
 			l.n = math.max(0, a.n * b)
 			rt:Alloc(l.n)
@@ -614,7 +668,12 @@ local function arith(rt, op: string, a, b, node)
 	if op == "in" or op == "notin" then
 		local found = false
 		if isList(b) then
-			for i = 1, b.n do if b[i] == a then found = true break end end
+			for i = 1, b.n do
+				if b[i] == a then
+					found = true
+					break
+				end
+			end
 		elseif isDict(b) then
 			found = b.map[a] ~= nil
 		elseif typeof(b) == "string" and typeof(a) == "string" then
@@ -642,10 +701,10 @@ function Runtime:IndexGet(obj, idx, line: number?)
 	if isList(obj) then
 		local i = toNum(idx, line)
 		if i ~= math.floor(i) then rtError(line, "Index must be a whole number") end
-		if self.lang == "pylite" and i < 0 then i += obj.n end
-		if i < 0 or i >= obj.n then
-			rtError(line, "Index " .. i .. " is out of bounds (size " .. obj.n .. ")")
+		if self.lang == "pylite" and i < 0 then
+			i += obj.n
 		end
+		if i < 0 or i >= obj.n then rtError(line, "Index " .. i .. " is out of bounds (size " .. obj.n .. ")") end
 		return obj[i + 1]
 	elseif isDict(obj) then
 		local v = obj.map[idx]
@@ -653,7 +712,9 @@ function Runtime:IndexGet(obj, idx, line: number?)
 		return v
 	elseif typeof(obj) == "string" then
 		local i = toNum(idx, line)
-		if i < 0 then i += #obj end
+		if i < 0 then
+			i += #obj
+		end
 		if i < 0 or i >= #obj then rtError(line, "String index out of range") end
 		if self.lang == "clite" then return string.byte(obj, i + 1) end
 		return string.sub(obj, i + 1, i + 1)
@@ -665,10 +726,10 @@ function Runtime:IndexSet(obj, idx, value, line: number?)
 	if isList(obj) then
 		local i = toNum(idx, line)
 		if i ~= math.floor(i) then rtError(line, "Index must be a whole number") end
-		if self.lang == "pylite" and i < 0 then i += obj.n end
-		if i < 0 or i >= obj.n then
-			rtError(line, "Index " .. i .. " is out of bounds (size " .. obj.n .. ")")
+		if self.lang == "pylite" and i < 0 then
+			i += obj.n
 		end
+		if i < 0 or i >= obj.n then rtError(line, "Index " .. i .. " is out of bounds (size " .. obj.n .. ")") end
 		obj[i + 1] = obj.etype and self:Coerce(obj.etype, value, line) or value
 		return
 	elseif isDict(obj) then
@@ -764,8 +825,12 @@ function Runtime:Eval(e)
 		if not n then rtError(e.line, "Cannot slice " .. typeName(obj)) end
 		local lo = e.lo and toNum(self:Eval(e.lo), e.line) or 0
 		local hi = e.hi and toNum(self:Eval(e.hi), e.line) or n
-		if lo < 0 then lo += n end
-		if hi < 0 then hi += n end
+		if lo < 0 then
+			lo += n
+		end
+		if hi < 0 then
+			hi += n
+		end
 		lo, hi = math.clamp(lo, 0, n), math.clamp(hi, 0, n)
 		if typeof(obj) == "string" then return string.sub(obj, lo + 1, hi) end
 		local l = newList(self)
@@ -794,15 +859,21 @@ function Runtime:Eval(e)
 		return self:EvalCall(e)
 	elseif k == "List" then
 		local items = {}
-		for i, it in ipairs(e.items) do items[i] = self:Eval(it) end
+		for i, it in ipairs(e.items) do
+			items[i] = self:Eval(it)
+		end
 		return newList(self, items)
 	elseif k == "Tuple" then
 		local items = {}
-		for i, it in ipairs(e.items) do items[i] = self:Eval(it) end
+		for i, it in ipairs(e.items) do
+			items[i] = self:Eval(it)
+		end
 		return newList(self, items)
 	elseif k == "Dict" then
 		local d = { __k = "dict", keys = {}, map = {} }
-		for i, ke in ipairs(e.keys) do self:IndexSet(d, self:Eval(ke), self:Eval(e.vals[i]), e.line) end
+		for i, ke in ipairs(e.keys) do
+			self:IndexSet(d, self:Eval(ke), self:Eval(e.vals[i]), e.line)
+		end
 		return d
 	elseif k == "Cast" then
 		local v = self:Eval(e.e)
@@ -851,12 +922,14 @@ METHODS.list = {
 		l[l.n] = args[1]
 		return nil
 	end,
-	pop = function(rt, l, args, line)
+	pop = function(_rt, l, args, line)
 		if l.n == 0 then rtError(line, "pop from empty list") end
 		local idx = args[1] and (toNum(args[1], line) + 1) or l.n
 		if idx < 1 or idx > l.n then rtError(line, "pop index out of range") end
 		local v = l[idx]
-		for i = idx, l.n - 1 do l[i] = l[i + 1] end
+		for i = idx, l.n - 1 do
+			l[i] = l[i + 1]
+		end
 		l[l.n] = nil
 		l.n -= 1
 		return v
@@ -864,29 +937,41 @@ METHODS.list = {
 	insert = function(rt, l, args, line)
 		local idx = math.clamp(toNum(args[1], line), 0, l.n) + 1
 		rt:Alloc(1)
-		for i = l.n, idx, -1 do l[i + 1] = l[i] end
+		for i = l.n, idx, -1 do
+			l[i + 1] = l[i]
+		end
 		l[idx] = args[2]
 		l.n += 1
 		return nil
 	end,
-	clear = function(rt, l)
-		for i = 1, l.n do l[i] = nil end
+	clear = function(_rt, l)
+		for i = 1, l.n do
+			l[i] = nil
+		end
 		l.n = 0
 		return nil
 	end,
-	index = function(rt, l, args, line)
-		for i = 1, l.n do if l[i] == args[1] then return i - 1 end end
+	index = function(_rt, l, args, line)
+		for i = 1, l.n do
+			if l[i] == args[1] then return i - 1 end
+		end
 		rtError(line, "ValueError: value is not in list")
 	end,
-	count = function(rt, l, args)
+	count = function(_rt, l, args)
 		local c = 0
-		for i = 1, l.n do if l[i] == args[1] then c += 1 end end
-		return c
-	end,
-	remove = function(rt, l, args, line)
 		for i = 1, l.n do
 			if l[i] == args[1] then
-				for j = i, l.n - 1 do l[j] = l[j + 1] end
+				c += 1
+			end
+		end
+		return c
+	end,
+	remove = function(_rt, l, args, line)
+		for i = 1, l.n do
+			if l[i] == args[1] then
+				for j = i, l.n - 1 do
+					l[j] = l[j + 1]
+				end
 				l[l.n] = nil
 				l.n -= 1
 				return nil
@@ -896,40 +981,86 @@ METHODS.list = {
 	end,
 }
 METHODS.dict = {
-	get = function(rt, d, args) local v = d.map[args[1]] if v == nil then return args[2] end return v end,
-	keys = function(rt, d) return newList(rt, table.clone(d.keys)) end,
+	get = function(_rt, d, args)
+		local v = d.map[args[1]]
+		if v == nil then return args[2] end
+		return v
+	end,
+	keys = function(rt, d)
+		return newList(rt, table.clone(d.keys))
+	end,
 	values = function(rt, d)
 		local out = {}
-		for i, k in ipairs(d.keys) do out[i] = d.map[k] end
+		for i, k in ipairs(d.keys) do
+			out[i] = d.map[k]
+		end
 		return newList(rt, out)
 	end,
 	items = function(rt, d)
 		local out = {}
-		for i, k in ipairs(d.keys) do out[i] = newList(rt, { k, d.map[k] }) end
+		for i, k in ipairs(d.keys) do
+			out[i] = newList(rt, { k, d.map[k] })
+		end
 		return newList(rt, out)
 	end,
 }
 METHODS.string = {
-	upper = function(rt, s) return string.upper(s) end,
-	lower = function(rt, s) return string.lower(s) end,
-	toUpperCase = function(rt, s) return string.upper(s) end,
-	toLowerCase = function(rt, s) return string.lower(s) end,
-	strip = function(rt, s) return (string.gsub(s, "^%s*(.-)%s*$", "%1")) end,
-	trim = function(rt, s) return (string.gsub(s, "^%s*(.-)%s*$", "%1")) end,
-	length = function(rt, s) return #s end,
-	toInt = function(rt, s) return truncInt(tonumber(string.match(s, "^%s*([%-%+]?%d+)")) or 0) end,
-	toFloat = function(rt, s) return tonumber(string.match(s, "^%s*([%-%+]?[%d%.]+)")) or 0 end,
-	indexOf = function(rt, s, args) local i = string.find(s, rt:ToStr(args[1]), 1, true) return i and i - 1 or -1 end,
-	find = function(rt, s, args) local i = string.find(s, rt:ToStr(args[1]), 1, true) return i and i - 1 or -1 end,
-	startswith = function(rt, s, args) local p = rt:ToStr(args[1]) return string.sub(s, 1, #p) == p end,
-	startsWith = function(rt, s, args) local p = rt:ToStr(args[1]) return string.sub(s, 1, #p) == p end,
-	endswith = function(rt, s, args) local p = rt:ToStr(args[1]) return p == "" or string.sub(s, -#p) == p end,
-	substring = function(rt, s, args, line)
+	upper = function(_rt, s)
+		return string.upper(s)
+	end,
+	lower = function(_rt, s)
+		return string.lower(s)
+	end,
+	toUpperCase = function(_rt, s)
+		return string.upper(s)
+	end,
+	toLowerCase = function(_rt, s)
+		return string.lower(s)
+	end,
+	strip = function(_rt, s)
+		return (string.gsub(s, "^%s*(.-)%s*$", "%1"))
+	end,
+	trim = function(_rt, s)
+		return (string.gsub(s, "^%s*(.-)%s*$", "%1"))
+	end,
+	length = function(_rt, s)
+		return #s
+	end,
+	toInt = function(_rt, s)
+		return truncInt(tonumber(string.match(s, "^%s*([%-%+]?%d+)")) or 0)
+	end,
+	toFloat = function(_rt, s)
+		return tonumber(string.match(s, "^%s*([%-%+]?[%d%.]+)")) or 0
+	end,
+	indexOf = function(rt, s, args)
+		local i = string.find(s, rt:ToStr(args[1]), 1, true)
+		return i and i - 1 or -1
+	end,
+	find = function(rt, s, args)
+		local i = string.find(s, rt:ToStr(args[1]), 1, true)
+		return i and i - 1 or -1
+	end,
+	startswith = function(rt, s, args)
+		local p = rt:ToStr(args[1])
+		return string.sub(s, 1, #p) == p
+	end,
+	startsWith = function(rt, s, args)
+		local p = rt:ToStr(args[1])
+		return string.sub(s, 1, #p) == p
+	end,
+	endswith = function(rt, s, args)
+		local p = rt:ToStr(args[1])
+		return p == "" or string.sub(s, -#p) == p
+	end,
+	substring = function(_rt, s, args, line)
 		local a = toNum(args[1], line)
 		local b = args[2] and toNum(args[2], line) or #s
 		return string.sub(s, a + 1, b)
 	end,
-	charAt = function(rt, s, args, line) local i = toNum(args[1], line) return string.byte(s, i + 1) or 0 end,
+	charAt = function(_rt, s, args, line)
+		local i = toNum(args[1], line)
+		return string.byte(s, i + 1) or 0
+	end,
 	replace = function(rt, s, args)
 		local from, to = rt:ToStr(args[1]), rt:ToStr(args[2])
 		if from == "" then return s end
@@ -937,7 +1068,10 @@ METHODS.string = {
 		local i = 1
 		while true do
 			local a, b = string.find(s, from, i, true)
-			if not a then table.insert(out, string.sub(s, i)) break end
+			if not a then
+				table.insert(out, string.sub(s, i))
+				break
+			end
 			table.insert(out, string.sub(s, i, a - 1))
 			table.insert(out, to)
 			i = b + 1
@@ -951,12 +1085,17 @@ METHODS.string = {
 		local sep = args[1] and rt:ToStr(args[1]) or nil
 		local parts = {}
 		if sep == nil or sep == "" then
-			for w in string.gmatch(s, "%S+") do table.insert(parts, w) end
+			for w in string.gmatch(s, "%S+") do
+				table.insert(parts, w)
+			end
 		else
 			local i = 1
 			while true do
 				local a, b = string.find(s, sep, i, true)
-				if not a then table.insert(parts, string.sub(s, i)) break end
+				if not a then
+					table.insert(parts, string.sub(s, i))
+					break
+				end
 				table.insert(parts, string.sub(s, i, a - 1))
 				i = b + 1
 				if #parts > 512 then break end
@@ -968,10 +1107,14 @@ METHODS.string = {
 		local l = args[1]
 		if not isList(l) then rtError(line, "join() needs a list") end
 		local parts = {}
-		for i = 1, l.n do parts[i] = rt:ToStr(l[i]) end
+		for i = 1, l.n do
+			parts[i] = rt:ToStr(l[i])
+		end
 		return table.concat(parts, s)
 	end,
-	isdigit = function(rt, s) return #s > 0 and string.match(s, "^%d+$") ~= nil end,
+	isdigit = function(_rt, s)
+		return #s > 0 and string.match(s, "^%d+$") ~= nil
+	end,
 }
 
 function Runtime:CallValue(fnv, args, nodes, line: number)
@@ -985,12 +1128,8 @@ function Runtime:CallValue(fnv, args, nodes, line: number)
 end
 
 function Runtime:CallUser(def, args, line: number)
-	if #args ~= #def.params then
-		rtError(line, def.name .. "() takes " .. #def.params .. " argument(s) but " .. #args .. " were given")
-	end
-	if self.depth >= MAX_DEPTH then
-		rtError(line, "Stack overflow: call depth exceeded " .. MAX_DEPTH .. " (runaway recursion?)")
-	end
+	if #args ~= #def.params then rtError(line, def.name .. "() takes " .. #def.params .. " argument(s) but " .. #args .. " were given") end
+	if self.depth >= MAX_DEPTH then rtError(line, "Stack overflow: call depth exceeded " .. MAX_DEPTH .. " (runaway recursion?)") end
 	local scope = {}
 	for i, p in ipairs(def.params) do
 		local v = args[i]
@@ -1013,9 +1152,7 @@ function Runtime:CallUser(def, args, line: number)
 		end
 		return val
 	end
-	if self.lang ~= "pylite" and def.rtype ~= "void" and def.rtype ~= "any" then
-		return self:DefaultValue(def.rtype, line)
-	end
+	if self.lang ~= "pylite" and def.rtype ~= "void" and def.rtype ~= "any" then return self:DefaultValue(def.rtype, line) end
 	return nil
 end
 
@@ -1023,7 +1160,9 @@ function Runtime:EvalCall(e)
 	local line = e.line
 	local callee = e.callee
 	local args = {}
-	for i, a in ipairs(e.args) do args[i] = self:Eval(a) end
+	for i, a in ipairs(e.args) do
+		args[i] = self:Eval(a)
+	end
 	if callee.k == "Name" then
 		local name = callee.name
 		local fn = self.prog.funcs[name]
@@ -1047,9 +1186,7 @@ function Runtime:EvalCall(e)
 			end
 			local nat = self.natives[objName .. "." .. callee.name]
 			if nat then return nat(self, args, e.args, line) end
-			if self.natives[objName .. ".__any"] then
-				return self.natives[objName .. ".__any"](self, callee.name, args, e.args, line)
-			end
+			if self.natives[objName .. ".__any"] then return self.natives[objName .. ".__any"](self, callee.name, args, e.args, line) end
 		end
 		local obj = self:Eval(callee.obj)
 		local tn = typeName(obj)
@@ -1089,7 +1226,11 @@ function Runtime:Main()
 					for _, n in ipairs(imp.from) do
 						local v = mod[n]
 						if v == nil then rtError(imp.line, "ImportError: cannot import '" .. n .. "' from '" .. base .. "'") end
-						if typeof(v) == "function" then self.natives[n] = v else self.globals[n] = { v = v } end
+						if typeof(v) == "function" then
+							self.natives[n] = v
+						else
+							self.globals[n] = { v = v }
+						end
 					end
 				end
 			else
@@ -1115,7 +1256,9 @@ end
 
 function Runtime:ModuleList(): string
 	local names = {}
-	for k in pairs(self.modules) do table.insert(names, k) end
+	for k in pairs(self.modules) do
+		table.insert(names, k)
+	end
 	table.sort(names)
 	return table.concat(names, ", ")
 end
@@ -1125,9 +1268,7 @@ function Runtime:Start()
 	self.co = coroutine.create(function()
 		local ok, err = pcall(self.Main, self)
 		if not ok then
-			if typeof(err) ~= "table" then
-				err = { line = self.line, msg = "Internal error: " .. tostring(err) }
-			end
+			if typeof(err) ~= "table" then err = { line = self.line, msg = "Internal error: " .. tostring(err) } end
 			return "error", err
 		end
 		return "done"
@@ -1215,11 +1356,11 @@ function Runtime:Snapshot()
 		end
 	end
 	for name, cell in pairs(self.globals) do
-		if not cell.const then
-			table.insert(out, { scope = "global", name = name, value = self:ToStr(cell.v, cell.t == "float") })
-		end
+		if not cell.const then table.insert(out, { scope = "global", name = name, value = self:ToStr(cell.v, cell.t == "float") }) end
 	end
-	table.sort(out, function(a, b) return a.scope == b.scope and a.name < b.name or a.scope > b.scope end)
+	table.sort(out, function(a, b)
+		return a.scope == b.scope and a.name < b.name or a.scope > b.scope
+	end)
 	return out
 end
 

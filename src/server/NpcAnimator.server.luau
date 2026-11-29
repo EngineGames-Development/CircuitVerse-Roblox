@@ -49,14 +49,14 @@ local function setup(rig: Model)
 		end
 	end
 	local prompt = root and root:FindFirstChildOfClass("ProximityPrompt")
-	if prompt and talkTrack then
-		prompt.Triggered:Connect(function()
-			if not talkTrack.IsPlaying then talkTrack:Play(0.2) end
-		end)
-	end
+	if prompt and talkTrack then prompt.Triggered:Connect(function()
+		if not talkTrack.IsPlaying then talkTrack:Play(0.2) end
+	end) end
 end
 
 for _, tag in ipairs({ "CVMentor", "CVSpecialist" }) do
-	for _, rig in ipairs(CollectionService:GetTagged(tag)) do task.spawn(setup, rig) end
+	for _, rig in ipairs(CollectionService:GetTagged(tag)) do
+		task.spawn(setup, rig)
+	end
 	CollectionService:GetInstanceAddedSignal(tag):Connect(setup)
 end

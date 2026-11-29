@@ -65,7 +65,11 @@ function Runner:PinName(n: number, line: number?): string
 	if not def then Runtime.Error(line, "No computing board on this bench") end
 	local name
 	if def.id == "board_uno" then
-		if n >= 0 and n <= 13 then name = "D" .. n elseif n >= 14 and n <= 19 then name = "A" .. (n - 14) end
+		if n >= 0 and n <= 13 then
+			name = "D" .. n
+		elseif n >= 14 and n <= 19 then
+			name = "A" .. (n - 14)
+		end
 	elseif def.id == "board_s3" then
 		name = "IO" .. n
 	elseif def.id == "board_pi" then
@@ -73,9 +77,7 @@ function Runner:PinName(n: number, line: number?): string
 	else
 		name = "IO" .. n
 	end
-	if not name or not Registry.PinIndex(def, name) then
-		Runtime.Error(line, "Pin " .. tostring(n) .. " does not exist on " .. def.name)
-	end
+	if not name or not Registry.PinIndex(def, name) then Runtime.Error(line, "Pin " .. tostring(n) .. " does not exist on " .. def.name) end
 	return name :: string
 end
 
@@ -140,14 +142,20 @@ function Runner:BuildHal()
 		local name = self:PinName(n, line)
 		return self:PinVolts(name) > logicV / 2
 	end
-	hal.setAdcBits = function(bits) self.adcBitsOverride = math.clamp(math.floor(bits), 8, 12) end
+	hal.setAdcBits = function(bits)
+		self.adcBitsOverride = math.clamp(math.floor(bits), 8, 12)
+	end
 	hal.analogRead = function(n, line)
 		local def = self.boardDef
 		local bits = self.adcBitsOverride or def.mcu.adcBits
 		if bits == 0 then Runtime.Error(line, def.name .. " has no analog inputs (use an external ADC)") end
 		local name
 		if def.id == "board_uno" then
-			if n >= 0 and n <= 5 then name = "A" .. n elseif n >= 14 and n <= 19 then name = "A" .. (n - 14) end
+			if n >= 0 and n <= 5 then
+				name = "A" .. n
+			elseif n >= 14 and n <= 19 then
+				name = "A" .. (n - 14)
+			end
 		else
 			name = "IO" .. n
 			local idx = Registry.PinIndex(def, name)
@@ -227,7 +235,9 @@ function Runner:BuildHal()
 	end
 	hal.serialAvailable = function()
 		local n = 0
-		for _, l in ipairs(self.serialIn) do n += #l + 1 end
+		for _, l in ipairs(self.serialIn) do
+			n += #l + 1
+		end
 		return n
 	end
 	hal.serialRead = function()
@@ -252,9 +262,7 @@ function Runner:BuildHal()
 			if def.sim == "busdevice" and def.bus == kind then
 				local pn = self.solver.nets.pinNet[c.id]
 				local dev = self.solver.byId[c.id]
-				if pn.SDA == sdaNet and pn.SCL == sclNet and dev and dev.powered then
-					return self:BusApi(c, kind)
-				end
+				if pn.SDA == sdaNet and pn.SCL == sclNet and dev and dev.powered then return self:BusApi(c, kind) end
 			end
 		end
 		return nil
@@ -276,13 +284,24 @@ end
 
 function Runner:BusApi(comp, kind)
 	if kind == "imu" or kind == "env" then
-		return { read = function(f) return comp.props[f] or 0 end }
+		return {
+			read = function(f)
+				return comp.props[f] or 0
+			end,
+		}
 	elseif kind == "lcd" then
 		local lcd = self.lcd
 		return {
-			clear = function() lcd.lines = { "", "" } lcd.col, lcd.row = 0, 0 end,
-			backlight = function(on) lcd.backlight = on end,
-			setCursor = function(c, r) lcd.col, lcd.row = math.clamp(c, 0, 15), math.clamp(r, 0, 1) end,
+			clear = function()
+				lcd.lines = { "", "" }
+				lcd.col, lcd.row = 0, 0
+			end,
+			backlight = function(on)
+				lcd.backlight = on
+			end,
+			setCursor = function(c, r)
+				lcd.col, lcd.row = math.clamp(c, 0, 15), math.clamp(r, 0, 1)
+			end,
 			print = function(s)
 				local lineText = lcd.lines[lcd.row + 1]
 				lineText = lineText .. string.rep(" ", math.max(0, lcd.col - #lineText))
@@ -297,11 +316,22 @@ function Runner:BusApi(comp, kind)
 			if #o.ops < 300 then table.insert(o.ops, op) end
 		end
 		return {
-			clear = function() o.ops = {} end,
-			text = function(x, y, s) push({ "t", x, y, string.sub(s, 1, 21) }) end,
-			pixel = function(x, y) push({ "p", x, y }) end,
-			rect = function(x, y, w, h) push({ "r", x, y, w, h }) end,
-			show = function() o.shown = table.clone(o.ops) o.version = (o.version or 0) + 1 end,
+			clear = function()
+				o.ops = {}
+			end,
+			text = function(x, y, s)
+				push({ "t", x, y, string.sub(s, 1, 21) })
+			end,
+			pixel = function(x, y)
+				push({ "p", x, y })
+			end,
+			rect = function(x, y, w, h)
+				push({ "r", x, y, w, h })
+			end,
+			show = function()
+				o.shown = table.clone(o.ops)
+				o.version = (o.version or 0) + 1
+			end,
 		}
 	end
 	return nil
@@ -328,7 +358,11 @@ function Runner:LoadProgram(lang: string, src: string)
 	if def.mcu.computer and lang ~= "pylite" then return false, { { line = 0, msg = "The Volta Pi runs PyLite programs" } } end
 	if not def.mcu.computer and lang ~= "clite" then return false, { { line = 0, msg = def.name .. " is programmed in CLite" } } end
 	local prog, err
-	if lang == "clite" then prog, err = CParser.Parse(src) else prog, err = PyParser.Parse(src) end
+	if lang == "clite" then
+		prog, err = CParser.Parse(src)
+	else
+		prog, err = PyParser.Parse(src)
+	end
 	if not prog then return false, { err } end
 	local hal = self:BuildHal()
 	self.hal = hal
@@ -340,8 +374,7 @@ function Runner:LoadProgram(lang: string, src: string)
 	else
 		natives, modules = API.BuildPy(hal, self.fs)
 	end
-	self.rt = Runtime.new(prog, { natives = natives, modules = modules, constants = constants,
-		stepsPerTick = def.mcu.computer and 900 or 500 })
+	self.rt = Runtime.new(prog, { natives = natives, modules = modules, constants = constants, stepsPerTick = def.mcu.computer and 900 or 500 })
 	self.program = { lang = lang }
 	return true, nil
 end
@@ -386,7 +419,9 @@ function Runner:FpgaStep(dt: number)
 	if sigs.io_in then
 		local v = 0
 		for i = 0, 15 do
-			if self:PinVolts("IO" .. i) > 1.65 then v += 2 ^ i end
+			if self:PinVolts("IO" .. i) > 1.65 then
+				v += 2 ^ i
+			end
 		end
 		sim:Set("io_in", v)
 	end
@@ -421,7 +456,9 @@ end
 ----------------------------------------------------------------- scope / logic analyzer
 function Runner:SetProbes(points: { string })
 	self.scope.channels = {}
-	for i = 1, math.min(#points, 4) do self.scope.channels[i] = points[i] end
+	for i = 1, math.min(#points, 4) do
+		self.scope.channels[i] = points[i]
+	end
 	self.scope.samples = {}
 end
 
@@ -444,9 +481,7 @@ function Runner:Tick(dt: number)
 	for _ = 1, substeps do
 		-- the program sees the circuit as solved at the end of the previous substep;
 		-- its pin changes take effect in this substep's solve
-		if self.rt then
-			self.rt:Tick(self.time, sdt)
-		end
+		if self.rt then self.rt:Tick(self.time, sdt) end
 		if self.fpga then self:FpgaStep(sdt) end
 		self.solver:Step(sdt)
 		self.time += sdt

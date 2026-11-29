@@ -38,7 +38,9 @@ local function part(props)
 	p.CastShadow = false
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
-	for k, v in pairs(props) do (p :: any)[k] = v end
+	for k, v in pairs(props) do
+		(p :: any)[k] = v
+	end
 	return p
 end
 
@@ -98,32 +100,65 @@ local function buildBody(def, comp, pins, board: BasePart, folder: Instance)
 			body = AssetKit.Fit(template, cfBase, 0.32)
 		end
 	elseif sim == "led" or sim == "rgbled" then
-		body = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.32, 0.22, 0.22), Color = def.color, Material = Enum.Material.Glass, Transparency = 0.25 })
+		body = part({
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.32, 0.22, 0.22),
+			Color = def.color,
+			Material = Enum.Material.Glass,
+			Transparency = 0.25,
+		})
 		body.CFrame = cfBase * CFrame.new(0, 0.28, 0) * CFrame.Angles(0, 0, math.pi / 2)
-		local dome = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.22, 0.22, 0.22), Color = def.color, Material = Enum.Material.Glass, Transparency = 0.25 })
+		local dome =
+			part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.22, 0.22, 0.22), Color = def.color, Material = Enum.Material.Glass, Transparency = 0.25 })
 		dome.CFrame = cfBase * CFrame.new(0, 0.44, 0)
 		dome.Name = "Dome"
 		dome.Parent = body
 	elseif sim == "resistor" or sim == "diode" or sim == "zener" or sim == "fuse" or sim == "inductor" then
-		body = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(math.max(span * 0.55, 0.3), 0.14, 0.14), Color = def.color, Material = Enum.Material.SmoothPlastic })
+		body = part({
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(math.max(span * 0.55, 0.3), 0.14, 0.14),
+			Color = def.color,
+			Material = Enum.Material.SmoothPlastic,
+		})
 		body.CFrame = cf * CFrame.new(0, h, 0) * CFrame.Angles(0, math.pi / 2, 0)
 		-- colour bands from the resistance value (first two digits + multiplier)
 		if sim == "resistor" then
-			local bandColors = { [0] = Color3.fromRGB(20, 20, 20), Color3.fromRGB(120, 70, 30), Color3.fromRGB(200, 30, 30), Color3.fromRGB(240, 130, 20),
-				Color3.fromRGB(240, 220, 30), Color3.fromRGB(40, 160, 60), Color3.fromRGB(30, 80, 200), Color3.fromRGB(130, 50, 180), Color3.fromRGB(130, 130, 130), Color3.fromRGB(240, 240, 240) }
+			-- selene: allow(mixed_table)
+			local bandColors = {
+				[0] = Color3.fromRGB(20, 20, 20),
+				Color3.fromRGB(120, 70, 30),
+				Color3.fromRGB(200, 30, 30),
+				Color3.fromRGB(240, 130, 20),
+				Color3.fromRGB(240, 220, 30),
+				Color3.fromRGB(40, 160, 60),
+				Color3.fromRGB(30, 80, 200),
+				Color3.fromRGB(130, 50, 180),
+				Color3.fromRGB(130, 130, 130),
+				Color3.fromRGB(240, 240, 240),
+			}
 			local r = comp.props.resistance
 			local exp = math.max(0, math.floor(math.log10(r)) - 1)
 			local digits = math.floor(r / 10 ^ exp + 0.5)
 			local d1, d2 = math.floor(digits / 10) % 10, digits % 10
 			for i, c in ipairs({ d1, d2, exp }) do
-				local band = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.03, 0.15, 0.15), Color = bandColors[c] or bandColors[0], Material = Enum.Material.SmoothPlastic })
+				local band = part({
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(0.03, 0.15, 0.15),
+					Color = bandColors[c] or bandColors[0],
+					Material = Enum.Material.SmoothPlastic,
+				})
 				band.CFrame = body.CFrame * CFrame.new((i - 2) * 0.07, 0, 0)
 				band.Parent = body
 			end
 		end
 	elseif sim == "capacitor" then
 		local elec = comp.props.polarized
-		body = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(elec and 0.45 or 0.12, elec and 0.3 or 0.22, elec and 0.3 or 0.22), Color = def.color, Material = Enum.Material.SmoothPlastic })
+		body = part({
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(elec and 0.45 or 0.12, elec and 0.3 or 0.22, elec and 0.3 or 0.22),
+			Color = def.color,
+			Material = Enum.Material.SmoothPlastic,
+		})
 		body.CFrame = cfBase * CFrame.new(0, elec and 0.32 or 0.2, 0) * CFrame.Angles(0, 0, elec and math.pi / 2 or 0)
 	elseif def.straddle and (def.category == "ic") then
 		local w = ((maxX - minX) + 0.25)
@@ -208,16 +243,18 @@ function Visual.Render(bench)
 	if not board or not board:IsA("BasePart") then return end
 	local folder = model:FindFirstChild("Build")
 	if folder then folder:Destroy() end
-	for _, a in ipairs(board:GetChildren()) do if a:IsA("Attachment") and string.sub(a.Name, 1, 2) == "W_" then a:Destroy() end end
-	for _, d in ipairs(model:GetDescendants()) do if d:IsA("Attachment") and string.sub(d.Name, 1, 2) == "W_" then d:Destroy() end end
+	for _, a in ipairs(board:GetChildren()) do
+		if a:IsA("Attachment") and string.sub(a.Name, 1, 2) == "W_" then a:Destroy() end
+	end
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Attachment") and string.sub(d.Name, 1, 2) == "W_" then d:Destroy() end
+	end
 	folder = Instance.new("Folder")
 	folder.Name = "Build"
 	local circuit = bench.circuit
 	for _, comp in pairs(circuit.comps) do
 		local def = Registry.Get(comp.type)
-		if def and not def.offboard then
-			buildBody(def, comp, Model.PinPoints(comp), board, folder)
-		end
+		if def and not def.offboard then buildBody(def, comp, Model.PinPoints(comp), board, folder) end
 	end
 	local cache = {}
 	for _, w in pairs(circuit.wires) do

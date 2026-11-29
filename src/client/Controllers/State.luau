@@ -17,9 +17,15 @@ function State.Init()
 		State.Profile = p
 		State.Changed:Fire(p)
 	end)
-	Net.On("notify", function(n) State.Notify:Fire(n) end)
-	Net.On("showcase", function(list) State.Showcase = list end)
-	Net.On("leaderboard", function(b) State.Leaderboard = b end)
+	Net.On("notify", function(n)
+		State.Notify:Fire(n)
+	end)
+	Net.On("showcase", function(list)
+		State.Showcase = list
+	end)
+	Net.On("leaderboard", function(b)
+		State.Leaderboard = b
+	end)
 	task.spawn(function()
 		for _ = 1, 20 do
 			local ok, p = Net.Request("Profile.Get")

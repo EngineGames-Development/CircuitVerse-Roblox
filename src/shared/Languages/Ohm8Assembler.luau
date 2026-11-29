@@ -7,8 +7,22 @@
 local Asm = {}
 
 Asm.Opcodes = {
-	NOP = 0x0, LDA = 0x1, LDI = 0x2, STA = 0x3, ADD = 0x4, SUB = 0x5, ADI = 0x6, AND = 0x7,
-	OR = 0x8, XOR = 0x9, JMP = 0xA, JZ = 0xB, JC = 0xC, OUT = 0xD, IN = 0xE, HLT = 0xF,
+	NOP = 0x0,
+	LDA = 0x1,
+	LDI = 0x2,
+	STA = 0x3,
+	ADD = 0x4,
+	SUB = 0x5,
+	ADI = 0x6,
+	AND = 0x7,
+	OR = 0x8,
+	XOR = 0x9,
+	JMP = 0xA,
+	JZ = 0xB,
+	JC = 0xC,
+	OUT = 0xD,
+	IN = 0xE,
+	HLT = 0xF,
 }
 local NO_OPERAND = { NOP = true, OUT = true, IN = true, HLT = true }
 
@@ -24,7 +38,9 @@ end
 function Asm.Assemble(src: string)
 	if #src > 8000 then return nil, { { line = 1, msg = "Program too long" } } end
 	local lines = {}
-	for l in string.gmatch(src .. "\n", "(.-)\r?\n") do table.insert(lines, l) end
+	for l in string.gmatch(src .. "\n", "(.-)\r?\n") do
+		table.insert(lines, l)
+	end
 	local labels, errors = {}, {}
 	local function pass(emit: boolean)
 		local addr = 0
@@ -60,7 +76,10 @@ function Asm.Assemble(src: string)
 						addr = value(arg) or addr
 					elseif mnem == ".BYTE" then
 						for item in string.gmatch(arg, "[^,%s]+") do
-							if addr > 255 then table.insert(errors, { line = ln, msg = "Program exceeds 256 bytes" }) break end
+							if addr > 255 then
+								table.insert(errors, { line = ln, msg = "Program exceeds 256 bytes" })
+								break
+							end
 							mem[addr + 1] = value(item) or 0
 							addr += 1
 						end
@@ -69,7 +88,10 @@ function Asm.Assemble(src: string)
 						if not op then
 							if emit then table.insert(errors, { line = ln, msg = "Unknown instruction '" .. mnem .. "'" }) end
 						else
-							if addr > 254 then table.insert(errors, { line = ln, msg = "Program exceeds 256 bytes" }) break end
+							if addr > 254 then
+								table.insert(errors, { line = ln, msg = "Program exceeds 256 bytes" })
+								break
+							end
 							local operand = 0
 							if NO_OPERAND[mnem] then
 								if arg ~= "" and emit then table.insert(errors, { line = ln, msg = mnem .. " takes no operand" }) end
