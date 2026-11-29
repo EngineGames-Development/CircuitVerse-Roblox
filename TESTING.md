@@ -199,6 +199,20 @@ Playtest on the Embedded taster, all with real clicks:
 
 Not tested: number fields typed by keyboard (the harness' text input doesn't reach text boxes), touch, gamepad.
 
+## Pi blocks (Studio Play): verified 2026-11-29
+80/80 tests:
+* Every Pi block parses as PyLite, including an empty container (`pass`).
+* Pi blink blocks at 250 ms solve Twice as Fast; the blocks read back.
+* Pins are clamped to GPIO 2–27, and Uno-only blocks are dropped on the Pi.
+
+Playtest on the Computer taster:
+* The palette showed only Pi blocks with Pi defaults.
+* Built the blink with real clicks: setup target, set pin 17 as OUT, on / wait / on (flipped to LOW) / wait.
+* The waits were set to 250 by putting the text in the box and releasing focus from a script, which fires the
+  same handler as typing; the harness' keyboard text doesn't reach text boxes.
+* ▶ Upload & Run typed `python blocks.py` in the terminal, and the server stored the program.
+* Check → ★★★ at 1.88 Hz. Reopening the bench restored the 5 blocks from blocks.py.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

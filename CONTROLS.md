@@ -28,11 +28,12 @@ When a window opens with a gamepad, the first button inside it is selected.
 | Probe | multimeter V / A / Ω / continuity: red point, then black point | | |
 | Inspector | hold buttons (works with mouse, finger or **A**), flip switches, change values, sensor environment | | |
 
-## Blocks (embedded benches)
+## Blocks (embedded benches and the Volta Pi)
 Tap / click a block on the left to add it where the purple bar is (**＋ put new blocks here** moves it: into
 "when the board starts", "forever", or inside an *if* / *repeat*). Tap a value to change it (pins and numbers are
 text boxes, HIGH / LOW and modes cycle). ▲ ▼ move a block, ✕ removes it. **▶ Upload & Run** runs it; the Code tab
-shows the CLite the blocks wrote.
+shows the CLite the blocks wrote. On the Pi the blocks write `blocks.py` (Editor tab) and run it with
+`python blocks.py` in the terminal.
 
 ## Code IDE
 Verify, Upload & Run, Stop, Step, Continue; tap / click the line-number gutter for breakpoints; Templates cycles

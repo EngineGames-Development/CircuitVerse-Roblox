@@ -3,6 +3,7 @@
 return function(OW)
 	local Blocks = require(OW.Languages.Blocks)
 	local CParser = require(OW.Languages.CLiteParser)
+	local PyParser = require(OW.Languages.PyLiteParser)
 	local Puzzles = require(OW.Content.Puzzles)
 	local Model = require(OW.Simulation.CircuitModel)
 	local services = game:GetService("ServerScriptService").CircuitVerseServer.Services:Clone()
@@ -84,6 +85,51 @@ return function(OW)
 			local edited = string.gsub(code, "delay%(500%)", "delay(100)", 1)
 			t.ok(Blocks.FromCode(edited) == nil, "edited code is no longer blocks")
 			t.ok(Blocks.FromCode("void setup() {}\nvoid loop() {}\n") == nil, "typed code has no blocks")
+		end,
+		["every Pi block compiles to valid PyLite"] = function(t)
+			local loop = {}
+			for name in pairs(Blocks.Types) do
+				local b = Blocks.Make(name, "pylite")
+				if b then
+					if b.body then table.insert(b.body, Blocks.Make("wait", "pylite")) end
+					if b.alt then table.insert(b.alt, Blocks.Make("print", "pylite")) end
+					table.insert(loop, b)
+				end
+			end
+			-- an empty container must still be valid Python (pass)
+			table.insert(loop, Blocks.Make("repeat", "pylite"))
+			local code = Blocks.ToPyLite({ setup = { Blocks.Make("pinMode", "pylite") }, loop = loop })
+			local _, err = PyParser.Parse(code)
+			t.ok(err == nil, "parse error: " .. (err and (tostring(err.line) .. ": " .. tostring(err.msg)) or "") .. " :: " .. code)
+			t.ok(Blocks.Make("beep", "pylite") == nil and Blocks.Make("ifAnalog", "pylite") == nil, "no beep / analog blocks on the Pi")
+		end,
+		["Pi blink blocks solve Twice as Fast"] = function(t)
+			local b = bench()
+			local p = Puzzles.ById.pz_pi_faster
+			PS.Load(b, p)
+			local prog = {
+				setup = { block("pinMode", { pin = 17, mode = "OUT" }) },
+				loop = {
+					block("write", { pin = 17, level = "HIGH" }),
+					block("wait", { ms = 250 }),
+					block("write", { pin = 17, level = "LOW" }),
+					block("wait", { ms = 250 }),
+				},
+			}
+			local code = Blocks.ToPyLite(prog)
+			t.ok(string.find(code, "gpio.output(17, 1)", 1, true) ~= nil and string.find(code, "time.sleep(0.25)", 1, true) ~= nil, code)
+			-- the Pi verifies the program it last ran (the terminal sends it as code.pylite)
+			b.code.pylite = code
+			local ok, results = PS.Evaluate(b, p)
+			t.ok(ok, results[1] and results[1].text or "")
+			local back = Blocks.FromCode(code, "pylite")
+			t.ok(back ~= nil and Blocks.Count(back) == 5, "Pi blocks read back")
+			t.eq(
+				Blocks.Clean({ setup = { { t = "write", f = { pin = 99 } }, { t = "beep", f = {} } } }, "pylite").setup[1].f.pin,
+				27,
+				"Pi pins are clamped to GPIO 2-27"
+			)
+			t.eq(#Blocks.Clean({ setup = { { t = "beep", f = {} } } }, "pylite").setup, 0, "Uno-only blocks are dropped on the Pi")
 		end,
 		["untrusted block data is cleaned"] = function(t)
 			local deep = { t = "repeat", f = { n = 2 }, body = {} }

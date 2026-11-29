@@ -508,6 +508,28 @@ local function piTabs(body, s, tabsDef)
 		fs:Write("/home/volta/main.py", code, false)
 		s.openFile("/home/volta/main.py")
 	end
+	-- the Blocks tab keeps its program in blocks.py and runs it from the terminal like a typed command
+	local BLOCKS_FILE = "/home/volta/blocks.py"
+	s.piBlocks = {
+		target = "pylite",
+		runNote = "Running blocks.py on the Pi (python blocks.py). Watch the Terminal and Circuit tabs.",
+		read = function()
+			local okRead, data = fs:Read(BLOCKS_FILE)
+			return okRead and data or ""
+		end,
+		write = function(text, now)
+			fs:Write(BLOCKS_FILE, text, false)
+			if current == BLOCKS_FILE then fileIde:SetText(text) end
+			if now then
+				s.op({ k = "pifs", data = fs:Serialize() }, true)
+			else
+				syncFs()
+			end
+		end,
+		run = function()
+			termIde.opts.onConsoleInput("python blocks.py")
+		end,
+	}
 	return { terminal = term, files = editorFrame }, conn
 end
 
@@ -1134,7 +1156,16 @@ function WS.Open(screen: ScreenGui, s, onClose)
 	elseif kind == "pi" then
 		local frames, conn = piTabs(body, s, tabsDef)
 		table.insert(conns, conn)
+		local bf = New("Frame", { Name = "Blocks", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = body })
+		local be = BlocksEditor.new(bf, s, s.piBlocks)
+		table.insert(
+			conns,
+			s.Changed:Connect(function(what)
+				if what == "pifs" or what == "full" then be:FromServer() end
+			end)
+		)
 		addTab("terminal", "Terminal", frames.terminal)
+		addTab("blocks", "Blocks", bf)
 		addTab("files", "Editor", frames.files)
 		frames.terminal.Visible = false
 	elseif kind == "fpga" then

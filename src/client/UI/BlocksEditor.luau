@@ -29,16 +29,22 @@ local function tokens(label: string)
 	return out
 end
 
-local function plainLabel(def): string
+local function plainLabel(def, target): string
 	return (string.gsub(def.label, "{(%w+)}", function(k)
-		local v = def.fields[k] and def.fields[k].default
+		local v = def.fields[k] and Blocks.Field(def, k, target).default
 		return tostring(v)
 	end))
 end
 
-function BE.new(parent: Instance, s)
+-- opts (all optional): target = "clite" | "pylite"; read() -> the program text the blocks live in;
+-- write(text, now) stores it; run() uploads / runs it; runNote = status text while running
+function BE.new(parent: Instance, s, opts)
 	local self = setmetatable({}, BE)
 	self.s = s
+	opts = opts or {}
+	self.opts = opts
+	self.target = nil
+	self.lang = opts.target or "clite"
 	self.prog = Blocks.New()
 	self.root = New("Frame", { Name = "BlocksEditor", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = parent })
 	-- palette
@@ -51,7 +57,7 @@ function BE.new(parent: Instance, s)
 		Kit.Label({ Text = string.upper(cat), TextSize = 11, Font = T.FontBold, Color = T.Accent2, Order = order, Parent = list })
 		local names = {}
 		for name, def in pairs(Blocks.Types) do
-			if def.category == cat then table.insert(names, name) end
+			if def.category == cat and Blocks.Available(name, self.lang) then table.insert(names, name) end
 		end
 		table.sort(names)
 		for _, name in ipairs(names) do
@@ -59,7 +65,7 @@ function BE.new(parent: Instance, s)
 			order += 1
 			local b = Kit.Button({
 				Name = "Add_" .. name,
-				Text = plainLabel(def),
+				Text = plainLabel(def, self.lang),
 				Size = UDim2.new(1, -8, 0, 30),
 				Style = "ghost",
 				Order = order,
@@ -91,8 +97,12 @@ function BE.new(parent: Instance, s)
 		OnClick = function()
 			Kit.Sound("run")
 			self:Push(true)
-			if self.s.runCode then self.s.runCode() end
-			self.status.Text = "Running your blocks on the board. Watch the Circuit tab."
+			if self.opts.run then
+				self.opts.run()
+			elseif self.s.runCode then
+				self.s.runCode()
+			end
+			self.status.Text = self.opts.runNote or "Running your blocks on the board. Watch the Circuit tab."
 		end,
 	})
 	Kit.Button({
@@ -132,7 +142,7 @@ function BE:Add(t: string)
 		self.status.Text = "That's the most blocks a program can have"
 		return
 	end
-	local b = Blocks.Make(t)
+	local b = Blocks.Make(t, self.lang)
 	if not b then return end
 	table.insert(self:Target(), b)
 	self:Changed()
@@ -145,10 +155,14 @@ end
 
 -- send the generated CLite to the code editor and the bench (quietly; the server never sees blocks)
 function BE:Push(now: boolean)
-	local code = Blocks.ToCLite(self.prog)
+	local code = Blocks.Generate(self.prog, self.lang)
 	self.lastCode = code
 	local function send()
-		if self.s.setCode then self.s.setCode("clite", code) end
+		if self.opts.write then
+			self.opts.write(code, now)
+		elseif self.s.setCode then
+			self.s.setCode("clite", code)
+		end
 	end
 	if now then
 		send()
@@ -163,9 +177,14 @@ end
 
 -- load the blocks stored in the bench's code; typed code leaves the blocks alone and says so
 function BE:FromServer(initial: boolean?)
-	local code = self.s.state.code and self.s.state.code.clite or ""
+	local code
+	if self.opts.read then
+		code = self.opts.read() or ""
+	else
+		code = self.s.state.code and self.s.state.code.clite or ""
+	end
 	if code == self.lastCode then return end
-	local prog = Blocks.FromCode(code)
+	local prog = Blocks.FromCode(code, self.lang)
 	if prog then
 		self.prog = prog
 		self.typed = false
@@ -246,7 +265,7 @@ function BE:RenderList(list, depth: number, order, label: string)
 			if typeof(tok) == "string" then
 				Kit.Label({ Text = tok, TextSize = 13, Size = UDim2.fromOffset(#tok * 7 + 4, ROW_H), Order = k, Parent = line })
 			else
-				fieldWidget(self, line, b, tok.field, def.fields[tok.field], k)
+				fieldWidget(self, line, b, tok.field, Blocks.Field(def, tok.field, self.lang), k)
 			end
 		end
 		-- move / delete
@@ -277,7 +296,7 @@ function BE:RenderList(list, depth: number, order, label: string)
 			self:Changed()
 		end)
 		if def.container then
-			self:RenderList(b.body, depth + 1, order, "inside " .. plainLabel(def))
+			self:RenderList(b.body, depth + 1, order, "inside " .. plainLabel(def, self.lang))
 			if def.elseBranch then
 				order.n += 1
 				Kit.Label({

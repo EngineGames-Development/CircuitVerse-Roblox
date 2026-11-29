@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+* **Pi blocks**: the Volta Pi has a Blocks tab too.
+  * The same blocks generate PyLite (gpio, time, `while True:`), with Pi pins (GPIO 2–27), OUT / IN / PULL_UP and
+    PWM as a percentage. Beep and analog blocks are Uno-only.
+  * The program lives in `/home/volta/blocks.py`, and ▶ Upload & Run types `python blocks.py` in the terminal, so the
+    Pi checks the program the same way as a typed one.
 * **Block coding** (`Languages/Blocks`, `UI/BlocksEditor`): embedded benches have a Blocks tab.
   * Blocks: set pin mode, turn pin on/off, brightness, wait, beep, print, if pin, if analog, repeat.
   * Blocks go into "when the board starts" or "forever". Fields are tap / type, and blocks can be moved up / down or
