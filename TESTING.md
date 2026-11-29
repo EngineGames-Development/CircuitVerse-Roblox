@@ -118,6 +118,15 @@ loose jumper and placing the resistor worked. Check → ★★★, 1 piece, +55 
 Next puzzle → Doorbell loaded (button ×1, 3D bench rebuilt). Reset → back to the preset, 0 pieces. Board edits
 were sent by script, not by clicking holes; the look of the arcade was not checked visually.
 
+## Open labs and tasters (Studio Play): verified 2026-11-29
+69/69 tests (Puzzles.spec: reference solutions for the 3 taster puzzles, Night Light rejects a 220 Ω base resistor,
+tasters belong to their labs, Blink loads its starter code). Playtest at Tier 1: walked through the Tier 3
+Embedded lab's south door (first attempt was blocked by a shelf in the doorway, now removed) and got the "You're
+early" note; E on the taster bench opened the Embedded taster picker; Blink! loaded with its starter code in the
+code tab; code changed (set on the TextBox from a script: the harness' keyboard text input didn't reach the box)
+and Check → ★★★, 0.88 Hz. `Mission.Submit t3_blink` at Tier 1 → passed, reward held for Tier 3, nothing paid. The
+Analog tasters are covered by tests only, not played. The look of the new benches wasn't checked visually.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

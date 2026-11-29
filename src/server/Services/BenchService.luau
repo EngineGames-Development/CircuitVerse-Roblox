@@ -204,7 +204,7 @@ end
 ----------------------------------------------------------------- puzzle rules
 -- A puzzle bench with a puzzle loaded only allows the puzzle's parts (in its quantities) and never lets the
 -- preset's bolted-down pieces be moved, removed or rewired. Interactive inputs on them can still be used.
-local PUZZLE_OPS = { place = true, move = true, remove = true, wire = true, unwire = true, prop = true, clear = true }
+local PUZZLE_OPS = { place = true, move = true, remove = true, wire = true, unwire = true, prop = true, clear = true, code = true }
 local PUZZLE_PROPS = { pressed = true, position = true }
 
 function BenchService.PuzzleView(pz)
@@ -325,6 +325,11 @@ Ops.clear = function(player, b)
 		end
 		for id in pairs(b.circuit.wires) do
 			if not b.puzzle.locked[id] then b.circuit.wires[id] = nil end
+		end
+		local code = b.puzzle.code
+		if code then
+			b.code[code.lang] = code.text
+			broadcast(b, "code")
 		end
 		return "circuit"
 	end

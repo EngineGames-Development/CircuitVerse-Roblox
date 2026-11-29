@@ -1,5 +1,7 @@
 -- CircuitVerse puzzle rooms: short breadboard puzzles with a few parts and one goal.
 --
+-- Puzzles belong to a lab (default the Puzzle Arcade on the plaza); the taster puzzles let anyone try a lab's
+-- stations before they have its rank (rewards are the same for everyone).
 -- Each puzzle starts from a preset board. Preset parts and wires are bolted down (the player can't move or remove
 -- them), except those marked "loose" (last entry: part of the puzzle: e.g. a jumper that has to go). The player gets a
 -- limited supply of `parts`; wires are free. The same simulation checks as missions (Content/MissionChecks) decide
@@ -97,12 +99,73 @@ local list = {
 			{ type = "ledLit", min = 1 },
 		},
 	},
+	----------------------------------------------------------------- lab tasters: try a lab before its rank
+	{
+		id = "pz_analog_switch",
+		lab = "Analog Electronics Lab",
+		title = "Transistor Switch",
+		goal = "A tiny button current switches a bigger LED current through the transistor.",
+		hint = "NPN legs are E, B, C from left to right. C goes to the LED's column 12, E to the grounded column 10. "
+			.. "The button feeds the base through a resistor.",
+		parts = { npn = 1, resistor = 1, button = 1 },
+		preset = {
+			comps = { { "resistor", 5, 3, 0 }, { "led_red", 8, 5, 0 } },
+			wires = { { "2,1", "5,2", 1 }, { "9,2", "12,2", 3 }, { "10,2", "4,0", 2 } },
+		},
+		stars = { 4, 6 },
+		checks = {
+			{ type = "uses", types = { "npn" } },
+			{ type = "inputControls", input = "button", prop = "pressed", a = false, b = true, text = "The LED doesn't follow the button" },
+			{ type = "noFailures" },
+		},
+	},
+	{
+		id = "pz_night_light",
+		lab = "Analog Electronics Lab",
+		title = "Night Light",
+		goal = "The LED turns on by itself when it gets dark.",
+		hint = "The light sensor pulls the transistor's base (column 11) towards ground in bright light. "
+			.. "Pick a base resistor big enough that it loses: tens of kΩ.",
+		parts = { resistor = 1, ldr = 1 },
+		preset = {
+			comps = { { "resistor", 5, 3, 0 }, { "led_red", 8, 5, 0 }, { "npn", 10, 4, 0 } },
+			wires = { { "2,1", "5,2", 1 }, { "9,2", "12,2", 3 }, { "10,2", "4,0", 2 }, { "14,1", "14,2", 1 } },
+		},
+		stars = { 3, 4 },
+		checks = {
+			{ type = "uses", types = { "ldr" } },
+			{
+				type = "inputControls",
+				input = "ldr",
+				prop = "light",
+				a = 0.95,
+				b = 0.05,
+				text = "The LED should be on in the dark (light 5%) and off in bright light (95%)",
+			},
+		},
+	},
+	{
+		id = "pz_blink",
+		lab = "Embedded Systems Lab",
+		title = "Blink!",
+		goal = "The board keeps the LED on. Change the code so it blinks once a second.",
+		hint = "Inside loop(): digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(500);",
+		parts = {},
+		preset = {
+			comps = { { "board_uno", 0, 0, 0 }, { "resistor", 5, 3, 0 }, { "led_red", 8, 4, 0 } },
+			wires = { { "c1:D13", "5,2", 3 }, { "9,2", "3,0", 2 }, { "c1:GND", "2,0", 2 } },
+		},
+		code = { lang = "clite", text = "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n}\n" },
+		stars = { 0, 2 },
+		checks = { { type = "oscillates", program = true, minHz = 0.8, maxHz = 1.25, seconds = 4 } },
+	},
 }
 
 Puzzles.List = list
 Puzzles.ById = {}
 for i, p in ipairs(list) do
 	p.index = i
+	p.lab = p.lab or "Puzzle Arcade" -- benches show the puzzles of their own lab (BenchService lab title)
 	p.xp = p.xp or 25
 	p.coins = p.coins or 15
 	p.starXp = p.starXp or 10
@@ -127,7 +190,7 @@ end
 
 -- client-safe summary (no checks)
 function Puzzles.Public(p)
-	return { id = p.id, title = p.title, goal = p.goal, hint = p.hint, parts = p.parts, stars = p.stars, xp = p.xp, coins = p.coins }
+	return { id = p.id, lab = p.lab, title = p.title, goal = p.goal, hint = p.hint, parts = p.parts, stars = p.stars, xp = p.xp, coins = p.coins }
 end
 
 return Puzzles

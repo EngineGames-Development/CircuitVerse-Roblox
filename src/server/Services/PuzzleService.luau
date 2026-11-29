@@ -36,13 +36,15 @@ function PS.Load(b, p)
 		if e[4] ~= "loose" then locked[w.id] = true end
 	end
 	b.circuit = c
-	b.puzzle = { id = p.id, parts = table.clone(p.parts), locked = locked }
+	if p.code then b.code[p.code.lang] = p.code.text end
+	b.puzzle = { id = p.id, parts = table.clone(p.parts), locked = locked, code = p.code }
 	return b.puzzle
 end
 
--- Verify the bench's current board for its puzzle: passed, results, pieces, stars (0 when not solved)
-function PS.Evaluate(b)
-	local p = b.puzzle and Puzzles.ById[b.puzzle.id]
+-- Verify the bench's current board for its puzzle: passed, results, pieces, stars (0 when not solved).
+-- `def` defaults to the loaded puzzle's definition.
+function PS.Evaluate(b, def)
+	local p = def or (b.puzzle and Puzzles.ById[b.puzzle.id])
 	if not p then return false, { { ok = false, text = "No puzzle loaded" } }, 0, 0 end
 	local passed, results = Checks.Run(p, Bench.MissionState(b))
 	local pieces = Bench.PuzzlePieces(b)
@@ -51,7 +53,7 @@ end
 
 local function puzzleBench(player: Player, id)
 	local b = Bench.ForPlayer(player, Check.String(id, "bench", 64), true)
-	if not b.puzzleBench then Net.Fail("Puzzles are played at the Puzzle Arcade benches") end
+	if not b.puzzleBench then Net.Fail("Puzzles are played at puzzle benches (Puzzle Arcade, lab taster benches)") end
 	if b.owner ~= player.UserId then Net.Fail("Claim this bench first") end
 	return b
 end
@@ -59,13 +61,21 @@ end
 function PS.Start()
 	Net.Handle("Puzzle.List", {
 		rate = 2,
-		handler = function(player)
+		handler = function(player, payload)
+			-- with a bench: only that bench's lab's puzzles
+			local lab = nil
+			if typeof(payload) == "table" and payload.bench ~= nil then
+				local b = Bench.Get(Check.String(payload.bench, "bench", 64))
+				lab = b and b.lab
+			end
 			local d = Data.Get(player)
 			local out = {}
 			for _, p in ipairs(Puzzles.List) do
-				local s = Puzzles.Public(p)
-				s.best = d and d.puzzles[p.id] or 0
-				table.insert(out, s)
+				if lab == nil or p.lab == lab then
+					local s = Puzzles.Public(p)
+					s.best = d and d.puzzles[p.id] or 0
+					table.insert(out, s)
+				end
 			end
 			return out
 		end,
@@ -78,6 +88,7 @@ function PS.Start()
 			local b = puzzleBench(player, payload.bench)
 			local p = Puzzles.ById[Check.String(payload.puzzle, "puzzle", 40)]
 			if not p then Net.Fail("Unknown puzzle") end
+			if p.lab ~= b.lab then Net.Fail("Play this puzzle at a " .. p.lab .. " puzzle bench") end
 			PS.Load(b, p)
 			Bench.Broadcast(b, nil)
 			return { puzzle = p.id }
@@ -93,7 +104,7 @@ function PS.Start()
 			if not d then Net.Fail("Profile not loaded") end
 			local p = b.puzzle and Puzzles.ById[b.puzzle.id]
 			if not p then Net.Fail("Pick a puzzle first") end
-			local passed, results, pieces, stars = PS.Evaluate(b)
+			local passed, results, pieces, stars = PS.Evaluate(b, p)
 			local before = d.puzzles[p.id] or 0
 			local reward = nil
 			if passed and stars > before then

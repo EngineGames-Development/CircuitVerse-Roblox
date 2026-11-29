@@ -90,9 +90,9 @@ function MS.Start()
 				end
 			end
 			if not mission then Net.Fail("Unknown or expired mission") end
-			if mission.tier > Progress.TierOf(d) and not bench.sandbox then
-				Net.Fail("This mission is part of Tier " .. mission.tier .. ". Keep progressing to unlock it.")
-			end
+			-- gate rewards, not access: anyone may try any mission; above the player's tier it is verified but the
+			-- reward waits until they reach that tier (submitting again then claims it)
+			local early = mission.tier > Progress.TierOf(d)
 			if mission.station ~= bench.kind and not (mission.station == "breadboard" and bench.kind == "embedded") then
 				Net.Fail("Submit this mission from a " .. mission.station .. " workstation")
 			end
@@ -102,6 +102,7 @@ function MS.Start()
 			local elapsed = os.clock() - t0
 			if elapsed > 2 then log:Warn("mission %s verification took %.2fs", mid, elapsed) end
 			local reward = nil
+			if passed and early then return { passed = true, results = results, heldTier = mission.tier } end
 			if passed then
 				local already = mission.contract and d.contracts.done[mission.id] or d.missions[mission.id]
 				if not already then

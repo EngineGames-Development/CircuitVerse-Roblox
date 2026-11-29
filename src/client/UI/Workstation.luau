@@ -185,6 +185,16 @@ local function missionStrip(parent, s, screen)
 					Order = 99,
 					Parent = sc,
 				})
+			elseif res.heldTier then
+				Kit.Label({
+					Text = string.format("🔒 Reward unlocks at Tier %d. Submit this again once you get there to claim it.", res.heldTier),
+					Wrap = true,
+					AutoY = true,
+					Size = UDim2.new(1, -10, 0, 0),
+					Color = Color3.fromRGB(253, 224, 71),
+					Order = 99,
+					Parent = sc,
+				})
 			elseif res.repeatRun then
 				Kit.Label({ Text = "Already completed: no new reward, but great practice!", Color = T.Subtext, Order = 99, Parent = sc })
 			end
@@ -259,7 +269,7 @@ local function codeTab(parent, s, lang)
 			runner:StartProgram()
 			ide:ClearConsole()
 			ide:Status("▶ Running on " .. (runner.boardDef and runner.boardDef.name or "board"), T.Good)
-			task.spawn(Net.Request, "Bench.Op", { bench = s.id, op = { k = "code", lang = lang, text = ide:GetText() } })
+			task.spawn(Net.Request, "Bench.Op", { bench = s.id, quiet = true, op = { k = "code", lang = lang, text = ide:GetText() } })
 		end,
 		onStop = function()
 			runner:StopProgram()
@@ -301,6 +311,13 @@ local function codeTab(parent, s, lang)
 	s.flush = function()
 		s.op({ k = "code", lang = lang, text = ide:GetText() }, true)
 	end
+	-- code from the server (a collaborator, a puzzle loading or resetting its starter code): our own edits are
+	-- sent quietly and never echo back, so whatever arrives here replaces the editor's text
+	local codeConn = s.Changed:Connect(function(what)
+		if what ~= "code" and what ~= "full" then return end
+		local remote = s.state.code and s.state.code[lang]
+		if typeof(remote) == "string" and remote ~= "" and remote ~= ide:GetText() then ide:SetText(remote) end
+	end)
 	local lastCount = 0
 	local conn = s.Updated:Connect(function()
 		local rt = runner.rt
@@ -325,7 +342,12 @@ local function codeTab(parent, s, lang)
 			end
 		end
 	end)
-	return ide, conn
+	return ide, {
+		Disconnect = function()
+			conn:Disconnect()
+			codeConn:Disconnect()
+		end,
+	}
 end
 
 -- Pi: terminal + file editor

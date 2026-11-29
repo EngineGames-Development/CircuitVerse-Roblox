@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+* **Gate rewards, not access**: lab tier doors no longer block; early visitors get a short "you're early" note.
+  Missions above the player's tier are verified but their reward is held until that tier (submit again to claim).
+  Taster puzzle benches in the Analog lab (Transistor Switch, Night Light) and Embedded lab (Blink!).
+* Code tab now follows code changes from the server (puzzle starter code, Reset, collaborators' edits).
+* Fix: a parts shelf stood in the south doorway of the Workshop, Collaboration Hall, Embedded and Research labs.
 * **Puzzle Arcade** on the entrance plaza: 4 benches and 6 short puzzles (Spark, Too Bright!, Doorbell, Series
   Pair, Two Lights, Pick a Colour). Each has a bolted-down preset, a small part supply and one goal; the server
   checks it with the mission checks and gives 1–3 stars for the pieces used (best kept; XP for each new star,

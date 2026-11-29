@@ -67,24 +67,29 @@ local function setupDoor(door: BasePart)
 		local p = State.Profile
 		local need = door:GetAttribute("RequiredTier") or 0
 		local open = p and p.tier >= need
-		door.CanCollide = not open
-		TweenService:Create(door, TweenInfo.new(0.4), { Transparency = open and 0.92 or 0.55 }):Play()
+		-- labs are open to everyone; the glass only shows whether the lab's rewards are unlocked yet
+		door.CanCollide = false
+		TweenService:Create(door, TweenInfo.new(0.4), { Transparency = open and 0.92 or 0.7 }):Play()
 	end
 	State.Changed:Connect(apply)
 	apply()
 	door.Touched:Connect(function(hit)
-		if door.CanCollide and hit.Parent == Players.LocalPlayer.Character and not door:GetAttribute("_toastCd") then
+		local p = State.Profile
+		local need = door:GetAttribute("RequiredTier") or 0
+		local early = p and p.tier < need
+		if early and hit.Parent == Players.LocalPlayer.Character and not door:GetAttribute("_toastCd") then
 			door:SetAttribute("_toastCd", true)
-			local need = door:GetAttribute("RequiredTier")
 			local tier = Config.Tiers[need + 1]
 			State.Toast(
 				"info",
-				(door:GetAttribute("LabTitle") or "Lab") .. " · Tier " .. need,
-				"Reach the rank of "
+				"You're early: " .. (door:GetAttribute("LabTitle") or "Lab"),
+				"Try anything here. The taster bench at the front has quick puzzles; missions pay out once you reach the rank of "
 					.. Config.Ranks[tier.rank].name
-					.. " to enter. Sandbox benches in the Workshop and Collaboration Hall have every part already."
+					.. " (Tier "
+					.. need
+					.. ")."
 			)
-			task.delay(4, function()
+			task.delay(20, function()
 				door:SetAttribute("_toastCd", nil)
 			end)
 		end
@@ -95,7 +100,7 @@ end
 local MENTOR_LINES = {
 	"Welcome to CircuitVerse! I'm Professor Iris Kade. Everything here is simulated for real: wire it wrong and the LED really won't light.",
 	"Start in the Main Workshop: the first missions teach Ohm's law with a breadboard, a resistor and an LED.",
-	"Your rank grows with every mission and contract. New ranks open the next lab: soldering, analog, embedded, computers, digital logic, FPGA, PCB and research.",
+	"Every lab is open to explore. Your rank grows with every mission and contract and unlocks each lab's rewards and parts: soldering, analog, embedded, computers, digital logic, FPGA, PCB and research.",
 	"Stuck? Hover a hole on the breadboard to see everything connected to it, and read the Diagnostics panel: it tells you what's burning.",
 	"Prefer to experiment? Purple sandbox benches give you every component free, at any rank.",
 }

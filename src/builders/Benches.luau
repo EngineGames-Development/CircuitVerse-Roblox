@@ -41,7 +41,7 @@ function Benches.Build(parent: Instance, id: string, kind: string, cf: CFrame, a
 	-- monitor with station title
 	local screen = box(m, "Screen", Vector3.new(3.4, 2.1, 0.15), cf * CFrame.new(3, 5.1, -2.05), Color3.fromRGB(10, 12, 18))
 	U.Label(screen, info.title, {
-		sub = attrs.Puzzle and "PUZZLES · 3 stars"
+		sub = attrs.Puzzle and ((attrs.Tier or 0) > 0 and "TASTER · try this lab" or "PUZZLES · 3 stars")
 			or attrs.Sandbox and "SANDBOX · free parts"
 			or ("Tier " .. (attrs.Tier or 0) .. " · " .. (attrs.Lab or "")),
 		stripe = info.color,
@@ -167,7 +167,9 @@ function Benches.Build(parent: Instance, id: string, kind: string, cf: CFrame, a
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "OpenPrompt"
 	prompt.ActionText = "Open " .. info.title
-	prompt.ObjectText = attrs.Puzzle and "Puzzle bench" or attrs.Sandbox and "Sandbox bench" or (attrs.Lab or "Workstation")
+	prompt.ObjectText = attrs.Puzzle and ((attrs.Tier or 0) > 0 and "Taster bench" or "Puzzle bench")
+		or attrs.Sandbox and "Sandbox bench"
+		or (attrs.Lab or "Workstation")
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 9

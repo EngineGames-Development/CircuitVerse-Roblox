@@ -180,7 +180,8 @@ local function labRoom(labsFolder, lab)
 			cf = CFrame.new(lab.cx - ROOM_W / 2 - 0.7, 15, lab.cz) * CFrame.Angles(0, -math.pi / 2, 0)
 		end
 		U.Sign(m, lab.title, lab.tier > 0 and ("TIER " .. lab.tier) or "ALL ENGINEERS", cf, Vector2.new(20, 4), lab.color)
-		-- tier door (client opens it locally when the player's tier is high enough)
+		-- tier gate: every lab is open to try (gate rewards, not access). The glass marks the lab's tier and never
+		-- blocks; the client fades it once the player has the rank and greets early visitors.
 		if lab.tier > 0 and lab.id ~= "CollabHall" then
 			local doorCF = cf * CFrame.new(0, -9, side == "S" and 0.2 or 0.2)
 			local door = U.Part(m, {
@@ -190,11 +191,12 @@ local function labRoom(labsFolder, lab)
 				Color = P.Glass,
 				Material = Enum.Material.Glass,
 				Transparency = 0.55,
+				CanCollide = false,
 			})
 			door:SetAttribute("RequiredTier", lab.tier)
 			door:SetAttribute("LabTitle", lab.title)
 			game:GetService("CollectionService"):AddTag(door, "CVTierDoor")
-			U.Label(door, "TIER " .. lab.tier, { sub = "Earn your rank to enter", bgT = 1, color = lab.color, pps = 20, light = 0 })
+			U.Label(door, "TIER " .. lab.tier, { sub = "Walk in and try · rewards at Tier " .. lab.tier, bgT = 1, color = lab.color, pps = 20, light = 0 })
 		end
 	end
 	return m
@@ -224,6 +226,8 @@ local function props(env, lab)
 	local m = U.Model(env, lab.id .. "_Props")
 	-- shelving with parts bins along the south wall
 	for i = -1, 1 do
+		-- the middle shelf would stand in a south doorway
+		if i == 0 and lab.doors.S then continue end
 		local x = lab.cx + i * 20
 		local z = lab.cz + ROOM_D / 2 - 2.2
 		local shelf = U.Part(m, {
@@ -362,6 +366,30 @@ function World.BuildPuzzleArcade()
 	return m
 end
 
+-- A taster puzzle bench at the front of each lab that has taster puzzles (Content/Puzzles, by lab title), so
+-- players can try the lab before they have its rank. Safe to run on a built world: replaces only the tasters.
+local TASTERS = { AnalogLab = { kind = "breadboard" }, EmbeddedLab = { kind = "embedded", fixture = "board_uno" } }
+function World.BuildTasters()
+	local stations = workspace:FindFirstChild("Workstations") or U.Folder(workspace, "Workstations")
+	local made = 0
+	for _, lab in ipairs(LABS) do
+		local t = TASTERS[lab.id]
+		local old = stations:FindFirstChild("Bench_Taster_" .. lab.id)
+		if old then old:Destroy() end
+		if t then
+			Benches.Build(
+				stations,
+				"Taster_" .. lab.id,
+				t.kind,
+				CFrame.new(lab.cx + 20, 0, lab.cz + 18), -- front right, clear of the doorways
+				{ Sandbox = true, Puzzle = true, Lab = lab.title, Tier = lab.tier, Fixture = t.fixture }
+			)
+			made += 1
+		end
+	end
+	return made
+end
+
 function World.Build()
 	lighting()
 	local env = U.Folder(workspace, "Environment")
@@ -449,6 +477,7 @@ function World.Build()
 		})
 	end
 	World.BuildPuzzleArcade()
+	World.BuildTasters()
 	-- showcase pedestals + leaderboard wall
 	for i = 1, 4 do
 		local ped = U.Part(env, {

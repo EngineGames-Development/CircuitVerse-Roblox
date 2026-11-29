@@ -22,6 +22,16 @@ return function(OW)
 			wires = { { "2,1", "5,2" }, { "9,2", "3,0" } },
 		},
 		pz_pick_colour = { parts = { { "switch_slide", 5, 4 } }, wires = { { "2,1", "6,2" }, { "5,2", "12,2" }, { "7,2", "20,2" } } },
+		pz_analog_switch = { parts = { { "npn", 10, 4 }, { "resistor", 11, 3 }, { "button", 14, 6 } }, wires = { { "16,1", "16,2" } } },
+		pz_night_light = {
+			parts = { { "resistor", 11, 3, 0, { resistance = 47000 } }, { "ldr", 11, 6, 1 } },
+			wires = { { "11,8", "6,0" } },
+		},
+		pz_blink = {
+			parts = {},
+			wires = {},
+			code = "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n",
+		},
 	}
 
 	local function bench()
@@ -36,11 +46,16 @@ return function(OW)
 		end
 		for _, e in ipairs(sol.parts) do
 			Bench.PuzzleGuard(b, "place", { type = e[1] })
-			assert(Model.AddComponent(b.circuit, e[1], e[2], e[3], e[4] or 0), e[1] .. " fits")
+			local comp = Model.AddComponent(b.circuit, e[1], e[2], e[3], e[4] or 0)
+			assert(comp, e[1] .. " fits")
+			for k, v in pairs(e[5] or {}) do
+				assert(Model.SetProp(b.circuit, comp, k, v), k)
+			end
 		end
 		for _, e in ipairs(sol.wires) do
 			assert(Model.AddWire(b.circuit, e[1], e[2], 1), e[1] .. "→" .. e[2])
 		end
+		if sol.code then b.code.clite = sol.code end
 	end
 
 	local function fails(fn)
@@ -55,10 +70,10 @@ return function(OW)
 				t.ok(sol ~= nil, p.id .. " has a reference solution in this spec")
 				local b = bench()
 				PS.Load(b, p)
-				local passed = PS.Evaluate(b)
+				local passed = PS.Evaluate(b, p)
 				t.ok(not passed, p.id .. " must not be solved at the start")
 				solve(b, sol)
-				local ok, results, pieces, stars = PS.Evaluate(b)
+				local ok, results, pieces, stars = PS.Evaluate(b, p)
 				local why = {}
 				for _, r in ipairs(results) do
 					if not r.ok then table.insert(why, r.text) end
@@ -66,6 +81,22 @@ return function(OW)
 				t.ok(ok, p.id .. " solved: " .. table.concat(why, " | "))
 				t.eq(stars, 3, p.id .. " stars with " .. pieces .. " pieces")
 			end
+		end,
+		["night light needs a big base resistor"] = function(t)
+			local b = bench()
+			PS.Load(b, Puzzles.ById.pz_night_light)
+			Model.AddComponent(b.circuit, "resistor", 11, 3, 0) -- default 220 Ω: the LED never turns off
+			Model.AddComponent(b.circuit, "ldr", 11, 6, 1)
+			Model.AddWire(b.circuit, "11,8", "6,0", 1)
+			t.ok(not PS.Evaluate(b, Puzzles.ById.pz_night_light), "220 Ω base resistor must not pass")
+		end,
+		["taster puzzles belong to their labs"] = function(t)
+			t.eq(Puzzles.ById.pz_blink.lab, "Embedded Systems Lab")
+			t.eq(Puzzles.ById.pz_analog_switch.lab, "Analog Electronics Lab")
+			t.eq(Puzzles.ById.pz_spark.lab, "Puzzle Arcade")
+			local b = bench()
+			PS.Load(b, Puzzles.ById.pz_blink)
+			t.ok(string.find(b.code.clite, "HIGH", 1, true) ~= nil, "blink puzzle loads its starter code")
 		end,
 		["star thresholds"] = function(t)
 			local p = Puzzles.ById.pz_spark
@@ -78,7 +109,7 @@ return function(OW)
 			local b = bench()
 			PS.Load(b, Puzzles.ById.pz_doorbell)
 			Model.AddWire(b.circuit, "2,1", "5,2", 1) -- straight to the resistor: always on
-			t.ok(not PS.Evaluate(b), "a wire instead of the button must not pass")
+			t.ok(not PS.Evaluate(b, Puzzles.ById.pz_doorbell), "a wire instead of the button must not pass")
 		end,
 		["bench rules protect the preset and the part supply"] = function(t)
 			local b = bench()

@@ -88,7 +88,7 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 		pieces.Text = string.format("Pieces %d   ★★★ ≤%d · ★★ ≤%d", PuzzlePanel.Pieces(s), p.stars[1], p.stars[2])
 	end
 	local function load()
-		local ok, res = Net.Request("Puzzle.List")
+		local ok, res = Net.Request("Puzzle.List", { bench = s.id })
 		if ok then list = res end
 		refresh()
 	end
@@ -110,9 +110,14 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 		load()
 		if not list then return end
 		if picker then picker.close() end
-		picker = Kit.Window(screen, "Puzzle Arcade", UDim2.fromOffset(620, 460), function()
-			picker = nil
-		end)
+		picker = Kit.Window(
+			screen,
+			(s.state.lab == "Puzzle Arcade" and "Puzzle Arcade" or (s.state.lab or "") .. " · taster puzzles"),
+			UDim2.fromOffset(620, 460),
+			function()
+				picker = nil
+			end
+		)
 		local sc = Kit.Scroll({ Parent = picker.body, Gap = 8 })
 		Kit.Label({
 			Text = "Short puzzles: a few parts, one goal. Use as few pieces (parts + wires) as you can for 3 stars.",

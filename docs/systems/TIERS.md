@@ -1,7 +1,11 @@
 # Engineering tiers
 
-Tiers unlock with rank (XP from missions, contracts, challenges and achievements). Each tier opens a lab door,
-new components in the career shop, new missions and new stations. **Sandbox benches ignore tiers.**
+Tiers unlock with rank (XP from missions, contracts, challenges and achievements). **Tiers gate rewards, not
+access** (since 2026-11-29): every lab is open to walk into, and every mission can be tried and is verified on any
+bench. Above the player's tier a passed mission shows "reward unlocks at Tier n" and pays nothing yet; submitting it
+again after reaching the tier claims it. A tier still unlocks its components in the career shop and inventory
+(sandbox and taster benches have every part). Labs with taster puzzles (Content/Puzzles, `lab` field) have a taster
+bench at the front: Analog (Transistor Switch, Night Light) and Embedded (Blink!).
 
 | Tier | Rank needed | Lab | Stations | Missions (ids) | New engines |
 |---|---|---|---|---|---|
