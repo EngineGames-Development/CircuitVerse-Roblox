@@ -2,14 +2,89 @@
 -- rules keep the bolted-down preset and the part supply intact.
 return function(OW)
 	local Model = require(OW.Simulation.CircuitModel)
+	-- the services clone requires the live ReplicatedStorage modules, so the station models come from there too
+	local Live = game:GetService("ReplicatedStorage").CircuitVerse
+	local Graph = require(Live.Simulation.LogicGraph)
+	local Solder = require(Live.Simulation.SolderModel)
+	local Pcb = require(Live.Simulation.PcbModel)
 	local Puzzles = require(OW.Content.Puzzles)
 	local services = game:GetService("ServerScriptService").CircuitVerseServer.Services:Clone()
 	local Bench = require(services.BenchService)
 	local PS = require(services.PuzzleService)
-	PS.Init({ Bench = Bench })
+	PS.Init({ Bench = Bench, PuzzleContent = Puzzles })
 
 	-- reference solutions: parts { type, x, y, rot } and wires { a, b }; `cut` removes the loose preset wire
-	local SOLUTIONS = {
+	local SOLUTIONS
+	SOLUTIONS = {
+		pz_solder_first = {
+			fn = function(b)
+				local sess = b.solder
+				for id in pairs(sess.parts) do
+					Solder.Place(sess, id, 0)
+				end
+				for _, jid in ipairs(sess.order) do
+					assert(Solder.Solder(sess, jid, 1.6, 1.25))
+				end
+				Solder.Test(sess)
+			end,
+		},
+		pz_pi_faster = {
+			fn = function(b)
+				b.code.pylite =
+					"import gpio, time\ngpio.setup(17, gpio.OUT)\nfor i in range(20):\n    gpio.output(17, 1)\n    time.sleep(0.25)\n    gpio.output(17, 0)\n    time.sleep(0.25)\n"
+			end,
+		},
+		pz_nand_xor = {
+			fn = function(b)
+				local g = Graph.Deserialize(b.graph)
+				local ids = {}
+				for id, n in pairs(g.nodes) do
+					ids[n.label] = id
+				end
+				local n1 = Graph.AddNode(g, "NAND", 200, 140).id
+				local n2 = Graph.AddNode(g, "NAND", 330, 60).id
+				local n3 = Graph.AddNode(g, "NAND", 330, 220).id
+				local n4 = Graph.AddNode(g, "NAND", 450, 140).id
+				for _, e in ipairs({
+					{ ids.a, n1, "a" },
+					{ ids.b, n1, "b" },
+					{ ids.a, n2, "a" },
+					{ n1, n2, "b" },
+					{ ids.b, n3, "a" },
+					{ n1, n3, "b" },
+					{ n2, n4, "a" },
+					{ n3, n4, "b" },
+				}) do
+					assert(Graph.Connect(g, e[1], "y", e[2], e[3]))
+				end
+				assert(Graph.Connect(g, n4, "y", ids.y, "a"))
+				local data = Graph.Serialize(g)
+				Bench.PuzzleGuard(b, "graph", { data = data })
+				b.graph = data
+			end,
+		},
+		pz_fpga_invert = {
+			fn = function(b)
+				b.code.verilite = "module top(input clk, input [7:0] sw, output [7:0] led);\n  assign led = ~sw;\nendmodule\n"
+			end,
+		},
+		pz_pcb_route = {
+			fn = function(b)
+				local d = b.pcb
+				Pcb.PlacePart(d, "J1", 2, 9, 0)
+				Pcb.PlacePart(d, "R1", 2, 3, 0)
+				Pcb.PlacePart(d, "D1", 12, 3, 0)
+				Pcb.AddTrace(d, "T", 2, 3, 2, 9)
+				Pcb.AddTrace(d, "T", 6, 3, 12, 3)
+				Pcb.AddTrace(d, "T", 14, 3, 14, 11)
+				Pcb.AddTrace(d, "T", 14, 11, 4, 11)
+				Pcb.AddTrace(d, "T", 4, 11, 4, 10)
+				Pcb.AddTrace(d, "T", 4, 10, 3, 9)
+				-- what Ops.pcb stores after the DRC
+				local a = Pcb.Analyze(d)
+				b.pcbResult = { template = d.template, unrouted = a.unrouted, drcErrors = a.drcErrors, layers = d.layers, manufactured = false }
+			end,
+		},
 		pz_spark = { parts = { { "resistor", 5, 3 } }, wires = { { "2,1", "5,2" }, { "9,2", "3,0" } } },
 		pz_too_bright = { cut = true, parts = { { "resistor", 5, 3 } }, wires = {} },
 		pz_doorbell = { parts = { { "button", 3, 6 } }, wires = { { "2,1", "3,2" } } },
@@ -35,10 +110,14 @@ return function(OW)
 	}
 
 	local function bench()
-		return { id = "test", circuit = Model.New(), code = {}, graph = nil, piFiles = nil }
+		return { id = "test", circuit = Model.New(), code = {}, graph = Graph.Serialize(Graph.New()), piFiles = nil }
 	end
 
 	local function solve(b, sol)
+		if sol.fn then
+			sol.fn(b)
+			return
+		end
 		if sol.cut then
 			for id in pairs(b.circuit.wires) do
 				if not b.puzzle.locked[id] then b.circuit.wires[id] = nil end
@@ -79,7 +158,7 @@ return function(OW)
 					if not r.ok then table.insert(why, r.text) end
 				end
 				t.ok(ok, p.id .. " solved: " .. table.concat(why, " | "))
-				t.eq(stars, 3, p.id .. " stars with " .. pieces .. " pieces")
+				t.eq(stars, 3, p.id .. " stars with score " .. pieces)
 			end
 		end,
 		["night light needs a big base resistor"] = function(t)
@@ -97,6 +176,51 @@ return function(OW)
 			local b = bench()
 			PS.Load(b, Puzzles.ById.pz_blink)
 			t.ok(string.find(b.code.clite, "HIGH", 1, true) ~= nil, "blink puzzle loads its starter code")
+		end,
+		["NAND Only refuses other gates, extra gates and losing its I/O"] = function(t)
+			local b = bench()
+			PS.Load(b, Puzzles.ById.pz_nand_xor)
+			local g = Graph.Deserialize(b.graph)
+			Graph.AddNode(g, "XOR", 200, 140)
+			t.ok(
+				fails(function()
+					Bench.PuzzleGuard(b, "graph", { data = Graph.Serialize(g) })
+				end),
+				"an XOR block is refused"
+			)
+			local g2 = Graph.Deserialize(b.graph)
+			for _ = 1, 7 do
+				Graph.AddNode(g2, "NAND", 200, 140)
+			end
+			t.ok(
+				fails(function()
+					Bench.PuzzleGuard(b, "graph", { data = Graph.Serialize(g2) })
+				end),
+				"a seventh NAND is refused"
+			)
+			local g3 = Graph.Deserialize(b.graph)
+			for id, n in pairs(g3.nodes) do
+				if n.label == "y" then Graph.RemoveNode(g3, id) end
+			end
+			t.ok(
+				fails(function()
+					Bench.PuzzleGuard(b, "graph", { data = Graph.Serialize(g3) })
+				end),
+				"removing the output is refused"
+			)
+			t.ok(
+				fails(function()
+					Bench.PuzzleGuard(b, "solderNew", { template = "led_practice" })
+				end),
+				"starting another board is refused"
+			)
+		end,
+		["quality stars for soldering"] = function(t)
+			local p = Puzzles.ById.pz_solder_first
+			t.eq(Puzzles.Stars(p, 95), 3)
+			t.eq(Puzzles.Stars(p, 80), 2)
+			t.eq(Puzzles.Stars(p, 61), 1)
+			t.eq(Puzzles.Stars(Puzzles.ById.pz_fpga_invert, 0), 3, "no metric: solving is 3 stars")
 		end,
 		["star thresholds"] = function(t)
 			local p = Puzzles.ById.pz_spark

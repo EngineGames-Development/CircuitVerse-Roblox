@@ -204,7 +204,32 @@ end
 ----------------------------------------------------------------- puzzle rules
 -- A puzzle bench with a puzzle loaded only allows the puzzle's parts (in its quantities) and never lets the
 -- preset's bolted-down pieces be moved, removed or rewired. Interactive inputs on them can still be used.
-local PUZZLE_OPS = { place = true, move = true, remove = true, wire = true, unwire = true, prop = true, clear = true, code = true }
+-- Everything a puzzle needs on its station; starting another board / design (pcbNew, solderNew) or changing the
+-- bench supply is what a puzzle fixes, so those are refused.
+local PUZZLE_OPS = {
+	place = true,
+	move = true,
+	remove = true,
+	wire = true,
+	unwire = true,
+	prop = true,
+	clear = true,
+	code = true,
+	graph = true,
+	pifs = true,
+	pcb = true,
+	pcbManufacture = true,
+	solderPlace = true,
+	solderRemove = true,
+	solderTemp = true,
+	solderClean = true,
+	heatStart = true,
+	feed = true,
+	heatStop = true,
+	wick = true,
+	inspect = true,
+	test = true,
+}
 local PUZZLE_PROPS = { pressed = true, position = true }
 
 function BenchService.PuzzleView(pz)
@@ -235,14 +260,45 @@ local function puzzleGuard(b, kind: string, op)
 		if pz.locked[tostring(op.id)] then userError("That piece is bolted down for this puzzle") end
 	elseif kind == "prop" then
 		if pz.locked[tostring(op.id)] and not PUZZLE_PROPS[tostring(op.key)] then userError("That piece is bolted down for this puzzle") end
+	elseif kind == "graph" and pz.station == "logic" then
+		-- the preset's input / output blocks stay, and only the puzzle's gates (in its quantities) may be added
+		Check.Size(op.data, "logic graph", 4000, 5)
+		local g = Graph.Deserialize(op.data)
+		local wanted, have, counts = {}, {}, {}
+		for _, key in ipairs(pz.io or {}) do
+			wanted[key] = true
+		end
+		for _, n in pairs(g.nodes) do
+			if Graph.Types[n.type].io then
+				local key = n.type .. ":" .. tostring(n.label)
+				if not wanted[key] then userError("This puzzle has its own inputs and outputs") end
+				have[key] = true
+			else
+				local limit = pz.parts[n.type]
+				if not limit then userError("This puzzle doesn't use " .. n.type .. " blocks") end
+				counts[n.type] = (counts[n.type] or 0) + 1
+				if counts[n.type] > limit then userError("This puzzle gives you " .. limit .. " × " .. n.type) end
+			end
+		end
+		for key in pairs(wanted) do
+			if not have[key] then userError("The puzzle's input and output blocks stay") end
+		end
 	end
 end
 
--- pieces the player added (parts + wires), for the star rating
+-- pieces the player added (parts + wires; gates on a logic puzzle), for the star rating
 function BenchService.PuzzlePieces(b): number
 	local pz = b.puzzle
 	if not pz then return 0 end
 	local n = 0
+	if pz.station == "logic" then
+		for _, node in pairs(Graph.Deserialize(b.graph).nodes) do
+			if not Graph.Types[node.type].io then
+				n += 1
+			end
+		end
+		return n
+	end
 	for id in pairs(b.circuit.comps) do
 		if not pz.locked[id] then
 			n += 1

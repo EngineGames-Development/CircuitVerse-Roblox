@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+* **Taster puzzles in every lab**:
+  * Soldering: First Joints, rated by board quality.
+  * Computer: Twice as Fast, Python on the Pi.
+  * Digital: NAND Only, XOR from at most 4 NANDs for 3 stars.
+  * FPGA: Upside Down, HDL.
+  * PCB: Route It, one copper layer.
+  * Each puzzle can load a circuit, code, Pi files, a logic graph, a solder board or a PCB. Puzzles are rated by
+    pieces, gates, quality or simply solving. The logic rules keep the puzzle's I/O blocks and its gate supply.
+    Reset reloads the puzzle on every station.
+* Fix: Pi missions verify the program run from the terminal (`python …`); before, the Pi never sent it, so "GPIO from
+  Python" could not pass.
+* The FPGA editor, Pi files, logic designer and PCB editor follow server updates (puzzle loads, collaborators).
 * **All platforms** (`Controllers/Platform`): mouse, touch, gamepad and VR.
   * Small screens: the breadboard fills the window, and the parts list and instruments are drawers. The board
     zooms (− / +, L1 / R1; 160% on touch) and has 18 px tap pads around each 9 px hole.

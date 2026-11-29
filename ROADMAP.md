@@ -25,7 +25,7 @@ rank-gated, the UI assumed a mouse, and wins only showed on a screen. Plan, in o
 3. ✅ (first cut, 2026-11-29) **Short puzzle rooms**: Puzzle Arcade with 6 tier-0 puzzles, 3-star rating. Still to
    come: more puzzles, puzzles for the other labs (feeds item 4).
 4. ✅ (first cut, 2026-11-29) **Gate rewards, not access**: open labs, held mission rewards, taster puzzles in the
-   Analog and Embedded labs. Still to come: tasters for the soldering, computer, digital, FPGA and PCB stations.
+   Analog and Embedded labs. Tasters in every lab up to Tier 7 since 2026-11-29 (Research Lab has none).
 5. ✅ (first cut, 2026-11-29) **All-platform pass**: touch, gamepad, VR and small screens (see CONTROLS.md).
    Needs checks on real phones, a console controller and a headset. Still open: code optional early (blocks first).
 6. **Measure**: publish a test build, watch day-1 retention and session length, observe a few target-age players.

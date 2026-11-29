@@ -368,7 +368,15 @@ end
 
 -- A taster puzzle bench at the front of each lab that has taster puzzles (Content/Puzzles, by lab title), so
 -- players can try the lab before they have its rank. Safe to run on a built world: replaces only the tasters.
-local TASTERS = { AnalogLab = { kind = "breadboard" }, EmbeddedLab = { kind = "embedded", fixture = "board_uno" } }
+local TASTERS = {
+	SolderingLab = { kind = "solder", dx = -20 }, -- the soldering technician NPC stands front right
+	AnalogLab = { kind = "breadboard" },
+	EmbeddedLab = { kind = "embedded", fixture = "board_uno" },
+	ComputerLab = { kind = "pi", fixture = "board_pi" },
+	DigitalLab = { kind = "logic" },
+	FPGALab = { kind = "fpga", fixture = "board_fpga" },
+	PCBLab = { kind = "pcb" },
+}
 function World.BuildTasters()
 	local stations = workspace:FindFirstChild("Workstations") or U.Folder(workspace, "Workstations")
 	local made = 0
@@ -381,7 +389,7 @@ function World.BuildTasters()
 				stations,
 				"Taster_" .. lab.id,
 				t.kind,
-				CFrame.new(lab.cx + 20, 0, lab.cz + 18), -- front right, clear of the doorways
+				CFrame.new(lab.cx + (t.dx or 20), 0, lab.cz + 18), -- front right (by default), clear of the doorways
 				{ Sandbox = true, Puzzle = true, Lab = lab.title, Tier = lab.tier, Fixture = t.fixture }
 			)
 			made += 1

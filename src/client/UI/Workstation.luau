@@ -10,6 +10,7 @@ local Asm = require(OW.Languages.Ohm8Assembler)
 local CParser = require(OW.Languages.CLiteParser)
 local PyParser = require(OW.Languages.PyLiteParser)
 local Shell = require(OW.Simulation.PiShell)
+local FS = require(OW.Simulation.VirtualFS)
 local Kit = require(script.Parent.Kit)
 local CircuitEditor = require(script.Parent.CircuitEditor)
 local IDE = require(script.Parent.CodeIDE)
@@ -401,6 +402,8 @@ local function piTabs(body, s, tabsDef)
 					runner.serialOut = {}
 					runner:StartProgram()
 					foreground = res.run.pid
+					-- missions and puzzles verify the program the Pi last ran
+					s.op({ k = "code", lang = "pylite", text = res.run.source }, true)
 				end
 			end
 			if res.kill and foreground == res.kill then
@@ -480,6 +483,22 @@ local function piTabs(body, s, tabsDef)
 	s.flush = function()
 		s.op({ k = "pifs", data = fs:Serialize() }, true)
 	end
+	-- files from the server (a puzzle loading or resetting): replace the file system in place, so the shell and
+	-- the editor keep working on the same object, and reload the open file
+	local fsConn = s.Changed:Connect(function(what)
+		if (what ~= "pifs" and what ~= "full") or typeof(s.state.piFiles) ~= "table" then return end
+		local fresh = FS.Deserialize(s.state.piFiles)
+		fs.root, fs.cwd = fresh.root, fresh.cwd
+		local okRead, data = fs:Read(current)
+		if okRead and data ~= fileIde:GetText() then fileIde:SetText(data) end
+	end)
+	local pending = conn
+	conn = {
+		Disconnect = function()
+			pending:Disconnect()
+			fsConn:Disconnect()
+		end,
+	}
 	s.setCode = function(_lang, code)
 		fs:Write("/home/volta/main.py", code, false)
 		s.openFile("/home/volta/main.py")
@@ -633,6 +652,11 @@ local function fpgaTabs(body, s)
 	s.setCode = function(lang, code)
 		if lang == "verilite" then ide:SetText(code) end
 	end
+	local hdlConn = s.Changed:Connect(function(what)
+		if what ~= "code" and what ~= "full" then return end
+		local remote = s.state.code and s.state.code.verilite
+		if typeof(remote) == "string" and remote ~= "" and remote ~= ide:GetText() then ide:SetText(remote) end
+	end)
 	s.flush = function()
 		s.op({ k = "code", lang = "verilite", text = ide:GetText() }, true)
 	end
@@ -856,7 +880,12 @@ local function fpgaTabs(body, s)
 		fpgaStatus.Text = st == "running" and "● Design running"
 			or (st == "error" and ("✖ " .. tostring(err and err.msg)) or "Program the board from the HDL tab")
 	end)
-	return frames, conn
+	return frames, {
+		Disconnect = function()
+			conn:Disconnect()
+			hdlConn:Disconnect()
+		end,
+	}
 end
 
 ----------------------------------------------------------------- CPU console
@@ -1108,7 +1137,7 @@ function WS.Open(screen: ScreenGui, s, onClose)
 		table.insert(
 			conns,
 			s.Changed:Connect(function(what)
-				if what == "graph" then le:FromServer() end
+				if what == "graph" or what == "full" then le:FromServer() end
 			end)
 		)
 		addTab("logic", "Logic Designer", f)
@@ -1119,7 +1148,7 @@ function WS.Open(screen: ScreenGui, s, onClose)
 		table.insert(
 			conns,
 			s.Changed:Connect(function(what)
-				if what == "pcb" then pe:FromServer() end
+				if what == "pcb" or what == "full" then pe:FromServer() end
 			end)
 		)
 		addTab("pcb", "PCB Layout", f)
@@ -1162,7 +1191,7 @@ function WS.Open(screen: ScreenGui, s, onClose)
 		table.insert(
 			conns,
 			s.Changed:Connect(function(what)
-				if what == "circuit" or what == "full" then
+				if what == "circuit" or what == "full" or what == "graph" or what == "solder" then
 					panel.refresh()
 					if editor and editor.rebuildCatalog then editor.rebuildCatalog() end
 				end

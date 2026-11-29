@@ -7,6 +7,10 @@ local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Puzzles = require(OW.Content.Puzzles)
 local Checks = require(OW.Content.MissionChecks)
 local Model = require(OW.Simulation.CircuitModel)
+local Graph = require(OW.Simulation.LogicGraph)
+local Solder = require(OW.Simulation.SolderModel)
+local Pcb = require(OW.Simulation.PcbModel)
+local FS = require(OW.Simulation.VirtualFS)
 local Net = require(OW.Net.Net)
 local Check = require(OW.Net.Check)
 local Log = require(OW.Shared.Log)
@@ -17,28 +21,65 @@ local Data, Progress, Bench
 
 function PS.Init(services)
 	Data, Progress, Bench = services.Data, services.Progression, services.Bench
+	-- tests pass a freshly loaded content module (Studio caches the live one between runs)
+	if services.PuzzleContent then Puzzles = services.PuzzleContent end
 end
 
--- Put a puzzle's starting board on a bench record. Returns the bench's puzzle record.
+-- Put a puzzle's starting state on a bench record (circuit, code, Pi files, logic graph, solder session or PCB,
+-- whatever the puzzle's station uses). Returns the bench's puzzle record.
 function PS.Load(b, p)
-	local c = Model.New()
-	c.bench.psuOn = true
-	c.bench.psuVoltage = 5
 	local locked = {}
-	for _, e in ipairs(p.preset.comps) do
-		local comp = Model.AddComponent(c, e[1], e[2], e[3], e[4] or 0)
-		assert(comp, "puzzle " .. p.id .. ": preset part " .. e[1] .. " does not fit")
-		if e[5] ~= "loose" then locked[comp.id] = true end
+	local io = {}
+	local preset = p.preset
+	if preset.comps then
+		local c = Model.New()
+		c.bench.psuOn = true
+		c.bench.psuVoltage = 5
+		for _, e in ipairs(preset.comps) do
+			local comp = Model.AddComponent(c, e[1], e[2], e[3], e[4] or 0)
+			assert(comp, "puzzle " .. p.id .. ": preset part " .. e[1] .. " does not fit")
+			if e[5] ~= "loose" then locked[comp.id] = true end
+		end
+		for _, e in ipairs(preset.wires or {}) do
+			local w = Model.AddWire(c, e[1], e[2], e[3] or 1)
+			assert(w, "puzzle " .. p.id .. ": preset wire " .. e[1] .. "→" .. e[2] .. " is invalid")
+			if e[4] ~= "loose" then locked[w.id] = true end
+		end
+		b.circuit = c
 	end
-	for _, e in ipairs(p.preset.wires) do
-		local w = Model.AddWire(c, e[1], e[2], e[3] or 1)
-		assert(w, "puzzle " .. p.id .. ": preset wire " .. e[1] .. "→" .. e[2] .. " is invalid")
-		if e[4] ~= "loose" then locked[w.id] = true end
+	if preset.graph then
+		local g = Graph.New()
+		for _, e in ipairs(preset.graph) do
+			assert(Graph.AddNode(g, e[1], e[3], e[4], e[2]), "puzzle " .. p.id .. ": preset block " .. e[1])
+			table.insert(io, e[1] .. ":" .. e[2])
+		end
+		b.graph = Graph.Serialize(g)
 	end
-	b.circuit = c
+	if preset.solder then
+		b.solder = assert(Solder.NewSession(preset.solder, false), "puzzle " .. p.id .. ": unknown solder board")
+		b.heat = nil
+	end
+	if preset.pcb then
+		b.pcb = Pcb.New(preset.pcb)
+		b.pcbResult = nil
+	end
+	if p.files then
+		local fs = FS.new()
+		for path, text in pairs(p.files) do
+			fs:Write(path, text, false)
+		end
+		b.piFiles = fs:Serialize()
+	end
 	if p.code then b.code[p.code.lang] = p.code.text end
-	b.puzzle = { id = p.id, parts = table.clone(p.parts), locked = locked, code = p.code }
+	b.puzzle = { id = p.id, station = p.station, parts = table.clone(p.parts), locked = locked, io = io, code = p.code }
 	return b.puzzle
+end
+
+-- the number the stars are given for: pieces / gates added, or the soldered board's quality
+function PS.Score(b, p): number
+	if p.metric == "quality" then return b.solder and b.solder.quality or 0 end
+	if p.metric == "none" then return 0 end
+	return Bench.PuzzlePieces(b)
 end
 
 -- Verify the bench's current board for its puzzle: passed, results, pieces, stars (0 when not solved).
@@ -47,8 +88,8 @@ function PS.Evaluate(b, def)
 	local p = def or (b.puzzle and Puzzles.ById[b.puzzle.id])
 	if not p then return false, { { ok = false, text = "No puzzle loaded" } }, 0, 0 end
 	local passed, results = Checks.Run(p, Bench.MissionState(b))
-	local pieces = Bench.PuzzlePieces(b)
-	return passed, results, pieces, passed and Puzzles.Stars(p, pieces) or 0
+	local score = PS.Score(b, p)
+	return passed, results, score, passed and Puzzles.Stars(p, score) or 0
 end
 
 local function puzzleBench(player: Player, id)

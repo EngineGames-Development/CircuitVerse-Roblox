@@ -4,6 +4,7 @@ local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Graph = require(OW.Simulation.LogicGraph)
 local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Kit)
+local State = require(script.Parent.Parent.Controllers.State)
 local T = Kit.Theme
 local New = Kit.New
 
@@ -44,6 +45,11 @@ function LE.new(parent, s, screen)
 					Parent = list,
 					TextSize = 12,
 					OnClick = function()
+						local pz = self.s.state.puzzle
+						if pz and not (pz.parts and pz.parts[name]) then
+							State.Toast("info", "Not in this puzzle", "This puzzle is built from its own blocks only.")
+							return
+						end
 						local n = Graph.AddNode(self.graph, name, 40 + math.random(0, 200), 40 + math.random(0, 200))
 						if n then self:Changed() end
 					end,
@@ -161,7 +167,14 @@ function LE:Changed()
 		self.syncPending = true
 		task.delay(1, function()
 			self.syncPending = false
-			self.s.op({ k = "graph", data = Graph.Serialize(self.graph) }, true)
+			-- refused (e.g. a puzzle rule): go back to the server's graph
+			local data = Graph.Serialize(self.graph)
+			if self.s.op({ k = "graph", data = data }, true) then
+				-- our own edits are sent quietly (no echo): keep the session's copy current for the puzzle strip
+				self.s.state.graph = data
+			else
+				self:FromServer()
+			end
 		end)
 	end
 end

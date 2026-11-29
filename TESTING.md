@@ -147,6 +147,24 @@ was 1441 × 841. Clicks and keys went through the MCP input tools.
   * Hold-to-press with a finger or A; soldering with R2 / two fingers; logic touch-drag; the HUD shrink on a real
     small screen.
 
+## Tasters in every lab (Studio Play): verified 2026-11-29
+71/71 tests. Each of the 11 puzzles starts unsolved, and a reference solution earns 3 stars: the soldered board
+scored 94% quality; the Pi blinked at 2 Hz; the XOR used 4 NANDs; the HDL inverts the switches; the PCB is routed
+on one layer. Tests also cover that the NAND puzzle refuses XOR blocks, a seventh NAND, removing its output and
+starting another solder board.
+
+Playtest:
+* **Computer taster:** the picker offered Twice as Fast, and the Files tab showed the puzzle's own `blink.py`. I set
+  the file's text from a script, then typed `python blink.py` in the terminal (Enter pressed with the keyboard tool).
+  Check → ★★★ at 1.88 Hz.
+* **Digital taster:** the editor showed the a / b / y blocks. The palette refused XOR, and 2 NANDs reached the server
+  with "Gates 2" on the strip (found and fixed: the counter stayed at 0 because the owner's own graph edits are
+  quiet).
+* **FPGA, PCB and Soldering tasters:** each loaded its starter HDL, the indicator PCB and the LED practice board, with
+  "Quality 0% ★★★ ≥90".
+
+Not played to the end in the UI: soldering, PCB routing, FPGA, and the NAND build (all covered by tests).
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

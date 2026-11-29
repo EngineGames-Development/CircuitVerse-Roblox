@@ -4,8 +4,9 @@ Tiers unlock with rank (XP from missions, contracts, challenges and achievements
 access** (since 2026-11-29): every lab is open to walk into, and every mission can be tried and is verified on any
 bench. Above the player's tier a passed mission shows "reward unlocks at Tier n" and pays nothing yet; submitting it
 again after reaching the tier claims it. A tier still unlocks its components in the career shop and inventory
-(sandbox and taster benches have every part). Labs with taster puzzles (Content/Puzzles, `lab` field) have a taster
-bench at the front: Analog (Transistor Switch, Night Light) and Embedded (Blink!).
+(sandbox and taster benches have every part). Every lab up to Tier 7 has a taster bench at the front (Content/Puzzles, `lab` field):
+Soldering (First Joints), Analog (Transistor Switch, Night Light), Embedded (Blink!), Computer (Twice as Fast),
+Digital (NAND Only), FPGA (Upside Down), PCB (Route It).
 
 | Tier | Rank needed | Lab | Stations | Missions (ids) | New engines |
 |---|---|---|---|---|---|

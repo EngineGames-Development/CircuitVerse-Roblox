@@ -17,10 +17,21 @@ local function starText(n: number): string
 	return string.rep("★", n) .. string.rep("☆", 3 - n)
 end
 
--- pieces the player added: everything on the board that the puzzle didn't bolt down
+-- pieces the player added: everything on the board that the puzzle didn't bolt down (gates on a logic puzzle)
 function PuzzlePanel.Pieces(s): number
 	local pz = s.state.puzzle
-	if not pz or not s.circuit then return 0 end
+	if not pz then return 0 end
+	if s.kind == "logic" then
+		local data = s.state.graph
+		local n = 0
+		for _, row in ipairs(typeof(data) == "table" and data.n or {}) do
+			if row[2] ~= "INPUT" and row[2] ~= "OUTPUT" and row[2] ~= "CLOCK" then
+				n += 1
+			end
+		end
+		return n
+	end
+	if not s.circuit then return 0 end
 	local locked = {}
 	for _, id in ipairs(pz.locked or {}) do
 		locked[id] = true
@@ -85,7 +96,20 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 			return
 		end
 		title.Text = string.format("Puzzle %d/%d · %s  —  %s", i, #list, p.title, p.goal)
-		pieces.Text = string.format("Pieces %d   ★★★ ≤%d · ★★ ≤%d", PuzzlePanel.Pieces(s), p.stars[1], p.stars[2])
+		if p.metric == "none" then
+			pieces.Text = "Solve it for ★★★"
+		elseif p.metric == "quality" then
+			local q = s.state.solder and s.state.solder.quality or 0
+			pieces.Text = string.format("Quality %d%%   ★★★ ≥%d · ★★ ≥%d", q, p.stars[1], p.stars[2])
+		else
+			pieces.Text = string.format(
+				"%s %d   ★★★ ≤%d · ★★ ≤%d",
+				p.metric == "gates" and "Gates" or "Pieces",
+				PuzzlePanel.Pieces(s),
+				p.stars[1],
+				p.stars[2]
+			)
+		end
 	end
 	local function load()
 		local ok, res = Net.Request("Puzzle.List", { bench = s.id })
@@ -187,9 +211,15 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 				Parent = sc,
 				Order = 0,
 			})
-			local tip = res.stars < 3 and p and string.format("  ·  3 stars with %d or fewer", p.stars[1]) or ""
+			local line = ""
+			if p and p.metric == "quality" then
+				line = string.format("Board quality %d%%%s", res.pieces, res.stars < 3 and string.format("  ·  3 stars at %d%%", p.stars[1]) or "")
+			elseif p and p.metric ~= "none" then
+				local unit = p.metric == "gates" and "gates" or "pieces"
+				line = string.format("%d %s%s", res.pieces, unit, res.stars < 3 and string.format("  ·  3 stars with %d or fewer", p.stars[1]) or "")
+			end
 			Kit.Label({
-				Text = string.format("%d pieces%s", res.pieces, tip),
+				Text = line,
 				Color = T.Subtext,
 				AlignX = Enum.TextXAlignment.Center,
 				Size = UDim2.new(1, -10, 0, 22),
@@ -262,7 +292,8 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 		Style = "ghost",
 		Parent = strip,
 		OnClick = function()
-			if s.state.puzzle then s.op({ k = "clear" }) end
+			-- back to the puzzle's start on any station: reload it
+			if s.state.puzzle then start(s.state.puzzle.id) end
 		end,
 	})
 	Kit.Button({
@@ -294,6 +325,13 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 	})
 	load()
 	if not s.state.puzzle and s.role == "owner" then task.defer(openPicker) end
+	-- quiet edits (logic graphs, code) don't echo back as change events: keep the counter fresh
+	task.spawn(function()
+		while strip.Parent do
+			task.wait(0.5)
+			if strip.Parent then refresh() end
+		end
+	end)
 	return {
 		refresh = refresh,
 		destroy = function()
