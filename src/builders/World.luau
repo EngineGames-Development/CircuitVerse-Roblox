@@ -350,6 +350,21 @@ function World.BuildPuzzleArcade()
 	end
 	local sign = U.Part(m, { Name = "ArcadeSign", Size = Vector3.new(31, 3.2, 0.6), CF = CFrame.new(cx, 11, cz - 15), Color = Color3.fromRGB(16, 17, 26) })
 	U.Label(sign, "PUZZLE ARCADE", { sub = "Quick circuit puzzles · earn 3 stars", stripe = ARCADE.color, pps = 24 })
+	-- today's challenge (PuzzleService fills in the puzzle), facing the spawn on the arcade's west edge
+	local daily = U.Part(m, {
+		Name = "DailySign",
+		Size = Vector3.new(10, 4.6, 0.4),
+		CF = CFrame.new(cx - 18, 4.2, cz) * CFrame.Angles(0, -math.pi / 2, 0),
+		Color = Color3.fromRGB(16, 17, 26),
+	})
+	local gui = U.Label(daily, "TODAY'S CHALLENGE", { sub = "…", stripe = ARCADE.color, pps = 30, subColor = ARCADE.color })
+	local labels = {}
+	for _, d in ipairs(gui:GetDescendants()) do
+		if d:IsA("TextLabel") then table.insert(labels, d) end
+	end
+	if labels[1] then labels[1].Name = "Title" end
+	if labels[2] then labels[2].Name = "Sub" end
+	U.Part(m, { Name = "DailyPost", Size = Vector3.new(0.5, 2, 0.5), CF = CFrame.new(cx - 18, 1, cz), Color = Color3.fromRGB(30, 32, 42) })
 	local n = 0
 	for _, row in ipairs({ -6, 10 }) do
 		for _, col in ipairs({ -7, 7 }) do

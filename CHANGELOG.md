@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+* **Daily challenge**: one puzzle per UTC day, the same on every server, stepping through all 22.
+  * A 3-star solve that day pays ◆40 + 40 XP once, plus ◆10 per streak day (cap 7 days).
+  * The streak ends after a missed day.
+  * The picker shows a banner (puzzle, lab, time left, streak) and marks the row "★ TODAY". The result window shows
+    the bonus.
+  * A sign at the Puzzle Arcade shows today's puzzle.
+  * New achievement Regular (7 dailies). The profile stores `daily = { day, streak }`.
 * **Research Lab taster**: Night Watch. An Uno turns an LED on by itself in the dark from a light sensor on A0, and
   can be solved with the "if analog" block. Every lab now has a taster bench.
 * **Puzzle stars count**:

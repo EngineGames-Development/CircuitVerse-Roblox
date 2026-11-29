@@ -78,6 +78,7 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 		Parent = strip,
 	})
 	local list = nil -- last Puzzle.List answer
+	local daily = nil -- last Puzzle.Daily answer
 	local picker, resultBox = nil, nil
 
 	local function current()
@@ -114,6 +115,8 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 	local function load()
 		local ok, res = Net.Request("Puzzle.List", { bench = s.id })
 		if ok then list = res end
+		local okD, resD = Net.Request("Puzzle.Daily")
+		if okD then daily = resD end
 		refresh()
 	end
 	local function start(id: string)
@@ -147,6 +150,30 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 		for _, p in ipairs(list) do
 			earned += p.best or 0
 		end
+		if daily then
+			local hrs = math.floor(daily.secondsLeft / 3600)
+			local here = daily.lab == s.state.lab
+			Kit.Label({
+				Name = "DailyBanner",
+				Text = string.format(
+					"%s TODAY'S CHALLENGE: %s%s  ·  %s  ·  streak %d%s",
+					daily.done and "✓" or "★",
+					daily.title,
+					here and "" or (" (" .. daily.lab .. ")"),
+					daily.done and "done, back tomorrow" or string.format("★★★ it for ◆%d+ (%dh left)", daily.coins, hrs),
+					daily.streak,
+					daily.streak > 1 and " 🔥" or ""
+				),
+				Font = T.FontBold,
+				TextSize = 13,
+				Wrap = true,
+				AutoY = true,
+				Color = daily.done and T.Good or Color3.fromRGB(253, 186, 116),
+				Size = UDim2.new(1, -10, 0, 0),
+				Parent = sc,
+				Order = -2,
+			})
+		end
 		Kit.Label({
 			Name = "StarTotal",
 			Text = string.format("★ %d / %d stars here", earned, #list * 3),
@@ -176,8 +203,10 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 				LayoutOrder = i,
 				Parent = sc,
 			}, { Kit.Corner(8) })
+			local isDaily = daily and daily.id == p.id
+			if isDaily then Kit.Stroke(Color3.fromRGB(253, 186, 116), 2).Parent = row end
 			Kit.Label({
-				Text = i .. ". " .. p.title,
+				Text = i .. ". " .. p.title .. (isDaily and "   ★ TODAY" or ""),
 				Font = T.FontBold,
 				TextSize = 15,
 				Size = UDim2.new(1, -150, 0, 26),
@@ -249,6 +278,25 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 				Size = UDim2.new(1, -10, 0, 0),
 				Color = r.ok and T.Good or T.Bad,
 				Order = 1 + k,
+				Parent = sc,
+			})
+		end
+		if res.daily then
+			Kit.Label({
+				Name = "DailyReward",
+				Text = string.format(
+					"Daily challenge done! +%d XP · ◆ +%d · streak %d%s",
+					res.daily.xp,
+					res.daily.coins,
+					res.daily.streak,
+					res.daily.streak > 1 and " 🔥" or ""
+				),
+				Font = T.FontBold,
+				Color = Color3.fromRGB(253, 186, 116),
+				Wrap = true,
+				AutoY = true,
+				Size = UDim2.new(1, -10, 0, 0),
+				Order = 49,
 				Parent = sc,
 			})
 		end
@@ -330,7 +378,7 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 				State.Toast("error", "Couldn't check", res)
 				return
 			end
-			if res.reward then load() end
+			if res.reward or res.daily then load() end
 			refresh()
 			Kit.Sound(res.passed and "success" or "error")
 			if res.passed and PuzzlePanel.Confetti then PuzzlePanel.Confetti(screen) end

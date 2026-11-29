@@ -22,6 +22,7 @@ A.List = {
 	{ id = "puzzle_10", name = "Puzzle Pro", desc = "Solve 10 different puzzles.", stat = "puzzlesSolved", gte = 10, coins = 100 },
 	{ id = "stars_30", name = "Star Collector", desc = "Earn 30 puzzle stars.", stat = "puzzleStars", gte = 30, coins = 150 },
 	{ id = "stars_60", name = "Constellation", desc = "Earn 60 puzzle stars.", stat = "puzzleStars", gte = 60, coins = 300 },
+	{ id = "daily_7", name = "Regular", desc = "Finish 7 daily challenges.", stat = "dailyDone", gte = 7, coins = 200 },
 	{ id = "master_engineer", name = "Master Engineer", desc = "Reach the rank of Research Engineer.", rank = 9, coins = 500 },
 }
 

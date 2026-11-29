@@ -3,6 +3,9 @@
 -- Puzzle.Start loads a puzzle's preset onto a puzzle bench the player owns (bolted-down pieces, see
 -- BenchService's puzzle rules). Puzzle.Submit simulates the bench on the server with the same checks as missions,
 -- rates it 1–3 stars from the pieces the player added, keeps the best rating and rewards each new star once.
+--
+-- Daily challenge: one puzzle per UTC day, the same on every server (PS.DailyId). A 3-star solve of it that day pays
+-- a bonus once per day; solving on consecutive days builds a streak that raises the bonus (up to 7 days).
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Puzzles = require(OW.Content.Puzzles)
 local Checks = require(OW.Content.MissionChecks)
@@ -100,7 +103,76 @@ local function puzzleBench(player: Player, id)
 	return b
 end
 
+----------------------------------------------------------------- daily challenge
+PS.DailyCoins, PS.DailyXp, PS.StreakCoins, PS.StreakCap = 40, 40, 10, 7
+
+function PS.Today(): number
+	return math.floor(os.time() / 86400)
+end
+
+-- the day's puzzle: steps through the whole list (7 is coprime with the list length unless it is a multiple of 7)
+function PS.DailyId(day: number): string
+	local n = #Puzzles.List
+	local step = (n % 7 == 0) and 5 or 7
+	return Puzzles.List[(day * step) % n + 1].id
+end
+
+-- current streak as the player would see it today (it lapses after a missed day)
+function PS.Streak(daily, today: number): number
+	if daily.day == today or daily.day == today - 1 then return daily.streak end
+	return 0
+end
+
+-- record a 3-star solve of today's puzzle; returns the bonus once per day (nil otherwise)
+function PS.ClaimDaily(d, today: number)
+	local daily = d.daily
+	if daily.day == today then return nil end
+	daily.streak = (daily.day == today - 1) and daily.streak + 1 or 1
+	daily.day = today
+	local extra = math.min(daily.streak, PS.StreakCap) - 1
+	return { coins = PS.DailyCoins + extra * PS.StreakCoins, xp = PS.DailyXp, streak = daily.streak }
+end
+
+function PS.DailyInfo(d)
+	local today = PS.Today()
+	local p = Puzzles.ById[PS.DailyId(today)]
+	return {
+		id = p.id,
+		title = p.title,
+		lab = p.lab,
+		done = d ~= nil and d.daily.day == today,
+		streak = d and PS.Streak(d.daily, today) or 0,
+		secondsLeft = (today + 1) * 86400 - os.time(),
+		coins = PS.DailyCoins,
+	}
+end
+
+-- the arcade's sign shows today's puzzle (checked every minute so it turns over at midnight UTC)
+local function updateSign()
+	local env = workspace:FindFirstChild("Environment")
+	local arcade = env and env:FindFirstChild("PuzzleArcade")
+	local sign = arcade and arcade:FindFirstChild("DailySign")
+	local sub = sign and sign:FindFirstChild("Sub", true)
+	if sub and sub:IsA("TextLabel") then
+		local p = Puzzles.ById[PS.DailyId(PS.Today())]
+		sub.Text = p.title .. " · " .. p.lab .. " · ★★★ for the bonus"
+	end
+end
+
 function PS.Start()
+	updateSign()
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			pcall(updateSign)
+		end
+	end)
+	Net.Handle("Puzzle.Daily", {
+		rate = 2,
+		handler = function(player)
+			return PS.DailyInfo(Data.Get(player))
+		end,
+	})
 	Net.Handle("Puzzle.List", {
 		rate = 2,
 		handler = function(player, payload)
@@ -158,7 +230,26 @@ function PS.Start()
 				Progress.Stat(player, "puzzleStars", stars - before)
 				log:Debug("%s solved %s: %d★ with %d pieces", player.Name, p.id, stars, pieces)
 			end
-			return { passed = passed, results = results, pieces = pieces, stars = stars, best = math.max(before, stars), reward = reward }
+			-- daily challenge: a 3-star solve of today's puzzle, once per day
+			local daily = nil
+			local today = PS.Today()
+			if passed and stars == 3 and p.id == PS.DailyId(today) then
+				daily = PS.ClaimDaily(d, today)
+				if daily then
+					Progress.Award(player, { xp = daily.xp, coins = daily.coins, skill = "circuits" }, "daily " .. p.id)
+					Progress.Stat(player, "dailyDone")
+					Data.MarkDirty(player)
+				end
+			end
+			return {
+				passed = passed,
+				results = results,
+				pieces = pieces,
+				stars = stars,
+				best = math.max(before, stars),
+				reward = reward,
+				daily = daily,
+			}
 		end,
 	})
 end

@@ -335,6 +335,38 @@ return function(OW)
 			Model.AddWire(b.circuit, "2,1", "6,2", 1)
 			t.ok(not PS.Evaluate(b, Puzzles.ById.pz_dimmer), "a knob that isn't in the circuit must not pass")
 		end,
+		["daily challenge: same pick everywhere, every puzzle comes up"] = function(t)
+			t.eq(PS.DailyId(20000), PS.DailyId(20000), "deterministic")
+			local seen, n = {}, 0
+			for day = 20000, 20000 + #Puzzles.List - 1 do
+				local id = PS.DailyId(day)
+				if not seen[id] then
+					seen[id] = true
+					n += 1
+				end
+				t.ok(Puzzles.ById[id] ~= nil, "daily id is a real puzzle")
+			end
+			t.eq(n, #Puzzles.List, "every puzzle is a daily once per cycle")
+			t.ok(PS.DailyId(20000) ~= PS.DailyId(20001), "consecutive days differ")
+		end,
+		["daily challenge: once a day, streaks grow, lapse and cap"] = function(t)
+			local d = { daily = { day = 0, streak = 0 } }
+			local r1 = PS.ClaimDaily(d, 100)
+			t.eq(r1.streak, 1)
+			t.eq(r1.coins, PS.DailyCoins, "day 1 bonus")
+			t.ok(PS.ClaimDaily(d, 100) == nil, "only once per day")
+			local r2 = PS.ClaimDaily(d, 101)
+			t.eq(r2.streak, 2)
+			t.eq(r2.coins, PS.DailyCoins + PS.StreakCoins, "streak raises the bonus")
+			t.eq(PS.Streak(d.daily, 102), 2, "streak still shows the next day")
+			t.eq(PS.Streak(d.daily, 103), 0, "a missed day ends the streak")
+			t.eq(PS.ClaimDaily(d, 104).streak, 1, "and it starts again")
+			for day = 105, 120 do
+				PS.ClaimDaily(d, day)
+			end
+			local capped = PS.ClaimDaily(d, 121)
+			t.eq(capped.coins, PS.DailyCoins + (PS.StreakCap - 1) * PS.StreakCoins, "bonus caps at a 7-day streak")
+		end,
 		["star thresholds"] = function(t)
 			local p = Puzzles.ById.pz_spark
 			t.eq(Puzzles.Stars(p, 3), 3)

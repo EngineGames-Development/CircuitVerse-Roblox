@@ -50,6 +50,7 @@ local function template()
 		equipped = {},
 		missions = {},
 		puzzles = {}, -- puzzle id -> best stars (1..3)
+		daily = { day = 0, streak = 0 }, -- last UTC day the daily challenge was solved, and the streak then
 		contracts = { seed = 0, done = {} },
 		achievements = {},
 		projects = {}, -- slot -> { name, kind, t, size }
@@ -108,6 +109,10 @@ local function sanitize(raw)
 				if typeof(k) == "string" and #k <= 60 and (x == true or typeof(x) == "number") then d[key][k] = x end
 			end
 		end
+	end
+	if typeof(raw.daily) == "table" then
+		d.daily.day = num(raw.daily.day, 0, 1e7, 0)
+		d.daily.streak = num(raw.daily.streak, 0, 1e5, 0)
 	end
 	if typeof(raw.puzzles) == "table" then
 		for k, x in pairs(raw.puzzles) do

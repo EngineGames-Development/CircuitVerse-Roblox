@@ -228,6 +228,20 @@ Found and fixed:
 * The preset divider resistor was at the default 220 Ω, so the first test run failed.
 * The tier toast still said the lab "is open to you".
 
+## Daily challenge (Studio Play): verified 2026-11-29
+83/83 tests:
+* The daily pick is deterministic, every puzzle comes up once per cycle, and consecutive days differ.
+* The bonus pays once a day, streaks grow and lapse after a missed day, and the bonus caps at 7 days.
+
+Playtest:
+* `Puzzle.Daily` returned Doorbell (Puzzle Arcade, 7 h left), and the arcade sign read "Doorbell · Puzzle Arcade ·
+  ★★★ for the bonus".
+* The picker banner and the "★ TODAY" row showed.
+* Solved Doorbell with 2 pieces (parts sent by script, Check clicked) → "Daily challenge done! +40 XP · ◆ +40 ·
+  streak 1".
+* A second submit the same day paid no daily bonus.
+* Streaks across real days aren't played (covered by the unit test).
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was
