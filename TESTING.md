@@ -213,6 +213,21 @@ Playtest on the Computer taster:
 * ▶ Upload & Run typed `python blocks.py` in the terminal, and the server stored the program.
 * Check → ★★★ at 1.88 Hz. Reopening the bench restored the 5 blocks from blocks.py.
 
+## Research taster, stars, achievements (Studio Play): verified 2026-11-29
+81/81 tests (Night Watch has a typed reference solution and a block solution; its starter fails).
+
+Playtest at the Research Lab taster:
+* The picker showed "★ 0 / 3 stars here".
+* Built Night Watch from blocks with real clicks: set pin 13 as OUTPUT; if analog A0 is above 512 → turn 13 HIGH,
+  otherwise → turn 13 LOW (flipped by a click).
+* ▶ Upload & Run, then Check → ★★★, +55 XP / ◆15.
+* The toasts showed the "Puzzler" achievement and a rank promotion: this tester's real profile reached Apprentice
+  from today's test solves.
+
+Found and fixed:
+* The preset divider resistor was at the default 220 Ω, so the first test run failed.
+* The tier toast still said the lab "is open to you".
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

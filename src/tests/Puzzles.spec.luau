@@ -156,6 +156,12 @@ return function(OW)
 				Solder.Test(sess)
 			end,
 		},
+		pz_night_watch = {
+			fn = function(b)
+				b.code.clite =
+					"void setup() {\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  if (analogRead(A0) > 512) {\n    digitalWrite(13, HIGH);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}\n"
+			end,
+		},
 		pz_pcb_route = {
 			fn = function(b)
 				local d = b.pcb

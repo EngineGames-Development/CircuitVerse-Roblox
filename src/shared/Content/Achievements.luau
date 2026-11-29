@@ -18,6 +18,10 @@ A.List = {
 	{ id = "embedded_dev", name = "Embedded Developer", desc = "Complete every Tier 3 mission.", tierComplete = 3, coins = 200 },
 	{ id = "digital_expert", name = "Digital Logic Expert", desc = "Complete every Tier 5 mission.", tierComplete = 5, coins = 250 },
 	{ id = "fpga_specialist", name = "FPGA Specialist", desc = "Complete every Tier 6 mission.", tierComplete = 6, coins = 300 },
+	{ id = "puzzle_first", name = "Puzzler", desc = "Solve your first puzzle.", stat = "puzzlesSolved", gte = 1, coins = 20 },
+	{ id = "puzzle_10", name = "Puzzle Pro", desc = "Solve 10 different puzzles.", stat = "puzzlesSolved", gte = 10, coins = 100 },
+	{ id = "stars_30", name = "Star Collector", desc = "Earn 30 puzzle stars.", stat = "puzzleStars", gte = 30, coins = 150 },
+	{ id = "stars_60", name = "Constellation", desc = "Earn 60 puzzle stars.", stat = "puzzleStars", gte = 60, coins = 300 },
 	{ id = "master_engineer", name = "Master Engineer", desc = "Reach the rank of Research Engineer.", rank = 9, coins = 500 },
 }
 

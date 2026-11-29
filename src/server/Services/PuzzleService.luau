@@ -36,7 +36,8 @@ function PS.Load(b, p)
 		c.bench.psuOn = true
 		c.bench.psuVoltage = 5
 		for _, e in ipairs(preset.comps) do
-			local comp = Model.AddComponent(c, e[1], e[2], e[3], e[4] or 0)
+			-- { type, x, y, rot, "loose" | "bolted", props? }
+			local comp = Model.AddComponent(c, e[1], e[2], e[3], e[4] or 0, typeof(e[6]) == "table" and e[6] or nil)
 			assert(comp, "puzzle " .. p.id .. ": preset part " .. e[1] .. " does not fit")
 			if e[5] ~= "loose" then locked[comp.id] = true end
 		end
@@ -154,6 +155,7 @@ function PS.Start()
 				d.puzzles[p.id] = stars
 				Progress.Award(player, { xp = reward.xp, coins = reward.coins, skill = "circuits" }, "puzzle " .. p.id)
 				if first then Progress.Stat(player, "puzzlesSolved") end
+				Progress.Stat(player, "puzzleStars", stars - before)
 				log:Debug("%s solved %s: %d★ with %d pieces", player.Name, p.id, stars, pieces)
 			end
 			return { passed = passed, results = results, pieces = pieces, stars = stars, best = math.max(before, stars), reward = reward }

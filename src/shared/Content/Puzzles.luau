@@ -444,6 +444,50 @@ local list = {
 		stars = { 85, 75 },
 		checks = { { type = "solderBoard", template = "repair_alarm", minQuality = 70 } },
 	},
+	{
+		id = "pz_night_watch",
+		lab = "Research Lab",
+		station = "embedded",
+		metric = "none",
+		title = "Night Watch",
+		goal = "The light sensor is wired to A0. Program the board so the LED comes on by itself when it gets dark.",
+		hint = "analogRead(A0) goes UP when it gets dark. Blocks: if analog pin A0 is above 512 → turn pin 13 HIGH, otherwise LOW.",
+		parts = {},
+		preset = {
+			comps = {
+				{ "board_uno", 0, 0, 0 },
+				{ "resistor", 5, 3, 0, "bolted", { resistance = 10000 } },
+				{ "ldr", 8, 4, 0 },
+				{ "resistor", 12, 3, 0 },
+				{ "led_yellow", 15, 4, 0 },
+			},
+			wires = {
+				{ "2,1", "5,2", 1 },
+				{ "9,2", "3,0", 2 },
+				{ "8,5", "c1:A0", 4 },
+				{ "c1:D13", "12,2", 3 },
+				{ "16,2", "10,0", 2 },
+				{ "c1:GND", "2,0", 2 },
+			},
+		},
+		code = {
+			lang = "clite",
+			text = "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  // A0 reads the light sensor: high numbers mean dark\n}\n",
+		},
+		stars = { 0, 0 },
+		checks = {
+			{
+				type = "inputControls",
+				input = "ldr",
+				prop = "light",
+				a = 0.95,
+				b = 0.05,
+				program = true,
+				seconds = 0.6,
+				text = "The LED should be on in the dark (light 5%) and off in bright light (95%)",
+			},
+		},
+	},
 }
 
 Puzzles.List = list

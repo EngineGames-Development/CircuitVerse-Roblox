@@ -143,8 +143,22 @@ function PuzzlePanel.Mount(parent: Instance, s, screen: ScreenGui)
 			end
 		)
 		local sc = Kit.Scroll({ Parent = picker.body, Gap = 8 })
+		local earned = 0
+		for _, p in ipairs(list) do
+			earned += p.best or 0
+		end
 		Kit.Label({
-			Text = "Short puzzles: a few parts, one goal. Use as few pieces (parts + wires) as you can for 3 stars.",
+			Name = "StarTotal",
+			Text = string.format("★ %d / %d stars here", earned, #list * 3),
+			Font = T.FontBold,
+			TextSize = 16,
+			Color = GOLD,
+			Size = UDim2.new(1, -10, 0, 24),
+			Parent = sc,
+			Order = -1,
+		})
+		Kit.Label({
+			Text = "Short puzzles: a few parts, one goal. Stars come from solving it neatly: fewer pieces, fewer gates or a better board.",
 			Wrap = true,
 			AutoY = true,
 			Color = T.Subtext,

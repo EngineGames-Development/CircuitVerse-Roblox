@@ -376,6 +376,7 @@ local TASTERS = {
 	DigitalLab = { kind = "logic" },
 	FPGALab = { kind = "fpga", fixture = "board_fpga" },
 	PCBLab = { kind = "pcb" },
+	ResearchLab = { kind = "embedded", fixture = "board_uno" },
 }
 function World.BuildTasters()
 	local stations = workspace:FindFirstChild("Workstations") or U.Folder(workspace, "Workstations")

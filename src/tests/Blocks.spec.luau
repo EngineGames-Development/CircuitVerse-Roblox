@@ -76,6 +76,25 @@ return function(OW)
 			local ok, results = PS.Evaluate(b, p)
 			t.ok(ok, results[1] and results[1].text or "")
 		end,
+		["if-analog blocks solve Night Watch"] = function(t)
+			local b = bench()
+			local p = Puzzles.ById.pz_night_watch
+			PS.Load(b, p)
+			t.ok(not PS.Evaluate(b, p), "the starter must not pass")
+			b.code.clite = Blocks.ToCLite({
+				setup = { block("pinMode", { pin = 13, mode = "OUTPUT" }) },
+				loop = {
+					block(
+						"ifAnalog",
+						{ apin = 0, value = 512 },
+						{ block("write", { pin = 13, level = "HIGH" }) },
+						{ block("write", { pin = 13, level = "LOW" }) }
+					),
+				},
+			})
+			local ok, results = PS.Evaluate(b, p)
+			t.ok(ok, results[1] and results[1].text or "")
+		end,
 		["stored blocks round-trip; hand edits drop them"] = function(t)
 			local code = Blocks.ToCLite(blink())
 			local back = Blocks.FromCode(code)

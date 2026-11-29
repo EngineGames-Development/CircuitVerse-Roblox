@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+* **Research Lab taster**: Night Watch. An Uno turns an LED on by itself in the dark from a light sensor on A0, and
+  can be solved with the "if analog" block. Every lab now has a taster bench.
+* **Puzzle stars count**:
+  * The picker shows "★ earned / possible here".
+  * A `puzzleStars` stat, and achievements Puzzler (1 puzzle), Puzzle Pro (10), Star Collector (30 ★) and
+    Constellation (60 ★).
+* Puzzle presets can set part values (Night Watch's 10 kΩ divider is bolted at that value).
+* Rank and tier toasts say what a rank unlocks now (rewards and parts), not that a lab opens.
 * **Pi blocks**: the Volta Pi has a Blocks tab too.
   * The same blocks generate PyLite (gpio, time, `while True:`), with Pi pins (GPIO 2–27), OUT / IN / PULL_UP and
     PWM as a percentage. Beep and analog blocks are Uno-only.

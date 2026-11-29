@@ -104,13 +104,14 @@ function P.Award(player: Player, reward, reason: string)
 	Data.MarkDirty(player)
 	local afterRank, rank = Config.RankFromXp(d.xp)
 	if afterRank > beforeRank then
-		P.Notify(player, "rank", "Promoted: " .. rank.name, "New equipment and labs are available.")
+		P.Notify(player, "rank", "Promoted: " .. rank.name, "New parts and lab rewards are unlocked.")
 		player:SetAttribute("CVRank", rank.name)
 	end
 	local afterTier = P.TierOf(d)
 	if afterTier > beforeTier then
 		local t = Config.Tiers[afterTier + 1]
-		P.Notify(player, "tier", "Tier " .. afterTier .. " unlocked", t.name .. ": the " .. t.lab .. " is open to you.")
+		-- every lab is open to try; a tier unlocks its missions' rewards and its parts
+		P.Notify(player, "tier", "Tier " .. afterTier .. " unlocked", t.name .. ": its missions now pay out and its parts are in the shop.")
 	end
 	player:SetAttribute("CVTier", afterTier)
 	checkAchievements(player, d)
