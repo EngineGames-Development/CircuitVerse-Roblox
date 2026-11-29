@@ -176,8 +176,14 @@ function IDE.new(parent: Instance, opts)
 			OnClick = fn,
 		})
 	end
-	if opts.onCompile then btn("✓ Verify", "ghost", 1, opts.onCompile) end
-	if opts.onRun then btn("▶ Upload & Run", "good", 2, opts.onRun) end
+	if opts.onCompile then btn("✓ Verify", "ghost", 1, function()
+		Kit.Sound("compile")
+		opts.onCompile()
+	end) end
+	if opts.onRun then btn("▶ Upload & Run", "good", 2, function()
+		Kit.Sound("run")
+		opts.onRun()
+	end) end
 	if opts.onStop then btn("■ Stop", "danger", 3, opts.onStop) end
 	if opts.onStep then btn("⤼ Step", "ghost", 4, opts.onStep) end
 	if opts.onContinue then btn("⏵ Continue", "ghost", 5, opts.onContinue) end

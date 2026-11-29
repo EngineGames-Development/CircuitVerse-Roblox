@@ -30,6 +30,8 @@ end
 Kit.Hover = function()
 	Audio.Play("hover")
 end
+Kit.Sound = Audio.Play
+BenchClient.Sound = Audio.Play
 
 State.Init()
 Audio.Init()

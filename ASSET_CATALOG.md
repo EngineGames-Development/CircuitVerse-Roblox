@@ -63,9 +63,30 @@ reproducible and light (~2,000 parts).
   3. Set the rig attribute `TalkAnimationId` = `rbxassetid://<published id>` (Workspace.NPCs, Professor Iris Kade).
 
 ## Audio
-No audio exists yet. Hooks are in `client/Controllers/Audio.luau` (`AUDIO_IDS`, all empty): UI click/hover/notify,
-place/wire/remove, soldering heat/feed/done/fail/wick, compile/run, ambience, music. Upload original or licensed
-audio and paste the ids. The game is silent but fully playable until then.
+Free Creator Store audio from licensed sources only: the official **Roblox** account, **Pro Sound Effects** and
+**APM Music** (libraries Roblox licensed for use in experiences). Community uploads were skipped because their
+licensing can't be checked. Ids are in `client/Controllers/Audio.luau` (`AUDIO_IDS`, with per-sound volumes).
+
+| Hook | Asset | Source |
+|---|---|---|
+| click, feed | Roblox_UI_Small_Click (15675032796) | Roblox |
+| notify | Roblox_UI_Indicator (15675085146) | Roblox |
+| error | Roblox_UI_Whistle_Low (15675062723) | Roblox |
+| success, done | Roblox_UI_Cute_Pop (15675055424) | Roblox |
+| mission (rank-ups, achievements) | Roblox_UI_Tonal_Stinger (15675043410) | Roblox |
+| place | Roblox_UI_Bright_Click (15675059323) | Roblox |
+| wire | Roblox_UI_Paper_Swipe (15675037413) | Roblox |
+| remove (remove, unwire, clear) | Roblox_UI_Delete (15675075163) | Roblox |
+| wick | Roblox_UI_Sweep (15675046931) | Roblox |
+| compile (Verify) / run (Upload & Run) | Roblox_UI_Whoosh_01 / _02 (15675024286 / 15675028888) | Roblox |
+| heat (iron on a pad, stops on finish, 6 s cap) | Fry Or Sizzle 1 (SFX) (9114542867) | Pro Sound Effects |
+| fail (failed joint) | Lightning Flashes Quick Electrical Bursts 56 (SFX) (9116279560) | Pro Sound Effects |
+| ambience (loop) | Machine Room 1 (SFX) (9112825317) | Pro Sound Effects |
+| music (loop) | Round About Now (No Percussion Version) (9042294497) | APM Music |
+| hover | none on purpose (fires constantly) | |
+
+Verified 2026-11-29 in a playtest: all 16 ids preload with no failures, ambience and music loop, a real click on
+the dock plays the click sound. Not judged by ear (no audio output here): a human should listen to levels and fit.
 
 ## Images
 UI grid motif (`Kit.GridImage`) and breadboard hole texture are not uploaded yet; both are optional.

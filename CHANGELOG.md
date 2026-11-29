@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+* Audio: licensed Roblox / Pro Sound Effects / APM sounds for UI, circuit edits, soldering, Verify/Run, mission
+  verdicts, ambience and music; per-sound volumes; the solder sizzle stops when the joint finishes; dock buttons click.
 * Prompts: one `PromptTriggered` listener instead of per-prompt hooks (StreamingEnabled-safe); no double opens.
 * Leaderboard display names are cached.
 * Lint: Selene warning-free, tree formatted with StyLua 2.6.0 (`collapse_simple_statement = "ConditionalOnly"`); CI

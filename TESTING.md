@@ -91,7 +91,7 @@ benches' new paths (covered by the earlier playtest), and how any of it looks (s
 * Multiplayer (2+ clients): collaboration invites, visiting, network relay: untested (needs a multi-client test).
 * Monetization: no real product/pass ids configured, so prompts are disabled by design; ProcessReceipt untested.
 * Leaderboards: verified in Studio against the real OrderedDataStore with one player; multi-player ordering untested.
-* Audio: no audio assets exist yet; buses and hooks are in place (silent).
+* Audio: all 16 ids load and the loops play (2026-11-29); levels and fit not checked by ear.
 * Lighting.Technology must be set to Future manually: even the Studio MCP lacks the capability (re-checked 2026-11-29).
 * Playtests log `rbxassetid://203785492 ... Asset type does not match`. That id is not referenced anywhere in the
   place or source (searched), so it comes from Studio/CorePackages content, not from this game.

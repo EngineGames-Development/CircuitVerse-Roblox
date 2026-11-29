@@ -19,6 +19,9 @@ BenchClient.Closed = Signal.new()
 
 local session = nil
 
+-- accepted circuit edits make a sound (BenchClient.Sound is set to Audio.Play by Main)
+local OP_SOUNDS = { place = "place", wire = "wire", remove = "remove", unwire = "remove", clear = "remove" }
+
 local function findModel(id: string)
 	for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
 		if m:GetAttribute("BenchId") == id then return m end
@@ -72,6 +75,8 @@ function BenchClient.Open(benchId: string)
 			State.Toast("error", "Not possible", r)
 			return false, r
 		end
+		local sound = OP_SOUNDS[op.k]
+		if sound and BenchClient.Sound then BenchClient.Sound(sound) end
 		return true, r and r.result
 	end
 	session = s

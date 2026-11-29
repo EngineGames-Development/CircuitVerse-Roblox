@@ -161,6 +161,7 @@ local function missionStrip(parent, s, screen)
 				return
 			end
 			if resultBox then resultBox.close() end
+			Kit.Sound(res.passed and "success" or "error")
 			resultBox = Kit.Window(screen, (res.passed and "✓ Passed: " or "✗ Not yet: ") .. m.title, UDim2.fromOffset(520, 320))
 			local sc = Kit.Scroll({ Parent = resultBox.body, Gap = 6 })
 			for i, r in ipairs(res.results) do

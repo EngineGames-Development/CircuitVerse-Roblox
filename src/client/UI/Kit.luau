@@ -49,6 +49,8 @@ end
 -- sound hooks (ids are configured in AudioController; silent if not configured)
 Kit.Click = function() end
 Kit.Hover = function() end
+-- named sound hook (set by Main to Audio.Play); a no-op until then
+Kit.Sound = function(_kind: string) end
 
 function Kit.Panel(props)
 	local f = New("Frame", {

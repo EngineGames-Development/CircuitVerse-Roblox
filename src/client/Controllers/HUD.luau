@@ -149,6 +149,7 @@ function HUD.Init(gui: ScreenGui)
 			tip.Visible = false
 		end)
 		b.Activated:Connect(function()
+			Kit.Click()
 			if HUD.OpenMenu then HUD.OpenMenu(it[1]) end
 		end)
 	end
