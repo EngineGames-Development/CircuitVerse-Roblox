@@ -687,11 +687,10 @@ local function fpgaTabs(body, s)
 			Parent = pcb,
 			TextSize = 12,
 		})
-		b.MouseButton1Down:Connect(function()
+		Kit.Hold(b, function()
 			runner.fpgaIO.btn = bit32.bor(runner.fpgaIO.btn, bit32.lshift(1, i))
 			b.BackgroundColor3 = T.Accent
-		end)
-		b.MouseButton1Up:Connect(function()
+		end, function()
 			runner.fpgaIO.btn = bit32.band(runner.fpgaIO.btn, bit32.bnot(bit32.lshift(1, i)))
 			b.BackgroundColor3 = T.Panel2
 		end)

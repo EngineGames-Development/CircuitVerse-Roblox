@@ -214,6 +214,12 @@ function Interact.Init(gui: ScreenGui)
 			elseif action == "openMenu" then
 				Menus.Open(arg)
 				return true
+			elseif action == "platform" then
+				-- emulate an input kind / screen class: { input = "touch" | "gamepad" | "vr" | "mouse", compact = bool }, nil resets
+				local Platform = require(script.Parent.Platform)
+				Platform.Override = arg
+				Platform.Changed:Fire("override")
+				return true
 			end
 			return nil
 		end

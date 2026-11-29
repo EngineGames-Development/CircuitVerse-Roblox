@@ -127,6 +127,26 @@ code tab; code changed (set on the TextBox from a script: the harness' keyboard 
 and Check → ★★★, 0.88 Hz. `Mission.Submit t3_blink` at Tier 1 → passed, reward held for Tier 3, nothing paid. The
 Analog tasters are covered by tests only, not played. The look of the new benches wasn't checked visually.
 
+## All-platform input (Studio Play, emulated): verified 2026-11-29
+69/69 tests. The platform was forced through the Studio-only test hook (`platform` action); the desktop viewport
+was 1441 × 841. Clicks and keys went through the MCP input tools.
+* **Touch + compact:** the parts list and instruments were hidden and the drawer buttons shown; board at 160%, hole
+  pads 28.8 px.
+  * ☰ Parts opened the drawer; picking Resistor closed it; hint "Tap a hole to place Resistor · ⟳ rotates".
+  * The first tap on a hole previewed without placing ("tap again to place"; the server board was unchanged); the
+    second tap placed it.
+  * Found and fixed: the emulated pointer's hover counted as a preview, so the first tap placed. The preview now
+    follows taps only (touch screens can also fire hover on a tap).
+* **Gamepad:**
+  * Opening the puzzle picker selected its first puzzle; B closed it.
+  * Focus first went back to the bench window's Release button, now content first.
+  * With the Select tool and a part selected, Y rotated it (server rot 1 → 2).
+* **Not tested:**
+  * Real phones, tablets, consoles and VR headsets.
+  * Studio's device emulator (not reachable from the tools).
+  * Hold-to-press with a finger or A; soldering with R2 / two fingers; logic touch-drag; the HUD shrink on a real
+    small screen.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

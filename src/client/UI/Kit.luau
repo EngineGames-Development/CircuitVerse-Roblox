@@ -232,7 +232,50 @@ function Kit.Tabs(parent: Instance, tabs, onSelect, props)
 end
 
 -- Modal window with title bar and close button.
+-- Open windows, newest last: gamepad B closes the newest, and a new window takes the gamepad selection.
+local windows = {}
+local GuiService = game:GetService("GuiService")
+local ContextActionService = game:GetService("ContextActionService")
+local CLOSE_ACTION = "CVCloseWindow"
+
+local function firstSelectable(root: Instance): GuiObject?
+	local best, bestY = nil, math.huge
+	for _, d in ipairs(root:GetDescendants()) do
+		if d:IsA("GuiButton") and d.Selectable and d.Visible and d.Name ~= "Shade" and d.Text ~= "✕" then
+			local y = d.AbsolutePosition.Y * 10000 + d.AbsolutePosition.X
+			if y < bestY then
+				best, bestY = d, y
+			end
+		end
+	end
+	return best
+end
+
+local function updateCloseBinding()
+	if #windows > 0 then
+		ContextActionService:BindActionAtPriority(CLOSE_ACTION, function(_, state)
+			if state ~= Enum.UserInputState.Begin then return Enum.ContextActionResult.Pass end
+			local top = windows[#windows]
+			if top then top.close() end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB)
+	else
+		ContextActionService:UnbindAction(CLOSE_ACTION)
+	end
+end
+
+-- Size a window to fit the screen: never larger than the screen minus a margin (phones, small windows).
+local function fitSize(screen: ScreenGui, size: UDim2): UDim2
+	local abs = screen.AbsoluteSize
+	if abs.X <= 0 or abs.Y <= 0 then return size end
+	local w0, h0 = size.X.Scale * abs.X + size.X.Offset, size.Y.Scale * abs.Y + size.Y.Offset
+	if w0 <= abs.X - 12 and h0 <= abs.Y - 12 then return size end -- fits: keep it (scale sizes keep following the screen)
+	return UDim2.fromOffset(math.max(200, math.min(w0, abs.X - 12)), math.max(160, math.min(h0, abs.Y - 12)))
+end
+Kit.FitSize = fitSize
+
 function Kit.Window(screen: ScreenGui, title: string, size: UDim2, onClose)
+	size = fitSize(screen, size)
 	local shade = New("TextButton", {
 		Name = "Shade",
 		Size = UDim2.fromScale(1, 1),
@@ -269,14 +312,76 @@ function Kit.Window(screen: ScreenGui, title: string, size: UDim2, onClose)
 		"Frame",
 		{ Name = "Body", Size = UDim2.new(1, -20, 1, -56), Position = UDim2.fromOffset(10, 50), BackgroundTransparency = 1, Parent = win, ZIndex = 12 }
 	)
+	local handle
+	local closed = false
 	local function destroy()
+		if closed then return end
+		closed = true
+		local i = table.find(windows, handle)
+		if i then table.remove(windows, i) end
+		updateCloseBinding()
 		shade:Destroy()
 		if onClose then onClose() end
+		-- hand the gamepad selection back to the window below
+		local top = windows[#windows]
+		if top and Kit.UsingGamepad() then GuiService.SelectedObject = firstSelectable(top.body) or firstSelectable(top.win) end
 	end
 	close.Activated:Connect(destroy)
+	shade.Selectable = false
 	win.Size = UDim2.new(size.X.Scale * 0.96, size.X.Offset, size.Y.Scale * 0.96, size.Y.Offset)
 	TweenService:Create(win, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = size }):Play()
-	return { root = shade, win = win, body = body, head = head, close = destroy }
+	handle = { root = shade, win = win, body = body, head = head, close = destroy }
+	table.insert(windows, handle)
+	updateCloseBinding()
+	shade.Destroying:Connect(function()
+		-- destroyed from outside (e.g. the screen was cleared)
+		if not closed then
+			closed = true
+			local i = table.find(windows, handle)
+			if i then table.remove(windows, i) end
+			updateCloseBinding()
+		end
+	end)
+	if Kit.UsingGamepad() then
+		task.defer(function()
+			if not closed then GuiService.SelectedObject = firstSelectable(body) or firstSelectable(win) end -- content first: the header holds Close / Release
+		end)
+	end
+	return handle
+end
+
+-- Press-and-hold that works for mouse, touch and gamepad (A while the button is selected). onUp also runs when
+-- the press ends anywhere or the selection moves away, so a held state never sticks.
+function Kit.Hold(button: GuiButton, onDown: () -> (), onUp: () -> ())
+	local UserInputService = game:GetService("UserInputService")
+	local held = nil
+	local function up()
+		if held then
+			held = nil
+			onUp()
+		end
+	end
+	button.InputBegan:Connect(function(input)
+		if held then return end
+		local t = input.UserInputType
+		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.ButtonA then
+			held = input
+			onDown()
+		end
+	end)
+	button.InputEnded:Connect(function(input)
+		if held and (input == held or input.UserInputType == held.UserInputType and input.KeyCode == held.KeyCode) then up() end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if held and (input == held or input.UserInputType == held.UserInputType and input.KeyCode == held.KeyCode) then up() end
+	end)
+	button.SelectionLost:Connect(up)
+	button.Destroying:Connect(up)
+end
+
+-- set by Main from Platform (Kit itself has no dependency on the controllers)
+Kit.UsingGamepad = function(): boolean
+	return false
 end
 
 -- Confirmation dialog

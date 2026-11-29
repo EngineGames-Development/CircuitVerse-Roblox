@@ -1,10 +1,14 @@
 -- CircuitVerse SolderStation UI: place parts, hold the iron on a joint (the SERVER times the hold),
 -- feed solder with F / Space, inspect with the magnifier, rework with wick, then test the board.
+-- Touch: hold a pad with one finger, tap "Feed solder" with another. Gamepad: select a pad, hold R2 to heat,
+-- X feeds, Y rotates. Mouse: hold the button on a pad, F / Space feeds.
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Solder = require(OW.Simulation.SolderModel)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.Controllers.State)
+local Platform = require(script.Parent.Parent.Controllers.Platform)
 local T = Kit.Theme
 local New = Kit.New
 
@@ -195,24 +199,64 @@ function SS.new(parent, s, screen)
 		ZIndex = 21,
 		Parent = self.view,
 	})
+	-- on-screen feed button (touch, VR, anyone without F / Space); shown while heating
+	self.feedButton = Kit.Button({
+		Name = "FeedButton",
+		Text = "Feed solder",
+		Style = "cyan",
+		Size = UDim2.fromOffset(150, 44),
+		Position = UDim2.new(0.5, -75, 0, 50),
+		ZIndex = 22,
+		Parent = self.view,
+		OnClick = function()
+			self:Feed()
+		end,
+	})
+	self.feedButton.Visible = false
 	self.inputConn = UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then return end
 		if (input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.Space) and self.heating then
-			local ok, amount = self.s.op({ k = "feed" })
-			if ok then
-				self.heating.feed = amount or (self.heating.feed + 0.25)
-				self.feedLabel.Text = string.format("Solder fed: %.2f  (F / Space)", self.heating.feed)
-				self:Sound("feed")
-			end
+			self:Feed()
 		elseif input.KeyCode == Enum.KeyCode.R then
 			self.rot = (self.rot + 1) % 2
 		end
 	end)
+	-- the press that started heating (mouse button, the finger on the pad, or R2) ends it; other fingers don't
 	self.endConn = UserInputService.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 and self.heating then self:StopHeat() end
+		local h = self.heatInput
+		if not (self.heating and h) then return end
+		if input == h or (h.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType == h.UserInputType and input.KeyCode == h.KeyCode) then
+			self:StopHeat()
+		end
 	end)
+	self.casNames = { "CVSolderIron", "CVSolderFeed", "CVSolderRotate" }
+	ContextActionService:BindAction("CVSolderIron", function(_, state, input)
+		if state == Enum.UserInputState.Begin and self.selectedJoint and self.mode == "solder" then
+			self.heatInput = input
+			self:StartHeat(self.selectedJoint)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonR2)
+	ContextActionService:BindAction("CVSolderFeed", function(_, state)
+		if state == Enum.UserInputState.Begin and self.heating then self:Feed() end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonX)
+	ContextActionService:BindAction("CVSolderRotate", function(_, state)
+		if state == Enum.UserInputState.Begin then self.rot = (self.rot + 1) % 2 end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonY)
 	self:FromServer()
 	return self
+end
+
+function SS:Feed()
+	if not self.heating then return end
+	local ok, amount = self.s.op({ k = "feed" })
+	if ok then
+		self.heating.feed = amount or (self.heating.feed + 0.25)
+		self.feedLabel.Text = string.format("Solder fed: %.2f", self.heating.feed)
+		self:Sound("feed")
+	end
 end
 
 function SS:Sound(kind)
@@ -236,7 +280,11 @@ function SS:StartHeat(jid)
 	if not ok then return end
 	self.heating = { joint = jid, t0 = os.clock(), feed = 0 }
 	self.heatBar.Visible = true
-	self.feedLabel.Text = "Heating… press F / Space to feed solder, release to finish"
+	self.feedButton.Visible = true
+	local input = Platform.Input()
+	self.feedLabel.Text = (input == "gamepad" and "Heating… X feeds solder, release R2 to finish")
+		or (input == "mouse" and "Heating… press F / Space to feed solder, release to finish")
+		or "Heating… tap Feed solder, lift your finger to finish"
 	local flux = self.s.model and self.s.model:FindFirstChild("Flux", true)
 	if flux then flux.Enabled = true end
 	self:Sound("heat")
@@ -244,7 +292,9 @@ end
 
 function SS:StopHeat()
 	self.heating = nil
+	self.heatInput = nil
 	self.heatBar.Visible = false
+	self.feedButton.Visible = false
 	self.feedLabel.Text = ""
 	local flux = self.s.model and self.s.model:FindFirstChild("Flux", true)
 	if flux then flux.Enabled = false end
@@ -452,17 +502,30 @@ function SS:Render()
 			end
 			self.info.Text = txt
 		end)
-		btn.MouseButton1Down:Connect(function()
+		btn.SelectionGained:Connect(function()
+			self.selectedJoint = jid
+		end)
+		btn.InputBegan:Connect(function(input)
+			local t = input.UserInputType
+			if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then return end
 			if self.mode == "solder" then
+				self.heatInput = input
 				self:StartHeat(jid)
 			elseif self.mode == "wick" then
 				self.s.op({ k = "wick", joint = jid })
 				self:Sound("wick")
 			end
 		end)
+		btn.Activated:Connect(function(input)
+			-- gamepad A / VR trigger on a pad: wick works on a click; soldering needs the hold (R2 or a press)
+			if input and input.KeyCode == Enum.KeyCode.ButtonA and self.mode == "wick" then
+				self.s.op({ k = "wick", joint = jid })
+				self:Sound("wick")
+			end
+		end)
 	end
 	self.info.Text = string.format(
-		"<b>%s</b>\nUnfinished %d · completed %d · acceptable %d\nNeeds inspection %d · failed %d\n%s\n\nHold the mouse on a pad to heat it, feed solder with F or Space, release when the bar is in the green zone.%s",
+		"<b>%s</b>\nUnfinished %d · completed %d · acceptable %d\nNeeds inspection %d · failed %d\n%s\n\nHold the mouse on a pad to heat it, feed solder with F or Space, release when the bar is in the green zone (touch: tap Feed solder with a second finger; gamepad: select a pad, hold R2, X feeds).%s",
 		sess.name,
 		counts.unfinished,
 		counts.completed,
@@ -477,6 +540,9 @@ end
 function SS:Destroy()
 	if self.inputConn then self.inputConn:Disconnect() end
 	if self.endConn then self.endConn:Disconnect() end
+	for _, n in ipairs(self.casNames or {}) do
+		ContextActionService:UnbindAction(n)
+	end
 	self.root:Destroy()
 end
 

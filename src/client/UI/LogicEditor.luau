@@ -2,6 +2,7 @@
 -- simulated by the same engine as the FPGA lab; wires light up with their live logic level.
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Graph = require(OW.Simulation.LogicGraph)
+local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Kit)
 local T = Kit.Theme
 local New = Kit.New
@@ -333,35 +334,49 @@ function LE:Rebuild()
 			}, { Kit.Corner(9) })
 		end
 		-- drag to move / click to toggle or delete
-		local dragging, start, startPos, moved = false, nil, nil, false
-		f.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 then
-				dragging, start, startPos, moved = true, input.Position, Vector2.new(n.x, n.y), false
+		-- mouse or a finger drags (moves follow the whole screen, so a fast drag doesn't drop the block);
+		-- a plain click / tap / gamepad A toggles an input or deletes in delete mode
+		local function clicked()
+			if self.mode == "delete" then
+				Graph.RemoveNode(self.graph, id)
+				self:Changed()
+			elseif def.io == "in" then
+				self.inputs[id] = 1 - (self.inputs[id] or 0)
+				self:Rebuild()
 			end
-		end)
-		f.InputChanged:Connect(function(input)
-			if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-				local d = input.Position - start
+		end
+		f.InputBegan:Connect(function(input)
+			local t = input.UserInputType
+			if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then return end
+			local start, startPos, moved = input.Position, Vector2.new(n.x, n.y), false
+			local scroller = f:FindFirstAncestorWhichIsA("ScrollingFrame")
+			if scroller and t == Enum.UserInputType.Touch then scroller.ScrollingEnabled = false end
+			local moveConn, endConn
+			moveConn = UserInputService.InputChanged:Connect(function(m)
+				local follows = (t == Enum.UserInputType.Touch and m == input)
+					or (t ~= Enum.UserInputType.Touch and m.UserInputType == Enum.UserInputType.MouseMovement)
+				if not follows then return end
+				local d = m.Position - start
 				if d.Magnitude > 4 then moved = true end
 				n.x = math.max(0, math.floor((startPos.X + d.X) / 10) * 10)
 				n.y = math.max(0, math.floor((startPos.Y + d.Y) / 10) * 10)
 				f.Position = UDim2.fromOffset(n.x, n.y)
 				self:DrawEdges()
-			end
-		end)
-		f.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 and dragging then
-				dragging = false
+			end)
+			endConn = UserInputService.InputEnded:Connect(function(e)
+				if not (e == input or (t ~= Enum.UserInputType.Touch and e.UserInputType == t)) then return end
+				moveConn:Disconnect()
+				endConn:Disconnect()
+				if scroller then scroller.ScrollingEnabled = true end
 				if moved then
 					self:Changed()
-				elseif self.mode == "delete" then
-					Graph.RemoveNode(self.graph, id)
-					self:Changed()
-				elseif def.io == "in" then
-					self.inputs[id] = 1 - (self.inputs[id] or 0)
-					self:Rebuild()
+				else
+					clicked()
 				end
-			end
+			end)
+		end)
+		f.Activated:Connect(function(input)
+			if input and input.KeyCode == Enum.KeyCode.ButtonA then clicked() end
 		end)
 	end
 	self:DrawEdges()

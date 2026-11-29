@@ -14,6 +14,7 @@ local Onboarding = require(Controllers.Onboarding)
 local PlotFx = require(Controllers.PlotFx)
 local Menus = require(UI.Menus)
 local Kit = require(UI.Kit)
+local Platform = require(Controllers.Platform)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "CircuitVerseUI"
@@ -33,6 +34,10 @@ Kit.Hover = function()
 	Audio.Play("hover")
 end
 Kit.Sound = Audio.Play
+Platform.Init()
+Kit.UsingGamepad = function()
+	return Platform.Input() == "gamepad"
+end
 BenchClient.Sound = Audio.Play
 
 State.Init()

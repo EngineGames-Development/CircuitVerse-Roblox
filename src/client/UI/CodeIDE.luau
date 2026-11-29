@@ -281,9 +281,10 @@ function IDE.new(parent: Instance, opts)
 		if opts.onChange then opts.onChange(t) end
 	end)
 	-- gutter click toggles breakpoints (line from mouse Y)
-	self.gutter.Activated:Connect(function()
-		local mouse = game:GetService("Players").LocalPlayer:GetMouse()
-		local y = mouse.Y - self.gutter.AbsolutePosition.Y - 8
+	self.gutter.Activated:Connect(function(input)
+		-- the activating input's position works for mouse, touch and VR pointers (gamepad has none: skip)
+		if not input or input.UserInputType == Enum.UserInputType.Gamepad1 then return end
+		local y = input.Position.Y - self.gutter.AbsolutePosition.Y - 8
 		local lineNo = math.floor(y / 15) + 1
 		self.breakpoints[lineNo] = not self.breakpoints[lineNo] or nil
 		self:Refresh()

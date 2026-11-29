@@ -26,8 +26,8 @@ rank-gated, the UI assumed a mouse, and wins only showed on a screen. Plan, in o
    come: more puzzles, puzzles for the other labs (feeds item 4).
 4. ✅ (first cut, 2026-11-29) **Gate rewards, not access**: open labs, held mission rewards, taster puzzles in the
    Analog and Embedded labs. Still to come: tasters for the soldering, computer, digital, FPGA and PCB stations.
-5. **Mobile pass**: tap-to-place, bigger targets everywhere (Quick Start's enlarged targets are the pattern), code
-   optional early with blocks first.
+5. ✅ (first cut, 2026-11-29) **All-platform pass**: touch, gamepad, VR and small screens (see CONTROLS.md).
+   Needs checks on real phones, a console controller and a headset. Still open: code optional early (blocks first).
 6. **Measure**: publish a test build, watch day-1 retention and session length, observe a few target-age players.
 
 ## Next tasks (priority order)

@@ -72,6 +72,18 @@ function PE.new(parent, s, screen)
 		end,
 	})
 	Kit.Button({
+		Name = "RotateButton",
+		Text = "⟳ Rotate",
+		Size = UDim2.fromOffset(84, 32),
+		Style = "ghost",
+		Order = 5,
+		Parent = bar,
+		TextSize = 13,
+		OnClick = function()
+			self:Rotate()
+		end,
+	})
+	Kit.Button({
 		Text = "Run DRC",
 		Size = UDim2.fromOffset(90, 32),
 		Style = "cyan",
@@ -105,10 +117,7 @@ function PE.new(parent, s, screen)
 		Parent = self.root,
 	}, { Kit.Corner(10) })
 	self.conn = UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and input.KeyCode == Enum.KeyCode.R then
-			self.rot = (self.rot + 1) % 4
-			self.status.Text = "Rotation " .. self.rot * 90 .. "°"
-		end
+		if not processed and (input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY) then self:Rotate() end
 	end)
 	self:FromServer()
 	return self
@@ -495,6 +504,11 @@ function PE:CellClicked(x, y)
 	end
 	self:Refresh()
 	self:Push()
+end
+
+function PE:Rotate()
+	self.rot = (self.rot + 1) % 4
+	self.status.Text = "Rotation " .. self.rot * 90 .. "°"
 end
 
 function PE:Destroy()

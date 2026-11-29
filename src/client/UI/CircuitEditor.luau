@@ -3,11 +3,13 @@
 -- server's validated circuit comes back. The local BenchRunner simulates continuously so LEDs,
 -- meters and the scope react in real time.
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 local OW = game:GetService("ReplicatedStorage"):WaitForChild("CircuitVerse")
 local Config = require(OW.Shared.Config)
 local Registry = require(OW.Shared.ComponentRegistry)
 local Model = require(OW.Simulation.CircuitModel)
 local Kit = require(script.Parent.Kit)
+local Platform = require(script.Parent.Parent.Controllers.Platform)
 local T = Kit.Theme
 local New = Kit.New
 
@@ -48,7 +50,57 @@ function Editor.new(parent: Instance, session, screen: ScreenGui)
 	self:BuildInstruments()
 	self:BuildToolbar()
 	self:Redraw()
+	self:Layout()
+	self.platformConn = Platform.Changed:Connect(function()
+		self:Layout()
+		self:RefreshToolbar()
+	end)
 	return self
+end
+
+-- Desktop: parts list | board | instruments side by side. Compact screens (phones, small windows): the board
+-- fills the window and the parts list and instruments slide in as drawers from the toolbar.
+function Editor:Layout()
+	local compact = Platform.Compact()
+	self.compact = compact
+	local cat, inst, area, bar = self.catalogPanel, self.instrumentsPanel, self.boardArea, self.toolbar
+	if compact then
+		area.Position = UDim2.fromOffset(0, 44)
+		area.Size = UDim2.new(1, 0, 1, -48)
+		bar.Position = UDim2.fromOffset(0, 0)
+		bar.Size = UDim2.new(1, 0, 0, 40)
+		cat.ZIndex, inst.ZIndex = 8, 8
+		cat.Position, cat.Size = UDim2.fromOffset(0, 44), UDim2.new(0, 230, 1, -48)
+		inst.Position, inst.Size = UDim2.new(1, 0, 0, 44), UDim2.new(0, 300, 1, -48)
+		cat.Visible = self.drawer == "parts"
+		inst.Visible = self.drawer == "meters"
+	else
+		area.Position = UDim2.fromOffset(218, 44)
+		area.Size = UDim2.new(1, -520, 1, -48)
+		bar.Position = UDim2.fromOffset(218, 0)
+		bar.Size = UDim2.new(1, -520, 0, 40)
+		cat.Position, cat.Size, cat.Visible, cat.ZIndex = UDim2.fromScale(0, 0), UDim2.new(0, 210, 1, 0), true, 1
+		inst.Position, inst.Size, inst.Visible, inst.ZIndex = UDim2.fromScale(1, 0), UDim2.new(0, 290, 1, 0), true, 1
+	end
+	for _, b in ipairs(self.drawerButtons or {}) do
+		b.Visible = compact
+	end
+	-- no hovering pointer or a small screen: start zoomed in so holes are big enough to tap
+	if self.zoom == nil then self:SetZoom((Platform.Pointerless() or compact) and 1.6 or 1) end
+end
+
+function Editor:ToggleDrawer(which: string)
+	self.drawer = self.drawer ~= which and which or nil
+	self:Layout()
+end
+
+function Editor:SetZoom(z: number)
+	z = math.clamp(z, 0.7, 2.4)
+	self.zoom = z
+	self.zoomScale.Scale = z
+	local base = self.contentSize
+	self.holder.CanvasSize = UDim2.fromOffset(base.X * z + 8, base.Y * z + 8)
+	if self.zoomLabel then self.zoomLabel.Text = string.format("%d%%", math.floor(z * 100 + 0.5)) end
 end
 
 ----------------------------------------------------------------- catalog (left)
@@ -74,6 +126,7 @@ function Editor:BuildCatalog()
 		Kit.TextBox({ Placeholder = "Search parts…", Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 30), Parent = panel, TextSize = 13 })
 	local list = Kit.Scroll({ Size = UDim2.new(1, -8, 1, -66), Position = UDim2.fromOffset(4, 64), Parent = panel, Gap = 3 })
 	self.catalogList = list
+	self.catalogPanel = panel
 	local function rebuild()
 		for _, c in ipairs(list:GetChildren()) do
 			if c:IsA("GuiObject") then c:Destroy() end
@@ -159,6 +212,9 @@ function Editor:BuildCatalog()
 					end)
 					b.Activated:Connect(function()
 						Kit.Click()
+						-- no hover on touch / gamepad: show the part's description on pick instead
+						if Platform.Pointerless() then self:ShowTip(def.name, def.desc) end
+						if self.compact and self.drawer == "parts" then self:ToggleDrawer("parts") end
 						if def.offboard then
 							self.session.op({ k = "place", type = def.id, x = 0, y = 0, rot = 0 })
 						else
@@ -181,6 +237,7 @@ function Editor:BuildBoard()
 		"Frame",
 		{ Name = "BoardArea", Size = UDim2.new(1, -520, 1, -48), Position = UDim2.fromOffset(218, 44), BackgroundTransparency = 1, Parent = self.root }
 	)
+	self.boardArea = area
 	local holder = New("ScrollingFrame", {
 		Name = "BoardScroll",
 		Size = UDim2.fromScale(1, 1),
@@ -191,12 +248,23 @@ function Editor:BuildBoard()
 		ScrollingDirection = Enum.ScrollingDirection.XY,
 		Parent = area,
 	})
+	-- everything on the board lives in one zoomable frame (layout offsets stay unscaled, UIScale zooms them)
+	self.contentSize = Vector2.new(BOARD_W + 20, BOARD_H + 190)
+	local content = New("Frame", {
+		Name = "Content",
+		Size = UDim2.fromOffset(self.contentSize.X, self.contentSize.Y),
+		BackgroundTransparency = 1,
+		Parent = holder,
+	})
+	self.zoomScale = Instance.new("UIScale")
+	self.zoomScale.Parent = content
+	self.content = content
 	local board = New("Frame", {
 		Name = "Board",
 		Size = UDim2.fromOffset(BOARD_W, BOARD_H),
 		Position = UDim2.fromOffset(4, 4),
 		BackgroundColor3 = Color3.fromRGB(238, 236, 228),
-		Parent = holder,
+		Parent = content,
 	}, { Kit.Corner(10) })
 	self.board = board
 	-- rails stripes
@@ -263,20 +331,36 @@ function Editor:BuildBoard()
 			}, { Kit.Corner(2) })
 			local key = x .. "," .. y
 			self.holes[key] = h
-			h.MouseEnter:Connect(function()
+			h.Selectable = false
+			-- the visible hole is 9 px; the tap / click / gamepad target is a transparent 18 px pad around it
+			local pad = New("TextButton", {
+				Name = "Pad",
+				Size = UDim2.fromOffset(18, 18),
+				Position = UDim2.fromOffset(-4.5, -4.5),
+				BackgroundTransparency = 1,
+				Text = "",
+				ZIndex = 2,
+				Parent = h,
+			})
+			pad.MouseEnter:Connect(function()
 				self:Hover(key)
 			end)
-			h.MouseLeave:Connect(function()
-				self:Hover(nil)
+			pad.MouseLeave:Connect(function()
+				if self.hoverKey == key and not Platform.Pointerless() then self:Hover(nil) end
 			end)
-			h.Activated:Connect(function()
+			pad.SelectionGained:Connect(function()
+				-- gamepad: selecting a hole already shows the preview, so one press of A places
+				self.previewKey = key
+				self:Hover(key)
+			end)
+			pad.Activated:Connect(function()
 				self:ClickPoint(key)
 			end)
 		end
 	end
 	-- layers
 	self.compLayer = New("Frame", { Name = "Comps", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3, Parent = board })
-	self.wireLayer = New("Frame", { Name = "Wires", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 4, Parent = holder })
+	self.wireLayer = New("Frame", { Name = "Wires", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 4, Parent = content })
 	self.ghostLayer = New("Frame", { Name = "Ghost", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 6, Parent = board })
 	-- off-board terminals strip under the breadboard (PSU, function generator, computing board pins)
 	local strip = New("Frame", {
@@ -284,10 +368,55 @@ function Editor:BuildBoard()
 		Size = UDim2.fromOffset(BOARD_W, 170),
 		Position = UDim2.fromOffset(4, BOARD_H + 14),
 		BackgroundColor3 = T.Panel2,
-		Parent = holder,
+		Parent = content,
 	}, { Kit.Corner(10) })
 	self.terminalStrip = strip
 	self.holder = holder
+	-- zoom control (bottom right of the board area)
+	local zoom = New("Frame", {
+		Name = "Zoom",
+		Size = UDim2.fromOffset(132, 36),
+		Position = UDim2.new(1, -8, 1, -8),
+		AnchorPoint = Vector2.new(1, 1),
+		BackgroundColor3 = T.Panel2,
+		ZIndex = 7,
+		Parent = area,
+	}, { Kit.Corner(8) })
+	Kit.Button({
+		Name = "ZoomOut",
+		Text = "−",
+		Size = UDim2.fromOffset(36, 30),
+		Position = UDim2.fromOffset(3, 3),
+		Style = "ghost",
+		Parent = zoom,
+		ZIndex = 8,
+		TextSize = 18,
+		OnClick = function()
+			self:SetZoom(self.zoom - 0.2)
+		end,
+	})
+	self.zoomLabel = Kit.Label({
+		Text = "100%",
+		TextSize = 12,
+		Size = UDim2.fromOffset(52, 36),
+		Position = UDim2.fromOffset(40, 0),
+		AlignX = Enum.TextXAlignment.Center,
+		Parent = zoom,
+		ZIndex = 8,
+	})
+	Kit.Button({
+		Name = "ZoomIn",
+		Text = "+",
+		Size = UDim2.fromOffset(36, 30),
+		Position = UDim2.fromOffset(93, 3),
+		Style = "ghost",
+		Parent = zoom,
+		ZIndex = 8,
+		TextSize = 18,
+		OnClick = function()
+			self:SetZoom(self.zoom + 0.2)
+		end,
+	})
 	self.pointButtons = {}
 end
 
@@ -405,6 +534,7 @@ function Editor:BuildInstruments()
 		Parent = self.root,
 		Color = T.Bg,
 	})
+	self.instrumentsPanel = panel
 	local scroll = Kit.Scroll({ Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), Parent = panel, Gap = 8 })
 	Kit.Pad(6).Parent = scroll
 	local function section(title, h, order)
@@ -671,11 +801,37 @@ end
 
 ----------------------------------------------------------------- toolbar (top)
 function Editor:BuildToolbar()
-	local bar = New(
-		"Frame",
-		{ Name = "Toolbar", Size = UDim2.new(1, -520, 0, 38), Position = UDim2.fromOffset(218, 0), BackgroundTransparency = 1, Parent = self.root },
-		{ Kit.List(Enum.FillDirection.Horizontal, 5) }
-	)
+	-- scrolls sideways when it doesn't fit (compact screens)
+	local bar = New("ScrollingFrame", {
+		Name = "Toolbar",
+		Size = UDim2.new(1, -520, 0, 40),
+		Position = UDim2.fromOffset(218, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		CanvasSize = UDim2.new(),
+		Parent = self.root,
+	}, { Kit.List(Enum.FillDirection.Horizontal, 5) })
+	self.toolbar = bar
+	self.drawerButtons = {}
+	for i, d in ipairs({ { "parts", "☰ Parts" }, { "meters", "Meters ▸" } }) do
+		local b = Kit.Button({
+			Name = "Drawer_" .. d[1],
+			Text = d[2],
+			Size = UDim2.fromOffset(84, 34),
+			Style = "cyan",
+			Order = -10 + i,
+			Parent = bar,
+			TextSize = 13,
+			OnClick = function()
+				self:ToggleDrawer(d[1])
+			end,
+		})
+		b.Visible = false
+		table.insert(self.drawerButtons, b)
+	end
 	self.toolButtons = {}
 	local tools = { { "select", "Select" }, { "wire", "Wire" }, { "probe", "Probe" }, { "delete", "Delete" } }
 	for i, t in ipairs(tools) do
@@ -692,7 +848,8 @@ function Editor:BuildToolbar()
 		})
 	end
 	Kit.Button({
-		Text = "⟳ Rotate (R)",
+		Name = "RotateButton",
+		Text = "⟳ Rotate",
 		Size = UDim2.fromOffset(96, 34),
 		Style = "ghost",
 		Order = 5,
@@ -747,6 +904,26 @@ function Editor:BuildToolbar()
 		end,
 	})
 	self.status = Kit.Label({ Text = "", TextSize = 12, Color = T.Subtext, Size = UDim2.fromOffset(280, 34), Order = 9, Parent = bar })
+	-- gamepad: Y rotates, X deletes, L1 / R1 zoom (keyboard shortcuts below; everything also has a button)
+	self.casNames = { "CVEditorRotate", "CVEditorDelete", "CVEditorZoom" }
+	ContextActionService:BindAction("CVEditorRotate", function(_, state)
+		if state == Enum.UserInputState.Begin then self:Rotate() end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonY)
+	ContextActionService:BindAction("CVEditorDelete", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			if self.selected then
+				self:DeleteSelected()
+			else
+				self:SetTool("delete")
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonX)
+	ContextActionService:BindAction("CVEditorZoom", function(_, state, input)
+		if state == Enum.UserInputState.Begin then self:SetZoom(self.zoom + (input.KeyCode == Enum.KeyCode.ButtonR1 and 0.2 or -0.2)) end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL1)
 	self.inputConn = UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then return end
 		if input.KeyCode == Enum.KeyCode.R then
@@ -779,14 +956,18 @@ function Editor:RefreshToolbar()
 		b.BackgroundColor3 = self.probe.mode == m and T.Accent or T.Panel2
 	end
 	self.runButton.Text = self.session.runner.running and "❚❚ Pause" or "▶ Run"
+	-- hints in the player's own input language
+	local input = Platform.Input()
+	local verb = (input == "touch" and "Tap") or (input == "gamepad" and "Select (A)") or "Click"
+	local rotate = (input == "touch" and "⟳ rotates") or (input == "gamepad" and "Y rotates") or "R rotates"
 	local hints = {
-		select = "Click a part to inspect · press buttons in the inspector",
-		place = "Click a hole to place " .. (self.placeType and Registry.Get(self.placeType).name or "") .. " · R rotates",
-		wire = "Click the start point, then the end point",
-		probe = "Click the red probe point, then the black one",
-		delete = "Click a part or a wire end to remove it",
-		scope1 = "Click a hole or terminal for CH1",
-		scope2 = "Click a hole or terminal for CH2",
+		select = verb .. " a part to inspect · press buttons in the inspector",
+		place = verb .. " a hole to place " .. (self.placeType and Registry.Get(self.placeType).name or "") .. " · " .. rotate,
+		wire = verb .. " the start point, then the end point",
+		probe = verb .. " the red probe point, then the black one",
+		delete = verb .. " a part or a wire end to remove it",
+		scope1 = verb .. " a hole or terminal for CH1",
+		scope2 = verb .. " a hole or terminal for CH2",
 	}
 	self.status.Text = hints[self.tool] or ""
 end
@@ -794,6 +975,7 @@ end
 function Editor:SetTool(tool)
 	self.tool = tool
 	self.wireStart = nil
+	self.previewKey = nil
 	if tool ~= "place" then self.placeType = tool == "place" and self.placeType or nil end
 	if tool == "probe" then
 		self.probe.red, self.probe.black = nil, nil
@@ -868,6 +1050,15 @@ function Editor:ClickPoint(key: string)
 	local tool = self.tool
 	if tool == "place" and self.placeType then
 		local x, y = Model.ParseHole(key)
+		-- without a hovering pointer, the first tap previews (ghost + fit check) and a second tap on the same hole
+		-- places. Tracked apart from hover: touch screens can fire MouseEnter on the tap itself.
+		if x and Platform.Pointerless() and self.previewKey ~= key then
+			self.previewKey = key
+			self:Hover(key)
+			self.status.Text = self.status.Text .. "  ·  tap again to place"
+			return
+		end
+		self.previewKey = nil
 		if x then self.session.op({ k = "place", type = self.placeType, x = x, y = y, rot = self.rot }) end
 	elseif tool == "wire" then
 		if not self.wireStart then
@@ -952,10 +1143,9 @@ function Editor:Select(id)
 	)
 	if def.interactive == "momentary" then
 		local b = Kit.Button({ Text = "Hold to press", Size = UDim2.fromOffset(110, 28), Style = "cyan", Parent = row, TextSize = 12 })
-		b.MouseButton1Down:Connect(function()
+		Kit.Hold(b, function()
 			self.session.op({ k = "prop", id = id, key = "pressed", value = true })
-		end)
-		b.MouseButton1Up:Connect(function()
+		end, function()
 			self.session.op({ k = "prop", id = id, key = "pressed", value = false })
 		end)
 	elseif def.interactive == "toggle" then
@@ -1296,6 +1486,10 @@ end
 
 function Editor:Destroy()
 	if self.inputConn then self.inputConn:Disconnect() end
+	if self.platformConn then self.platformConn:Disconnect() end
+	for _, n in ipairs(self.casNames or {}) do
+		ContextActionService:UnbindAction(n)
+	end
 	self.root:Destroy()
 end
 

@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+* **All platforms** (`Controllers/Platform`): mouse, touch, gamepad and VR.
+  * Small screens: the breadboard fills the window, and the parts list and instruments are drawers. The board
+    zooms (− / +, L1 / R1; 160% on touch) and has 18 px tap pads around each 9 px hole.
+  * Touch: tap to preview, tap again to place.
+  * Gamepad: windows auto-select their first button; B closes the top window; selecting a hole previews; Y rotates,
+    X deletes; soldering is R2 to heat and X to feed.
+  * Hold buttons (inspector, FPGA board) work with a finger or A.
+  * Soldering has an on-screen Feed button, and only the press that started heating ends it.
+  * Logic blocks drag by touch; the PCB editor has a Rotate button; the code gutter uses the tap position.
+  * Windows never exceed the screen; the HUD bar, dock and toasts shrink on phones; hints use the player's input
+    words.
 * **Gate rewards, not access**: lab tier doors no longer block; early visitors get a short "you're early" note.
   Missions above the player's tier are verified but their reward is held until that tier (submit again to claim).
   Taster puzzle benches in the Analog lab (Transistor Switch, Night Light) and Embedded lab (Blink!).

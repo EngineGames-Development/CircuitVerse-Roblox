@@ -232,6 +232,29 @@ function HUD.Init(gui: ScreenGui)
 		if shade.Parent then shade:Destroy() end
 	end)
 	HUD.Top, HUD.Dock = top, dock
+	-- small screens (phones): shrink the top bar and the dock to fit, and keep the dock clear of the
+	-- top-left Roblox buttons; toasts get narrower
+	local topScale, dockScale = Instance.new("UIScale"), Instance.new("UIScale")
+	topScale.Parent, dockScale.Parent = top, dock
+	local toasts = gui:FindFirstChild("Toasts")
+	local function fit()
+		local v = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+		topScale.Scale = math.clamp((v.X - 240) / 590, 0.55, 1)
+		dockScale.Scale = math.clamp((v.Y - 130) / 430, 0.5, 1)
+		dock.Position = UDim2.new(0, 12, 0.5, v.Y < 600 and 20 or 0)
+		if toasts then
+			local w = math.min(340, v.X * 0.42)
+			toasts.Size = UDim2.new(0, w, 1, -100)
+			toasts.Position = UDim2.new(1, -w - 10, 0, 80)
+		end
+	end
+	fit()
+	local function watch()
+		if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
+		fit()
+	end
+	watch()
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watch)
 end
 
 function HUD.SetVisible(on: boolean)
