@@ -2,17 +2,17 @@
 
 ## Automated (Studio, Edit mode)
 
-`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **53 passed, 0 failed** (2026-11-29).
+`require(game.ServerStorage.CircuitVerseTests:Clone().TestRunner).RunAll()` → **55 passed, 0 failed** (2026-11-29).
 
 | Suite | Covers |
 |---|---|
 | CircuitSolver.spec | divider, LED current, LED burn-out, reversed LED, RC τ, NPN switch, PSU current limit, 74HC08, ohmmeter, 555 astable |
 | Languages.spec | CLite arithmetic/int division, loops/arrays/recursion/switch, delay timing, runtime error line, parse error, infinite-loop throttling, structs; PyLite basics (f-strings, dicts, try/except, //, **, chained compare), indentation errors |
 | VeriLite.spec | counter + wrap, carry via concat, hierarchy/parameters/case, testbench with delays + $display, static errors, combinational loop detection, memory + synthesis estimate |
-| Digital.spec | half-adder truth table from gates, graph counter via library, width-mismatch rejection, OHM-8 CPU running an assembled program |
+| Digital.spec | I/O block renaming (identifier rules, uniqueness, survives serialize), half-adder truth table from gates, graph counter via library, width-mismatch rejection, OHM-8 CPU running an assembled program |
 | Missions.spec | reference solutions for t0 (light, Ohm's law, button), t1 soldering + cold-joint rejection, t3 blink (+ wrong-rate rejection), t5 half adder, OHM-8 countdown + Fibonacci, t6 LED/counter/divider/FSM/7-seg, t7 PCB route + DRC + fab, t8 datapath |
 | AssetKit.spec | kit mapping (LED/IC/cap/button, resistor stays procedural), fit length, uniform scale, base on surface, Z-long templates turned onto the pin axis, model templates with lift |
-| BenchRunner.spec | Uno blink drives an LED, analogRead through a pot, Pi PyLite GPIO, ultrasonic via pulseIn, I²C LCD, FPGA counter on LEDs, Pi shell |
+| BenchRunner.spec | Uno blink drives an LED, analogRead through a pot, Pi PyLite GPIO, ultrasonic via pulseIn (HIGH measures, LOW times out to 0), I²C LCD, FPGA counter on LEDs, Pi shell |
 
 The runner clones the source tree per run because Studio caches `require` in the command bar.
 
@@ -48,19 +48,41 @@ original 35° tilt with its tip where the old tip was. `BenchVisual.Render` with
 the channel with label, LED 0.60 tall, electrolytic 0.49 tall, resistor procedural, all bases on the board.
 Checked numerically only: the look has not been seen on screen (capture is blank here).
 
+## Interactive UI pass (Studio Play, real mouse and keyboard): verified 2026-11-29
+Driven with Studio MCP `user_mouse_input` / `user_keyboard_input` on the live client. Benches are opened through a
+Studio-only `CVTestHook` (BindableFunction under `CircuitVerseUI`, calls the same `openBench` as the prompt; never
+created outside Studio); everything after that is real clicks, drags and typing.
+
+| Station | What was done | Result |
+|---|---|---|
+| Logic designer | palette adds ×7, drag blocks (stepped mouse moves), delete mode, wire 6 ports, toggle inputs, truth table, Export HDL, rename by typing, Submit | ✅ lamps follow XOR/AND for all inputs; truth table and HDL correct; rename survives server sync; submit reaches the server, which refuses Tier 5 for a Tier 0 profile (correct) |
+| Pi terminal | `ls`, `cat blink.py`, `python blink.py` typed + Enter | ✅ output correct, program ran 10 s and printed `done` |
+| CPU console | Verify, Upload & Run | ✅ assembles; countdown 5→0, HALTED after 66 cycles |
+| FPGA | HDL tab Verify, Upload & Run, Board I/O, hold BTN0, Simulate, Waveform tab | ✅ synthesis report; LED counter runs; BTN0 holds 0, counts again on release; 80-unit waveform drawn |
+| Soldering | pick LED practice board, place 3 parts, solder 6 pads (hold + F ×5), Inspect, Test | ✅ flow works; joint 1 good; joints 2–6 correctly failed as overheated because tool-call latency made the holds too long (harness limit, not a game bug); test report lists every failed joint |
+| PCB | LED Indicator template, place J1/R1/D1, route 6 traces, Run DRC, Manufacture | ✅ 0 DRC errors, 0 unrouted; fabrication confirm dialog shown and cancelled (not fabricated, to keep the owner's profile coins) |
+| Menus | missions, shop, projects, career, learn | ✅ all open with content (no purchases made) |
+
+Bugs found and fixed by this pass: I/O blocks in the logic designer could not be renamed, so the truth-table
+missions (half adder, full adder, mux) were impossible through the UI (now an editable name field + `Graph.SetLabel`);
+the logic status line kept saying "click an input port" after a connection; the CPU console listed the output
+port's reset value as a first `OUT ← 0`.
+
+Not covered: completing Tier 1+ missions end to end (needs a progressed profile; only Tier 0 was completed, in the
+earlier playtest), fabrication and shop purchases (would spend the owner's coins), the breadboard and embedded
+benches' new paths (covered by the earlier playtest), and how any of it looks (screen capture is blank).
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was
   declined, so layout, colours and the look of the world have **not been visually checked**. Needs a human pass.
 * **ProximityPrompt via synthetic key presses** did not trigger in automated tests (input focus); manual E-press
   untested. The window opens correctly when invoked directly.
-* Not playtested: logic editor, PCB editor, solder station UI, Pi terminal UI, FPGA tabs, CPU console, menus
-  (all built, compile at load, but untested interactively).
 * Multiplayer (2+ clients): collaboration invites, visiting, network relay: untested (needs a multi-client test).
 * Monetization: no real product/pass ids configured, so prompts are disabled by design; ProcessReceipt untested.
 * Leaderboards require live-server OrderedDataStores; untested.
 * Audio: no audio assets exist yet; buses and hooks are in place (silent).
-* Lighting.Technology must be set to Future manually (not scriptable).
+* Lighting.Technology must be set to Future manually: even the Studio MCP lacks the capability (re-checked 2026-11-29).
 * Playtests log `rbxassetid://203785492 ... Asset type does not match`. That id is not referenced anywhere in the
   place or source (searched), so it comes from Studio/CorePackages content, not from this game.
 * Rename check (2026-11-28): after the CircuitVerse rebrand, 47/47 tests pass and a playtest boots server

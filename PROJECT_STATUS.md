@@ -32,7 +32,7 @@ screen_capture (returns blank here). The Blender kit is built headless via
 `blender --background --python`. Rojo 7.7.1 syncs src/ → Studio.
 
 ## Testing
-53/53 tests pass; single-player end-to-end loop verified (see TESTING.md).
+55/55 tests pass; single-player end-to-end loop verified; every station UI exercised with real mouse/keyboard input (see TESTING.md).
 
 ## Technical debt
 * Client UI redraws whole editors on change (fine at current sizes; optimise if circuits grow).
@@ -40,7 +40,6 @@ screen_capture (returns blank here). The Blender kit is built headless via
 * BenchVisual off-board wire anchors use the dev-board header part, not exact pins.
 * Selene reports ~270 warnings, almost all unused callback parameters (HAL builtins, bench ops, shell commands);
   not fatal in CI. StyLua is advisory. Neither is installed locally yet (issue #12).
-* `pulseIn(pin, level)` ignores `level` (always measures the HIGH pulse).
 
 ## Known bugs
 None confirmed beyond TESTING.md's "not verified" list.

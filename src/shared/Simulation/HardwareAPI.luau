@@ -67,7 +67,9 @@ function API.BuildC(hal)
 	n.noTone = function(rt, a, nodes, line) hal.tone(toNum(a[1], line), 0, nil, line) end
 	n.pulseIn = function(rt, a, nodes, line)
 		-- like the real function, pulseIn blocks the CPU while it times the pulse
-		local us = hal.pulseIn(toNum(a[1], line), Runtime.Truthy(a[2]), line)
+		-- level defaults to HIGH when omitted (Arduino requires it; be lenient)
+		local level = a[2] == nil or Runtime.Truthy(a[2])
+		local us = hal.pulseIn(toNum(a[1], line), level, line)
 		rt:Sleep((us > 0 and us or 1000) / 1e6)
 		return us
 	end

@@ -143,6 +143,29 @@ function Interact.Init(gui: ScreenGui)
 		for _, n in ipairs(CollectionService:GetTagged(tag)) do hookMentor(n) end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(hookMentor)
 	end
+	-- Studio-only test hook: lets automated UI tests open a bench or menu the same way the prompts do
+	-- (the server still validates everything, so it grants nothing a player couldn't do). Never created
+	-- in a live game.
+	if game:GetService("RunService"):IsStudio() then
+		local hook = Instance.new("BindableFunction")
+		hook.Name = "CVTestHook"
+		hook.OnInvoke = function(action, arg)
+			if action == "openBench" then
+				for _, m in ipairs(CollectionService:GetTagged("CVBench")) do
+					if m:GetAttribute("BenchId") == arg then openBench(m) return openWindow ~= nil end
+				end
+				return false
+			elseif action == "closeBench" then
+				if openWindow then openWindow.close() end
+				return true
+			elseif action == "openMenu" then
+				Menus.Open(arg)
+				return true
+			end
+			return nil
+		end
+		hook.Parent = gui
+	end
 	-- leaderboard wall
 	task.spawn(function()
 		while true do

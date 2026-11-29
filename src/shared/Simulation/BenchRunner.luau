@@ -190,6 +190,9 @@ function Runner:BuildHal()
 	end
 	hal.pulseIn = function(n, level, line)
 		local echoPin = self:PinName(n, line)
+		-- the only pulse source is an ultrasonic ECHO, which idles LOW and pulses HIGH: waiting for a LOW
+		-- pulse times out, which Arduino reports as 0 (and the trigger stays unconsumed)
+		if level == false then return 0 end
 		for _, c in ipairs(self:Attached(echoPin, "ultrasonic", "ECHO")) do
 			local dev = self.solver.byId[c.id]
 			if dev and dev.powered then

@@ -127,6 +127,21 @@ function Graph.RemoveNode(g, id: string)
 	end
 end
 
+-- Rename an INPUT/OUTPUT/CLOCK block. Names become HDL port names, so they must be identifiers and unique.
+function Graph.SetLabel(g, id: string, label: string): (boolean, string?)
+	local n = g.nodes[id]
+	if not n or not T[n.type].io then return false, "Only I/O blocks have names" end
+	label = string.gsub(label, "^%s+", "")
+	label = string.gsub(label, "%s+$", "")
+	if not string.match(label, "^[%a_][%w_]*$") then return false, "Use letters, digits and _ (start with a letter)" end
+	if #label > 16 then return false, "Names are at most 16 characters" end
+	for oid, o in pairs(g.nodes) do
+		if oid ~= id and o.label == label then return false, "Another block is already called " .. label end
+	end
+	n.label = label
+	return true
+end
+
 local function portWidth(typeName, port, isOut)
 	for _, p in ipairs(isOut and T[typeName].outs or T[typeName].ins) do
 		if p[1] == port then return p[2] end

@@ -5,6 +5,26 @@ local Lib = require(OW.Languages.HdlLibrary)
 local Asm = require(OW.Languages.Ohm8Assembler)
 
 return {
+	["I/O blocks can be renamed to mission port names"] = function(t)
+		local g = Graph.New()
+		local a = Graph.AddNode(g, "INPUT", 0, 0)
+		local b = Graph.AddNode(g, "INPUT", 0, 1)
+		local x = Graph.AddNode(g, "XOR", 1, 0)
+		t.eq(a.label, "I1", "default label")
+		t.ok(Graph.SetLabel(g, a.id, " a "), "rename trims spaces")
+		t.eq(a.label, "a")
+		t.ok(not Graph.SetLabel(g, b.id, "a"), "duplicate rejected")
+		t.ok(not Graph.SetLabel(g, b.id, "1b"), "must start with a letter")
+		t.ok(not Graph.SetLabel(g, b.id, "b-c"), "identifier characters only")
+		t.ok(not Graph.SetLabel(g, b.id, string.rep("x", 17)), "16 characters max")
+		t.ok(not Graph.SetLabel(g, x.id, "gate"), "gates have no name")
+		t.ok(Graph.SetLabel(g, b.id, "b"))
+		-- names survive the round trip the server does
+		local back = Graph.Deserialize(Graph.Serialize(g))
+		local names = {}
+		for _, n in pairs(back.nodes) do if n.label then names[n.label] = true end end
+		t.ok(names.a and names.b, "labels survive serialize/deserialize")
+	end,
 	["half adder truth table from gates"] = function(t)
 		local g = Graph.New()
 		local a = Graph.AddNode(g, "INPUT", 0, 0, "a")

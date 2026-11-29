@@ -98,6 +98,31 @@ void loop() {
 		t.ok(v and math.abs(v - 40) < 1, "distance " .. tostring(v))
 		t.ok(us ~= nil)
 	end,
+	["pulseIn LOW on an ultrasonic echo times out to 0"] = function(t)
+		local c = Model.New()
+		local board = Model.AddComponent(c, "board_uno", 0, 0, 0)
+		Model.AddComponent(c, "ultrasonic", 10, 3, 0, { distance = 40 })
+		Model.AddWire(c, board.id .. ":5V", "10,2", 1)
+		Model.AddWire(c, board.id .. ":GND", "13,2", 2)
+		Model.AddWire(c, board.id .. ":D9", "11,2", 3)
+		Model.AddWire(c, board.id .. ":D10", "12,2", 4)
+		local r = Runner.new(c)
+		local ok, errs = r:LoadProgram("clite", [[
+void setup() { pinMode(9, OUTPUT); pinMode(10, INPUT); Serial.begin(9600); }
+void loop() {
+  digitalWrite(9, HIGH); delayMicroseconds(10); digitalWrite(9, LOW);
+  Serial.println(pulseIn(10, LOW));
+  Serial.println(pulseIn(10, HIGH));
+  delay(100);
+}
+]])
+		t.ok(ok, errs and errs[1].msg)
+		r:StartProgram()
+		run(r, 0.3)
+		t.eq(r.serialOut[1].text, "0", "LOW pulse times out")
+		-- the trigger was not consumed by the LOW call, so the HIGH call still sees the echo
+		t.ok(math.abs((tonumber(r.serialOut[2].text) or 0) - 2332) <= 1, "HIGH pulse " .. tostring(r.serialOut[2].text))
+	end,
 	["LCD over I2C shows text"] = function(t)
 		local c = Model.New()
 		local board = Model.AddComponent(c, "board_uno", 0, 0, 0)

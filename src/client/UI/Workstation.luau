@@ -538,7 +538,8 @@ local function cpuTab(body, s)
 		sim:Set("rst", 1)
 		sim:Clock("clk", 1)
 		sim:Set("rst", 0)
-		cycles, outLog = 0, {}
+		-- seed with the port's reset value so only values the program writes are listed
+		cycles, outLog = 0, { sim:Get("out") }
 		ide:ClearConsole()
 		local _, listing = Asm.Assemble(ide:GetText())
 		for _, l in ipairs(listing) do ide:Print(IDE.Escape(l.text)) end

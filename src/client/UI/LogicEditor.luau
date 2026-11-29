@@ -125,7 +125,26 @@ function LE:Rebuild()
 		local f = New("TextButton", { Name = id, Size = UDim2.fromOffset(NODE_W, h), Position = UDim2.fromOffset(n.x, n.y), BackgroundColor3 = T.Panel2, Text = "", AutoButtonColor = false,
 			ZIndex = 3, Parent = self.nodeLayer }, { Kit.Corner(8), Kit.Stroke(color, 1) })
 		local head = New("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundColor3 = color, ZIndex = 3, Parent = f }, { Kit.Corner(8) })
-		Kit.Label({ Text = (n.label and (n.label .. " · ") or "") .. n.type, Font = T.FontBold, TextSize = 12, Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(6, 0), ZIndex = 4, Parent = head, Truncate = true })
+		if def.io then
+			-- I/O blocks: the name is editable (missions and the generated HDL use it as the port name)
+			local nameBox = New("TextBox", { Name = "NameBox", Text = n.label or id, PlaceholderText = "name", ClearTextOnFocus = false,
+				Font = T.FontBold, TextSize = 12, TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left,
+				BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.75, Size = UDim2.new(1, -62, 1, -4), Position = UDim2.fromOffset(4, 2), ZIndex = 4, Parent = head }, { Kit.Corner(4) })
+			Kit.Label({ Text = n.type, TextSize = 10, Color = Color3.fromRGB(220, 230, 255), AlignX = Enum.TextXAlignment.Right, Size = UDim2.new(0, 54, 1, 0), Position = UDim2.new(1, -58, 0, 0), ZIndex = 4, Parent = head })
+			nameBox.FocusLost:Connect(function()
+				if nameBox.Text == (n.label or id) then return end
+				local ok, err = Graph.SetLabel(self.graph, id, nameBox.Text)
+				if ok then
+					self.status.Text = "Renamed to " .. n.label
+					self:Changed()
+				else
+					self.status.Text = "⚠ " .. tostring(err)
+					nameBox.Text = n.label or id
+				end
+			end)
+		else
+			Kit.Label({ Text = n.type, Font = T.FontBold, TextSize = 12, Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(6, 0), ZIndex = 4, Parent = head, Truncate = true })
+		end
 		self.nodeFrames[id] = f
 		for i, p in ipairs(def.ins) do
 			local b = New("TextButton", { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(-6, 28 + (i - 1) * 20 + 2), BackgroundColor3 = Color3.fromRGB(120, 125, 145), Text = "", ZIndex = 5, Parent = f }, { Kit.Corner(6) })
@@ -202,6 +221,7 @@ function LE:PortClicked(id, port, isOut)
 		self.status.Text = "⚠ " .. err
 		return
 	end
+	self.status.Text = "Connected. Click an output port to start the next wire."
 	self:Changed()
 end
 
