@@ -6,7 +6,7 @@ interfaces. Pinouts follow the real packages.
 
 | Tier | Components |
 |---|---|
-| 0 | Resistor (10 Ω–1 MΩ), Potentiometer, Ceramic capacitor, Diode 1N4148, LEDs (red/green/yellow/blue/white), Tactile button (straddles), Slide switch SPDT, 9 V battery, 2×AA pack |
+| 0 | Plot devices: Lamp Post, Big Fan, Gate Opener (drive the lamp/fan/gate on the player's plot), Resistor (10 Ω–1 MΩ), Potentiometer, Ceramic capacitor, Diode 1N4148, LEDs (red/green/yellow/blue/white), Tactile button (straddles), Slide switch SPDT, 9 V battery, 2×AA pack |
 | 1 | Fuse, Piezo buzzer |
 | 2 | Electrolytic capacitor, Inductor, Signal transformer, Zener 5.1 V, RGB LED, NPN 2N3904, PNP 2N3906, N-MOSFET 2N7000, logic-level power MOSFET, P-MOSFET, 7805, 3.3 V LDO, LM358, LM393, 555, 5 V relay, LDR, NTC thermistor, TMP36-style sensor, DC motor |
 | 3 | Hall sensor, PIR, ultrasonic ranger, IR distance, 6-axis IMU (I²C), environment sensor (I²C), micro servo, stepper + driver, 7-segment (CC), 16×2 LCD (I²C), 128×64 OLED (I²C), Volta Uno, Volta S3 |

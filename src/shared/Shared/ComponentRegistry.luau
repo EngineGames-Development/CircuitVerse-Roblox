@@ -13,6 +13,7 @@ Registry.Defs = {}
 Registry.Order = {}
 
 Registry.Categories = {
+	{ id = "world", name = "Your Plot (world devices)" },
 	{ id = "passive", name = "Passive" },
 	{ id = "semiconductor", name = "Semiconductors" },
 	{ id = "ic", name = "Integrated Circuits" },
@@ -60,6 +61,49 @@ end
 local function two(a, b, span)
 	return { { name = a, dx = 0, dy = 0 }, { name = b, dx = span or 1, dy = 0 } }
 end
+
+----------------------------------------------------------------- World devices
+-- Electrically ordinary loads (a resistance with an on-threshold), but on a personal workshop bench they drive
+-- real objects next to it: PlotDevices simulates plot benches on the server, so every visitor sees them.
+add({
+	id = "world_lamp",
+	name = "Lamp Post",
+	category = "world",
+	sim = "load",
+	loadKind = "worldLamp",
+	world = true,
+	pins = two("+", "-", 2),
+	props = { resistance = 100, threshold = 0.01 },
+	color = Color3.fromRGB(253, 224, 71),
+	price = 2,
+	desc = "Lights the lamp post on your plot. 100 Ω: wire it straight across the rails, or through a switch.",
+})
+add({
+	id = "world_fan",
+	name = "Plot Fan",
+	category = "world",
+	sim = "load",
+	loadKind = "worldFan",
+	world = true,
+	pins = two("+", "-", 2),
+	props = { resistance = 50, threshold = 0.02 },
+	color = Color3.fromRGB(125, 211, 252),
+	price = 3,
+	desc = "Spins the big fan on your plot. More voltage, more speed.",
+})
+add({
+	id = "world_gate",
+	name = "Gate Opener",
+	category = "world",
+	sim = "load",
+	loadKind = "worldGate",
+	world = true,
+	pins = two("+", "-", 2),
+	props = { resistance = 60, threshold = 0.04 },
+	color = Color3.fromRGB(167, 139, 250),
+	price = 3,
+	desc = "A solenoid that lifts your plot's gate while current flows. Put a push button in series to make a doorbell-style opener.",
+})
 
 ----------------------------------------------------------------- Tier 0: fundamentals
 add({

@@ -30,6 +30,46 @@ m({
 	hints = { "Holes in the same short column (a–e) are connected.", "If nothing lights, flip the LED: current only flows anode → cathode." },
 	checks = { { type = "ledLit", min = 1 }, { type = "noFailures" } },
 })
+-- Plot missions: the circuit drives something in the world next to the player's personal workshop bench.
+m({
+	id = "t0_plot_lamp",
+	tier = 0,
+	title = "Light Up Your Plot",
+	station = "breadboard",
+	xp = 50,
+	coins = 30,
+	brief = "Power the Lamp Post part on your workshop bench and watch the lamp on your plot switch on.",
+	steps = {
+		"Pick Lamp Post from YOUR PLOT in the parts list.",
+		"Place it so its + leg sits in a column fed from the red rail, and its − leg in a column wired to the blue rail.",
+		"Turn the power supply on.",
+	},
+	hints = { "The Lamp Post has its own resistance, so it needs no extra resistor.", "Your workshop bench is in the Collaboration Hall." },
+	checks = { { type = "uses", types = { "world_lamp" } }, { type = "loadDriven", kind = "worldLamp" } },
+})
+m({
+	id = "t0_plot_gate",
+	tier = 0,
+	title = "Doorbell Gate",
+	station = "breadboard",
+	xp = 60,
+	coins = 40,
+	brief = "Make your plot's gate open only while a push button is held.",
+	steps = { "Put a push button in series with the Gate Opener part.", "Hold the button: the gate lifts. Let go: it drops." },
+	hints = { "Tactile buttons straddle the centre channel. Pressing joins the left pins to the right pins." },
+	checks = {
+		{ type = "uses", types = { "world_gate", "button" }, min = 2 },
+		{
+			type = "inputControls",
+			input = "button",
+			prop = "pressed",
+			a = false,
+			b = true,
+			outputKind = "worldGate",
+			text = "The gate doesn't respond to the button",
+		},
+	},
+})
 m({
 	id = "t0_ohms_law",
 	tier = 0,

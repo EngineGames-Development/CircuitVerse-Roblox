@@ -192,13 +192,14 @@ T.divider = function(state, spec)
 end
 
 -- Behaviour must change with an input: buttons/switches/sensor props are forced to each state.
-local function ledStatesWith(state, setter, program, seconds)
+local function ledStatesWith(state, setter, program, seconds, outputKind)
 	local r, circuit = makeRunner(state, program, setter)
 	if not r then return nil, circuit end
 	run(r, seconds or 0.4)
 	local on = {}
 	for _, c in
 		ipairs(compsOf(circuit, function(def)
+			if outputKind then return def.loadKind == outputKind end
 			return isLed(def) or def.sim == "load" or def.sim == "rgbled"
 		end))
 	do
@@ -220,9 +221,10 @@ end
 T.inputControls = function(state, spec)
 	local input = spec.input -- "button" | "spdt" | "ldr" | "pir" | "thermistor" ...
 	local prop, a, b = spec.prop, spec.a, spec.b
-	local offStates, err = ledStatesWith(state, setAll(input, prop, a), spec.program, spec.seconds)
+	-- spec.outputKind limits the outputs that count to one load kind (e.g. the plot gate)
+	local offStates, err = ledStatesWith(state, setAll(input, prop, a), spec.program, spec.seconds, spec.outputKind)
 	if not offStates then return false, err end
-	local onStates = ledStatesWith(state, setAll(input, prop, b), spec.program, spec.seconds)
+	local onStates = ledStatesWith(state, setAll(input, prop, b), spec.program, spec.seconds, spec.outputKind)
 	for id, v in pairs(onStates) do
 		if v ~= offStates[id] and v == true then return true, "Output responds to the " .. input end
 	end

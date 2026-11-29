@@ -11,6 +11,7 @@ local BenchClient = require(Controllers.BenchClient)
 local Interact = require(Controllers.Interact)
 local Audio = require(Controllers.Audio)
 local Onboarding = require(Controllers.Onboarding)
+local PlotFx = require(Controllers.PlotFx)
 local Menus = require(UI.Menus)
 local Kit = require(UI.Kit)
 
@@ -48,6 +49,7 @@ HUD.OpenMenu = Menus.Open
 BenchClient.Init()
 Interact.Init(gui)
 Interact.PlaySound = Audio.Play
+PlotFx.Init()
 Onboarding.Init(function()
 	Menus.Open("missions")
 end)

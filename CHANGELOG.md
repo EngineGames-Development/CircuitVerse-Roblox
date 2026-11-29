@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+* **Plot devices**: every personal bench has a lamp post, a fan and a gate on its plot. New parts in the
+  "Your Plot" palette group (Lamp Post, Big Fan, Gate Opener, tier 0) drive them; the server simulates plot circuits
+  itself, so everyone on the server sees the same result. New missions *Light Up Your Plot* and *Doorbell Gate*.
 * **Quick Start**: new players get a beacon to their own bench and a guided first circuit (pulsing, enlarged
   targets; tool and part picked for them), a celebration, the first mission verified by the server, a lamp in the
   world and a hand-off to the mission board. Skippable.

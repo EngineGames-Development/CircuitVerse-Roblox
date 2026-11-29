@@ -100,6 +100,14 @@ Bugs found by this pass and fixed:
 * **3D LED glow** never showed with the Blender kit LED: the effects loop set `Material` on a Model, errored and
   died for the session. It now glows the non-metal parts, and each tick is isolated in `pcall`.
 
+## Plot devices (Studio Play): verified 2026-11-29
+63/63 tests (new `PlotDevices.spec`: registry, both plot missions pass/fail, server evaluation drives lamp/fan/gate,
+the bench circuit is never mutated). In a playtest, edits sent from the client through the real `Bench.Op` requests
+on the player's plot: Lamp Post across the rails → `Lamp` 0.83 and the PointLight on; Big Fan → `FanSpeed` 0.83 and
+the rotor turns on the client; Gate Opener behind a push button → closed, pressing lifts the panel 3.1 studs,
+releasing closes it. Seen from the client, so it is replicated state; a second client was not tested. The look
+(placement, sizes) has not been checked visually. Ops were sent by script, not by palette clicks.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

@@ -80,6 +80,11 @@ function BenchService.Get(id: string)
 	return benches[id]
 end
 
+-- read-only iteration for other services (PlotDeviceService)
+function BenchService.All()
+	return benches
+end
+
 local function role(b, player: Player): string
 	if b.owner == player.UserId then return "owner" end
 	if b.collaborators[player.UserId] then return "collab" end

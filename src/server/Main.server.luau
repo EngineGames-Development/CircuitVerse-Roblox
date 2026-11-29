@@ -9,6 +9,7 @@ local order = {
 	{ "Data", "DataService" },
 	{ "Progression", "ProgressionService" },
 	{ "Bench", "BenchService" },
+	{ "PlotDevices", "PlotDeviceService" },
 	{ "Missions", "MissionService" },
 	{ "Projects", "ProjectService" },
 	{ "Shop", "ShopService" },
