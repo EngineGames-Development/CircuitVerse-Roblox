@@ -255,6 +255,195 @@ local list = {
 		stars = { 0, 0 },
 		checks = { { type = "pcbDesign", template = "indicator", maxLayers = 1 } },
 	},
+
+	----------------------------------------------------------------- Puzzle Arcade, set 2
+	{
+		id = "pz_two_keys",
+		title = "Two-Key Lock",
+		goal = "The LED may only light while BOTH buttons are held.",
+		hint = "Put the buttons one after the other (in series): current has to get through the first AND the second.",
+		parts = { button = 2 },
+		preset = {
+			comps = { { "resistor", 12, 3, 0 }, { "led_red", 15, 4, 0 } },
+			wires = { { "16,2", "10,0", 2 } },
+		},
+		stars = { 5, 7 },
+		checks = {
+			{ type = "inputLogic", input = "button", prop = "pressed", on = true, off = false, mode = "all", count = 2 },
+			{ type = "noFailures" },
+		},
+	},
+	{
+		id = "pz_either_door",
+		title = "Either Door",
+		goal = "A doorbell with two buttons: either one rings (lights) it.",
+		hint = "Put the buttons side by side (in parallel): both connect + to the resistor's column, so either one closes the loop.",
+		parts = { button = 2 },
+		preset = {
+			comps = { { "resistor", 12, 3, 0 }, { "led_yellow", 15, 4, 0 } },
+			wires = { { "16,2", "10,0", 2 } },
+		},
+		stars = { 6, 8 },
+		checks = {
+			{ type = "inputLogic", input = "button", prop = "pressed", on = true, off = false, mode = "any", count = 2 },
+			{ type = "noFailures" },
+		},
+	},
+	{
+		id = "pz_dimmer",
+		title = "Dimmer",
+		goal = "Turning the knob should take the LED from bright to dim.",
+		hint = "Feed the knob's end leg (A) from +, take the middle leg (W) to the resistor. The knob is a variable resistor.",
+		parts = { potentiometer = 1, resistor = 1 },
+		preset = {
+			comps = { { "led_white", 9, 5, 0 } },
+			wires = { { "10,2", "3,0", 2 } },
+		},
+		stars = { 3, 5 },
+		checks = { { type = "dimmer", input = "pot", prop = "position", a = 0, b = 1, ratio = 3 }, { type = "noFailures" } },
+	},
+	{
+		id = "pz_half_way",
+		title = "Half Way",
+		goal = "Make a point on the board that sits at half the supply: 2.5 V.",
+		hint = "Two equal resistors in series split the voltage evenly. Measure the middle with the probe.",
+		parts = { resistor = 2 },
+		preset = { comps = {}, wires = {} },
+		stars = { 4, 5 },
+		checks = { { type = "divider", min = 2.35, max = 2.65 } },
+	},
+	{
+		id = "pz_slow_charge",
+		title = "Slow Charge",
+		goal = "The capacitor should take about one second to charge (time constant 0.7–1.4 s).",
+		hint = "Time constant = R × C. A 1 µF capacitor needs about 1 MΩ. Change values in the inspector.",
+		parts = { resistor = 1, capacitor_ceramic = 1 },
+		preset = { comps = {}, wires = {} },
+		stars = { 4, 5 },
+		checks = { { type = "capacitorTau", min = 0.7, max = 1.4, window = 6 } },
+	},
+	----------------------------------------------------------------- more lab tasters
+	{
+		id = "pz_button_code",
+		lab = "Embedded Systems Lab",
+		station = "embedded",
+		metric = "none",
+		title = "Press to Light",
+		goal = "The button on pin 2 is wired up. Write loop() so the LED on pin 13 is on only while it is pressed.",
+		hint = "With INPUT_PULLUP a pressed button reads LOW: if (digitalRead(2) == LOW) { digitalWrite(13, HIGH); } else { digitalWrite(13, LOW); }",
+		parts = {},
+		preset = {
+			comps = { { "board_uno", 0, 0, 0 }, { "button", 3, 6, 0 }, { "resistor", 10, 3, 0 }, { "led_green", 13, 4, 0 } },
+			wires = {
+				{ "c1:D2", "3,3", 3 },
+				{ "5,3", "4,0", 2 },
+				{ "c1:D13", "10,2", 3 },
+				{ "14,2", "6,0", 2 },
+				{ "c1:GND", "2,0", 2 },
+			},
+		},
+		code = {
+			lang = "clite",
+			text = "void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  // light the LED while the button is pressed\n}\n",
+		},
+		stars = { 0, 0 },
+		checks = {
+			{
+				type = "inputControls",
+				input = "button",
+				prop = "pressed",
+				a = false,
+				b = true,
+				program = true,
+				seconds = 0.6,
+				text = "The LED doesn't follow the button yet",
+			},
+		},
+	},
+	{
+		id = "pz_nand_and",
+		lab = "Digital Logic & CPU Lab",
+		station = "logic",
+		metric = "gates",
+		title = "AND from NAND",
+		goal = "Make y = a AND b from NAND gates only.",
+		hint = "NAND is AND followed by NOT. A NAND with both inputs tied together is a NOT.",
+		parts = { NAND = 3 },
+		preset = { graph = { { "INPUT", "a", 40, 60 }, { "INPUT", "b", 40, 220 }, { "OUTPUT", "y", 560, 140 } } },
+		stars = { 2, 3 },
+		checks = {
+			{
+				type = "truthTable",
+				inputs = { "a", "b" },
+				outputs = { "y" },
+				fn = function(i)
+					return { y = i.a * i.b }
+				end,
+			},
+		},
+	},
+	{
+		id = "pz_majority",
+		lab = "Digital Logic & CPU Lab",
+		station = "logic",
+		metric = "gates",
+		title = "Majority Vote",
+		goal = "Three judges vote with a, b and c. y is 1 when at least two vote 1.",
+		hint = "y = (a AND b) OR (c AND (a OR b)) needs only four gates.",
+		parts = { AND = 3, OR = 3 },
+		preset = {
+			graph = { { "INPUT", "a", 40, 40 }, { "INPUT", "b", 40, 160 }, { "INPUT", "c", 40, 280 }, { "OUTPUT", "y", 600, 160 } },
+		},
+		stars = { 4, 5 },
+		checks = {
+			{
+				type = "truthTable",
+				inputs = { "a", "b", "c" },
+				outputs = { "y" },
+				fn = function(i)
+					return { y = (i.a + i.b + i.c >= 2) and 1 or 0 }
+				end,
+			},
+		},
+	},
+	{
+		id = "pz_fpga_swap",
+		lab = "FPGA Lab",
+		station = "fpga",
+		metric = "none",
+		title = "Swap Halves",
+		goal = "Show the left four switches on the right four LEDs and the right four on the left.",
+		hint = "Slices and braces: assign led = {sw[3:0], sw[7:4]};",
+		parts = {},
+		preset = {},
+		code = { lang = "verilite", text = "module top(input clk, input [7:0] sw, output [7:0] led);\n  assign led = sw;\nendmodule\n" },
+		stars = { 0, 0 },
+		checks = {
+			{
+				type = "hdlVectors",
+				top = "top",
+				ports = { "sw", "led" },
+				vectors = {
+					{ set = { sw = 0x0F }, expect = { led = 0xF0 } },
+					{ set = { sw = 0x12 }, expect = { led = 0x21 } },
+					{ set = { sw = 0xA5 }, expect = { led = 0x5A } },
+				},
+			},
+		},
+	},
+	{
+		id = "pz_solder_repair",
+		lab = "Soldering Lab",
+		station = "solder",
+		metric = "quality",
+		title = "Find the Faults",
+		goal = "This alarm board came back broken. Find the bad joints, fix them and pass the test.",
+		hint = "Inspect with the magnifier: grey joints are cold, a bridge joins two pads. Wick them clean, then solder again.",
+		parts = {},
+		preset = { solder = "repair_alarm" },
+		stars = { 85, 75 },
+		checks = { { type = "solderBoard", template = "repair_alarm", minQuality = 70 } },
+	},
 }
 
 Puzzles.List = list

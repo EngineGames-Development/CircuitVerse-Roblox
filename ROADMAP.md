@@ -22,7 +22,7 @@ rank-gated, the UI assumed a mouse, and wins only showed on a screen. Plan, in o
 2. ✅ (first cut, 2026-11-29) **Circuits that do things in the world**: Lamp Post, Big Fan and Gate Opener parts
    drive a lamp, fan and gate on the player's plot, simulated by the server so visitors see it. Still to come:
    robots, and the plot visibly growing with what they built.
-3. ✅ (first cut, 2026-11-29) **Short puzzle rooms**: Puzzle Arcade with 6 tier-0 puzzles, 3-star rating. Still to
+3. ✅ (first cut, 2026-11-29) **Short puzzle rooms**: Puzzle Arcade with 11 tier-0 puzzles, 3-star rating (21 puzzles across arcade and labs). Still to
    come: more puzzles, puzzles for the other labs (feeds item 4).
 4. ✅ (first cut, 2026-11-29) **Gate rewards, not access**: open labs, held mission rewards, taster puzzles in the
    Analog and Embedded labs. Tasters in every lab up to Tier 7 since 2026-11-29 (Research Lab has none).

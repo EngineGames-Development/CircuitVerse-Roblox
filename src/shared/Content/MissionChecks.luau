@@ -218,6 +218,81 @@ local function setAll(simType, prop, value)
 	end
 end
 
+-- Every input of one kind (buttons, switches) is set on its own: for each combination of up to 3 inputs, the
+-- output must be lit exactly when spec.mode says so: "all" (AND: every input on) or "any" (OR: at least one).
+-- Unlike inputControls this tells series from parallel wiring.
+T.inputLogic = function(state, spec)
+	local base = Model.Deserialize(state.circuit)
+	local inputs = compsOf(base, function(def)
+		return def.id == spec.input or def.sim == spec.input
+	end)
+	table.sort(inputs, function(a, b)
+		return (tonumber(string.sub(a.id, 2)) or 0) < (tonumber(string.sub(b.id, 2)) or 0)
+	end)
+	local need = spec.count or 2
+	if #inputs < need then return false, string.format("Use %d × %s", need, spec.input) end
+	local n = math.min(#inputs, 3)
+	local wordOn = spec.onWord or "pressed"
+	for mask = 0, 2 ^ n - 1 do
+		local setOn, countOn = {}, 0
+		for i = 1, n do
+			local on = bit32.extract(mask, i - 1, 1) == 1
+			setOn[inputs[i].id] = on
+			if on then
+				countOn += 1
+			end
+		end
+		local states = ledStatesWith(state, function(circuit)
+			for id, on in pairs(setOn) do
+				local c = circuit.comps[id]
+				if c then c.props[spec.prop] = on and spec.on or spec.off end
+			end
+		end, nil, spec.seconds)
+		if not states then return false, "Bench is empty" end
+		local lit = false
+		for _, v in pairs(states) do
+			if v then lit = true end
+		end
+		local want = (spec.mode == "all" and countOn == n) or (spec.mode == "any" and countOn > 0)
+		if lit ~= want then
+			return false,
+				string.format(
+					"With %d of %d %s %s, the light is %s (it should be %s)",
+					countOn,
+					n,
+					spec.input,
+					wordOn,
+					lit and "on" or "off",
+					want and "on" or "off"
+				)
+		end
+	end
+	return true, string.format("Works for all %d combinations of the %s", 2 ^ n, spec.input)
+end
+
+-- An input (pot position, sensor) must really dim the LED: the brightest LED's current at prop = a and prop = b
+-- differ by at least spec.ratio.
+T.dimmer = function(state, spec)
+	local function current(v)
+		local r, circuit = makeRunner(state, nil, setAll(spec.input, spec.prop, v))
+		if not r then return 0 end
+		run(r, 0.3)
+		local best = 0
+		for _, c in ipairs(compsOf(circuit, isLed)) do
+			local st = r.solver:State(c.id)
+			if st and not st.failed then best = math.max(best, st.i or 0) end
+		end
+		return best
+	end
+	local a, b = current(spec.a), current(spec.b)
+	local hi, lo = math.max(a, b), math.min(a, b)
+	if hi < 0.002 then return false, "The LED never lights up properly" end
+	if hi < (spec.ratio or 3) * math.max(lo, 1e-6) then
+		return false, string.format("Turning the knob only changes the LED from %.1f to %.1f mA", lo * 1000, hi * 1000)
+	end
+	return true, string.format("The LED goes from %.1f to %.1f mA", lo * 1000, hi * 1000)
+end
+
 T.inputControls = function(state, spec)
 	local input = spec.input -- "button" | "spdt" | "ldr" | "pir" | "thermistor" ...
 	local prop, a, b = spec.prop, spec.a, spec.b

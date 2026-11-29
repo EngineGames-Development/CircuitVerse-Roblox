@@ -165,6 +165,23 @@ Playtest:
 
 Not played to the end in the UI: soldering, PCB routing, FPGA, and the NAND build (all covered by tests).
 
+## Puzzle set 2 (Studio Play): verified 2026-11-29
+73/73 tests:
+* All 21 puzzles start unsolved and have a 3-star reference solution.
+* Two-Key Lock rejects parallel buttons and Either Door rejects series buttons.
+* Dimmer rejects a knob that isn't in the LED's path.
+
+Playtest of Two-Key Lock:
+* The picker listed 11 Arcade puzzles; row 7 was below the fold, so I scrolled the list with the mouse wheel and
+  clicked it.
+* Parallel buttons → Check: "Not yet: with 1 of 2 button pressed, the light is on".
+* Reset → back to the preset (2 parts, 3 wires).
+* Series buttons → Check: ★★★, 5 pieces, all 4 combinations.
+* Parts and wires were sent through `Bench.Op` by script; Check, Reset and closing the result window were real
+  clicks.
+
+The other 9 new puzzles are covered by tests only.
+
 ## Not yet verified / known issues
 
 * **Visual QA**: Studio `screen_capture` returns blank frames in this environment, and desktop screen access was

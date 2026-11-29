@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+* **10 more puzzles (21 in all)**:
+  * Arcade: Two-Key Lock (AND), Either Door (OR), Dimmer, Half Way (2.5 V divider), Slow Charge (RC time constant).
+  * Embedded: Press to Light (read a button in code).
+  * Digital: AND from NAND, Majority Vote.
+  * FPGA: Swap Halves.
+  * Soldering: Find the Faults (repair board).
+  * New checks: `inputLogic` (each button on its own, so series and parallel wiring are told apart) and `dimmer`
+    (the knob must really change the LED current).
 * **Taster puzzles in every lab**:
   * Soldering: First Joints, rated by board quality.
   * Computer: Twice as Fast, Python on the Pi.
